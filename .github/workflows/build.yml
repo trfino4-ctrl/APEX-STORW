@@ -40,6 +40,15 @@ jobs:
           echo "DOTNET_ROLL_FORWARD=Major" >> "$GITHUB_ENV"
           echo "DOTNET_SYSTEM_GLOBALIZATION_INVARIANT=1" >> "$GITHUB_ENV"
 
+      - name: Install OpenOrbis SDL2 headers and library
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL "https://github.com/OpenOrbis/SDL-PS4/releases/download/v1.0/SDL2.tar.gz" -o "$RUNNER_TEMP/SDL2.tar.gz"
+          tar -xzf "$RUNNER_TEMP/SDL2.tar.gz" -C "$OO_PS4_TOOLCHAIN"
+          test -f "$OO_PS4_TOOLCHAIN/include/SDL.h"
+          test -f "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
+
       - name: Build PKG
         run: |
           make clean
