@@ -21,7 +21,8 @@ SOURCES := $(wildcard src/*.cpp)
 OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 MODULES := sce_module/libc.prx sce_module/libSceFios2.prx
 ARTWORK := sce_sys/apex_hero.bmp sce_sys/apex_action.bmp sce_sys/apex_adventure.bmp sce_sys/apex_sandbox.bmp sce_sys/apex_racing.bmp sce_sys/apex_font.bmp
-PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES) $(ARTWORK)
+GAME_ART := sce_sys/game_gta.bmp sce_sys/game_rdr2.bmp sce_sys/game_gow.bmp sce_sys/game_spiderman.bmp sce_sys/game_cyberpunk.bmp sce_sys/game_gt7.bmp
+PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES) $(ARTWORK) $(GAME_ART)
 
 LIBS := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSDL2
 CFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
@@ -96,6 +97,31 @@ sce_sys/apex_font.bmp: assets/font_atlas.svg
 	mkdir -p sce_sys
 	convert -background black $< BMP3:$@
 
+
+sce_sys/game_gta.bmp: assets/game_gta.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_rdr2.bmp: assets/game_rdr2.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_gow.bmp: assets/game_gow.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_spiderman.bmp: assets/game_spiderman.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_cyberpunk.bmp: assets/game_cyberpunk.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_gt7.bmp: assets/game_gt7.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
 pkg.gp4: $(PACKAGE_FILES)
 	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
@@ -103,4 +129,4 @@ $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 
 clean:
-	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module $(ARTWORK)
+	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module $(ARTWORK) $(GAME_ART)
