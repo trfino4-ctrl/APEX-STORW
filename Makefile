@@ -8,9 +8,9 @@ ifeq ($(strip $(TOOLCHAIN)),)
 $(error OO_PS4_TOOLCHAIN is not set)
 endif
 
-CC ?= clang-18
-CCX ?= clang++-18
-LD ?= ld.lld-18
+CC = clang-18
+CCX = clang++-18
+LD = ld.lld-18
 CDIR := linux
 BUILD_DIR := build/ps4
 PKGTOOL := $(TOOLCHAIN)/bin/$(CDIR)/PkgTool.Core
