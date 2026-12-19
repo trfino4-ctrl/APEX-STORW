@@ -32,5 +32,9 @@ private:
     int previousGame_ = 0;
     Uint32 bannerTransitionStart_ = 0;
     std::string message_ = "READY TO EXPLORE";
+    Uint32 fpsWindowStart_ = 0;
+    unsigned int fpsFrameCount_ = 0;
+    unsigned int displayedFps_ = 0;
+    bool acceleratedRenderer_ = false;
 };
 } // namespace apex
