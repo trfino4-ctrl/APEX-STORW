@@ -89,6 +89,44 @@ jobs:
           test -f "$LIBSSL_DIR/libcrypto.so.1.1"
           echo "LD_LIBRARY_PATH=$LIBSSL_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
+      - name: Download official game banner artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg" -o assets/game_gta.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg" -o assets/game_rdr2.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg" -o assets/game_gow.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg" -o assets/game_spiderman.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg" -o assets/game_cyberpunk.jpg
+          curl -fL --retry 3 'https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-hero-banner-desktop-01-en-06aug21?$native        run: |
+          make clean
+          make CC=clang-18 CCX=clang++-18 LD=ld.lld-18
+
+      - name: Upload PS4 package
+        uses: actions/upload-artifact@v4
+        with:
+          name: APEX-STORE-PS4-PKG
+          path: |
+            IV0000-APEX00001_00-APEXSTORE0000001.pkg
+            eboot.bin
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Publish PKG to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: APEX STORE Build #${{ github.run_number }}
+          body: |
+            Automated APEX STORE PS4 build.
+
+            This is a prototype build. Install/use only on a compatible test console.
+          prerelease: true
+          files: IV0000-APEX00001_00-APEXSTORE0000001.pkg
+          fail_on_unmatched_files: true
+ -o assets/game_gt7.jpg
+
       - name: Build PKG
         run: |
           make clean
