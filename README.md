@@ -1,27 +1,24 @@
 # APEX STORE
 
-A homebrew PlayStation 4 storefront prototype targeting PS4 firmware 9.00.
+APEX STORE is a PlayStation 4 homebrew storefront prototype targeting firmware 9.00.
 
-## Project status
+## Current prototype
+- SDL2-based full-screen interface
+- DualShock 4 D-pad and face-button navigation
+- Keyboard controls for desktop testing
+- Featured-game UI and navigation tabs
+- OpenOrbis toolchain target
 
-This is the initial source scaffold. It is not yet a playable PS4 application or an installable PKG. The next stage is integrating the OpenOrbis PS4 toolchain and a supported graphics/input backend, then building and testing on the target console.
-
-## Structure
-
-- `src/main.cpp` — application entry point
-- `src/renderer.*` — UI rendering interface
-- `src/controller.*` — DualShock 4 input interface
-- `src/store.*` — catalog loading and store data
-- `catalog/games.json` — game catalog
-- `config/settings.json` — app settings
+The current catalog entries are visual placeholders. This prototype does not download, install, host, or distribute commercial games. A real catalog backend and lawful homebrew/app package sources must be integrated separately.
 
 ## Target
-
 - Console: PlayStation 4
 - Target firmware: 9.00
 - Input: DualShock 4
-- Planned output: homebrew `.pkg`
+- Planned package: PKG
+- Toolchain: OpenOrbis PS4 Toolchain + SDL2 port
 
-## Build
+## Build status
+The repository now contains the first SDL2 UI implementation. A PS4 package is not yet verified; it must be built with the OpenOrbis PS4 toolchain and tested on the target console.
 
-A PS4 SDK/toolchain is required. A normal Android or desktop C++ compiler cannot produce a PS4 PKG. Build automation will be added after the OpenOrbis toolchain and graphics dependencies are pinned and verified.
+See the official OpenOrbis PS4 Toolchain and its SDL2 sample for the PS4-specific compiler, libraries, and packaging requirements.
