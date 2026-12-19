@@ -21,7 +21,7 @@ SOURCES := $(wildcard src/*.cpp)
 OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 MODULES := sce_module/libc.prx sce_module/libSceFios2.prx
 ARTWORK := sce_sys/apex_hero.bmp sce_sys/apex_action.bmp sce_sys/apex_adventure.bmp sce_sys/apex_sandbox.bmp sce_sys/apex_racing.bmp sce_sys/apex_font.bmp
-GAME_ART := sce_sys/game_gta.bmp sce_sys/game_rdr2.bmp sce_sys/game_gow.bmp sce_sys/game_spiderman.bmp sce_sys/game_cyberpunk.bmp sce_sys/game_gt7.bmp
+GAME_ART := $(addprefix sce_sys/game_,gta rdr2 gow spiderman cyberpunk gt7 eldenring hogwarts lastofus forza re4 ghost).bmp
 PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES) $(ARTWORK) $(GAME_ART)
 
 LIBS := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSDL2
@@ -115,6 +115,31 @@ sce_sys/game_spiderman.bmp: assets/game_spiderman.jpg
 	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
 
 sce_sys/game_cyberpunk.bmp: assets/game_cyberpunk.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+
+sce_sys/game_eldenring.bmp: assets/game_eldenring.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_hogwarts.bmp: assets/game_hogwarts.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_lastofus.bmp: assets/game_lastofus.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_forza.bmp: assets/game_forza.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_re4.bmp: assets/game_re4.jpg
+	mkdir -p sce_sys
+	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
+
+sce_sys/game_ghost.bmp: assets/game_ghost.jpg
 	mkdir -p sce_sys
 	convert $< -resize 1184x325^ -gravity center -extent 1184x325 BMP3:$@
 
