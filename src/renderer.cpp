@@ -1,4 +1,5 @@
 #include "renderer.hpp"
+#include <algorithm>
 #include <cstdint>
 
 namespace apex {
