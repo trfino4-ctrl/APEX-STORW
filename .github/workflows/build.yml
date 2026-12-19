@@ -99,7 +99,10 @@ jobs:
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg" -o assets/game_gow.jpg
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg" -o assets/game_spiderman.jpg
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg" -o assets/game_cyberpunk.jpg
-          curl -fL --retry 3 'https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-hero-banner-desktop-01-en-06aug21?$native        run: |
+          curl -fL --retry 3 'https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-hero-banner-desktop-01-en-06aug21' -o assets/game_gt7.jpg
+
+      - name: Build PKG
+        run: |
           make clean
           make CC=clang-18 CCX=clang++-18 LD=ld.lld-18
 
@@ -125,12 +128,6 @@ jobs:
           prerelease: true
           files: IV0000-APEX00001_00-APEXSTORE0000001.pkg
           fail_on_unmatched_files: true
- -o assets/game_gt7.jpg
-
-      - name: Build PKG
-        run: |
-          make clean
-          make CC=clang-18 CCX=clang++-18 LD=ld.lld-18
 
       - name: Upload PS4 package
         uses: actions/upload-artifact@v4
