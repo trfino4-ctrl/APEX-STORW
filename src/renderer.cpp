@@ -72,6 +72,12 @@ bool Renderer::initialize() {
     gameTextures_[3] = loadTexture("/app0/sce_sys/game_spiderman.bmp");
     gameTextures_[4] = loadTexture("/app0/sce_sys/game_cyberpunk.bmp");
     gameTextures_[5] = loadTexture("/app0/sce_sys/game_gt7.bmp");
+    gameTextures_[6] = loadTexture("/app0/sce_sys/game_eldenring.bmp");
+    gameTextures_[7] = loadTexture("/app0/sce_sys/game_hogwarts.bmp");
+    gameTextures_[8] = loadTexture("/app0/sce_sys/game_lastofus.bmp");
+    gameTextures_[9] = loadTexture("/app0/sce_sys/game_forza.bmp");
+    gameTextures_[10] = loadTexture("/app0/sce_sys/game_re4.bmp");
+    gameTextures_[11] = loadTexture("/app0/sce_sys/game_ghost.bmp");
     return true;
 }
 
@@ -142,25 +148,49 @@ bool Renderer::handle(InputAction action, Store& store) {
     (void)store;
     switch (action) {
         case InputAction::Exit: return false;
-        case InputAction::Left: selectedNav_ = (selectedNav_ + 4) % 5; break;
-        case InputAction::Right: selectedNav_ = (selectedNav_ + 1) % 5; break;
         case InputAction::Up:
+            gamesFocused_ = false;
+            break;
         case InputAction::Down:
-            previousGame_ = selectedGame_;
-            selectedGame_ = (selectedGame_ + (action == InputAction::Down ? 1 : 5)) % 6;
-            bannerTransitionStart_ = SDL_GetTicks();
+            gamesFocused_ = true;
+            break;
+        case InputAction::Left:
+            if (gamesFocused_) {
+                previousGame_ = selectedGame_;
+                selectedGame_ = (selectedGame_ + 11) % 12;
+                bannerTransitionStart_ = SDL_GetTicks();
+            } else {
+                selectedNav_ = (selectedNav_ + 4) % 5;
+            }
+            break;
+        case InputAction::Right:
+            if (gamesFocused_) {
+                previousGame_ = selectedGame_;
+                selectedGame_ = (selectedGame_ + 1) % 12;
+                bannerTransitionStart_ = SDL_GetTicks();
+            } else {
+                selectedNav_ = (selectedNav_ + 1) % 5;
+            }
             break;
         case InputAction::Confirm:
-            if (selectedNav_ <= 1) message_ = selectedGame_ == 0 ? "GRAND THEFT AUTO V" :
-                selectedGame_ == 1 ? "RED DEAD REDEMPTION 2" :
-                selectedGame_ == 2 ? "GOD OF WAR RAGNAROK" :
-                selectedGame_ == 3 ? "SPIDERMAN 2" :
-                selectedGame_ == 4 ? "CYBERPUNK 2077" : "GRAN TURISMO 7";
-            else if (selectedNav_ == 2) message_ = "YOUR LIBRARY";
-            else if (selectedNav_ == 3) message_ = "APPLICATIONS";
-            else message_ = "SETTINGS";
+            if (!gamesFocused_) {
+                if (selectedNav_ == 0) message_ = "HOME";
+                else if (selectedNav_ == 1) message_ = "GAME STORE";
+                else if (selectedNav_ == 2) message_ = "YOUR LIBRARY";
+                else if (selectedNav_ == 3) message_ = "APPLICATIONS";
+                else message_ = "SETTINGS";
+            } else {
+                const char* names[12] = {"GRAND THEFT AUTO V","RED DEAD REDEMPTION 2","GOD OF WAR RAGNAROK",
+                    "MARVELS SPIDER MAN 2","CYBERPUNK 2077","GRAN TURISMO 7","ELDEN RING",
+                    "HOGWARTS LEGACY","THE LAST OF US PART I","FORZA HORIZON 5","RESIDENT EVIL 4","GHOST OF TSUSHIMA"};
+                message_ = names[selectedGame_];
+            }
             break;
-        case InputAction::Back: selectedNav_ = 0; message_ = "WELCOME TO APEX"; break;
+        case InputAction::Back:
+            selectedNav_ = 0;
+            gamesFocused_ = false;
+            message_ = "WELCOME TO APEX";
+            break;
         case InputAction::Options: message_ = "APEX STORE OPTIONS"; break;
         default: break;
     }
@@ -172,15 +202,14 @@ void Renderer::present() {
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
     SDL_RenderClear(renderer_);
 
-    // Top navigation, matching the approved black HTML storefront.
     drawText("APEX", 48, 25, 31, WHITE);
     drawText("STORE", 51, 61, 13, ACCENT);
     const char* nav[5] = {"HOME", "STORE", "LIBRARY", "APPS", "SETTINGS"};
     const int navX[5] = {330, 455, 575, 720, 835};
     for (int i = 0; i < 5; ++i) {
-        if (selectedNav_ == i) fill(navX[i] - 13, 22, 95, 43, PANEL_HI);
-        drawText(nav[i], navX[i], 36, 15, selectedNav_ == i ? ACCENT : MUTED);
-        if (selectedNav_ == i) fill(navX[i] - 13, 63, 95, 3, ACCENT);
+        if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 22, 95, 43, PANEL_HI);
+        drawText(nav[i], navX[i], 36, 15, (!gamesFocused_ && selectedNav_ == i) ? ACCENT : MUTED);
+        if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 63, 95, 3, ACCENT);
     }
     fill(40, 88, 1200, 1, SDL_Color{35, 39, 47, 255});
     const char* pageTitle = selectedNav_ == 0 ? "DISCOVER" : selectedNav_ == 1 ? "GAME STORE" :
@@ -188,41 +217,49 @@ void Renderer::present() {
     drawText(pageTitle, 48, 105, 18, WHITE);
 
     if (selectedNav_ <= 1) {
+        // Smooth ease-in/out crossfade. Keep both textures GPU-resident and avoid
+        // per-frame surface decoding or texture creation.
         const Uint32 elapsed = SDL_GetTicks() - bannerTransitionStart_;
-        const Uint8 progress = static_cast<Uint8>(std::min<Uint32>(255, elapsed * 255 / 650));
+        float t = std::min(1.0f, elapsed / 520.0f);
+        t = t * t * (3.0f - 2.0f * t);
+        const Uint8 alpha = static_cast<Uint8>(t * 255.0f);
         SDL_Texture* current = gameTextures_[selectedGame_];
         SDL_Texture* previous = gameTextures_[previousGame_];
-        if (bannerTransitionStart_ && progress < 255 && previous && previousGame_ != selectedGame_) {
-            SDL_SetTextureAlphaMod(previous, static_cast<Uint8>(255 - progress));
+        if (bannerTransitionStart_ && t < 1.0f && previous && previousGame_ != selectedGame_) {
+            SDL_SetTextureAlphaMod(previous, static_cast<Uint8>(255 - alpha));
             drawTexture(previous, 48, 145, 1184, 325);
             SDL_SetTextureAlphaMod(previous, 255);
-            if (current) SDL_SetTextureAlphaMod(current, progress);
+            if (current) SDL_SetTextureAlphaMod(current, alpha);
             drawTexture(current, 48, 145, 1184, 325);
             if (current) SDL_SetTextureAlphaMod(current, 255);
-        } else {
-            drawTexture(current, 48, 145, 1184, 325);
-        }
+        } else drawTexture(current, 48, 145, 1184, 325);
+
         fill(48, 337, 1184, 133, SDL_Color{0, 0, 0, 155});
+        const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
+            "MARVELS SPIDER MAN 2", "CYBERPUNK 2077", "GRAN TURISMO 7", "ELDEN RING",
+            "HOGWARTS LEGACY", "THE LAST OF US PART I", "FORZA HORIZON 5", "RESIDENT EVIL 4", "GHOST OF TSUSHIMA"};
+        const char* types[12] = {"ACTION / OPEN WORLD", "ADVENTURE / WESTERN", "ACTION / ADVENTURE",
+            "ACTION / SUPERHERO", "RPG / OPEN WORLD", "RACING / SIMULATION", "ACTION RPG",
+            "ACTION / FANTASY", "ACTION / SURVIVAL", "RACING / OPEN WORLD", "SURVIVAL HORROR", "ACTION / ADVENTURE"};
         drawText("FEATURED GAME", 76, 350, 13, ACCENT);
-        const char* titles[6] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
-                                 "MARVELS SPIDER MAN 2", "CYBERPUNK 2077", "GRAN TURISMO 7"};
-        const char* types[6] = {"ACTION / OPEN WORLD", "ADVENTURE / WESTERN", "ACTION / ADVENTURE",
-                                "ACTION / SUPERHERO", "RPG / OPEN WORLD", "RACING / SIMULATION"};
         drawText(titles[selectedGame_], 76, 378, 27, WHITE);
         drawText(types[selectedGame_], 78, 418, 12, WHITE);
         drawButton("VIEW DETAILS", 1010, 405, 175);
 
         drawText("EXPLORE GAMES", 48, 493, 17, WHITE);
-        const char* shortNames[6] = {"GTA V", "RED DEAD 2", "GOD OF WAR", "SPIDER MAN 2", "CYBERPUNK", "GRAN TURISMO 7"};
-        for (int i = 0; i < 6; ++i) {
-            const int x = 48 + i * 198;
-            if (selectedGame_ == i) {
+        const int first = std::max(0, std::min(6, selectedGame_ - 2));
+        for (int slot = 0; slot < 6; ++slot) {
+            const int game = first + slot;
+            const int x = 48 + slot * 198;
+            if (game == selectedGame_) {
                 fill(x - 3, 522, 190, 145, ACCENT);
                 fill(x, 525, 184, 139, PANEL);
             } else fill(x, 525, 184, 139, PANEL);
-            drawTexture(gameTextures_[i], x + 3, 528, 178, 91);
-            drawText(shortNames[i], x + 9, 632, 12, selectedGame_ == i ? ACCENT : WHITE);
+            drawTexture(gameTextures_[game], x + 3, 528, 178, 91);
+            drawText(titles[game], x + 9, 632, 11, game == selectedGame_ ? ACCENT : WHITE);
         }
+        drawText(gamesFocused_ ? "D PAD LEFT / RIGHT: GAMES" : "D PAD LEFT / RIGHT: TABS", 50, 692, 10, gamesFocused_ ? ACCENT : MUTED);
+        drawText("UP / DOWN: SWITCH ROW", 350, 692, 10, MUTED);
     } else {
         fill(48, 145, 1184, 490, PANEL);
         drawText(selectedNav_ == 2 ? "YOUR GAME COLLECTION" : selectedNav_ == 3 ? "YOUR APPLICATIONS" : "PREFERENCES", 82, 200, 24, WHITE);
@@ -231,7 +268,6 @@ void Renderer::present() {
     }
 
     fill(48, 685, 1184, 1, SDL_Color{35, 39, 47, 255});
-    drawText("D PAD NAVIGATE", 50, 692, 10, MUTED);
     drawText("X SELECT", 235, 692, 10, MUTED);
     drawText("O BACK", 350, 692, 10, MUTED);
     drawText(message_, 890, 692, 10, ACCENT);
