@@ -226,6 +226,7 @@ bool Renderer::handle(InputAction action, Store& store) {
                 message_ = "DOWNLOAD SOURCE NOT CONFIGURED";
             } else {
                 detailsOpen_ = true;
+                gamesFocused_ = true;
                 message_ = "GAME DETAILS";
             }
             break;
@@ -321,9 +322,12 @@ void Renderer::present() {
         drawText("STORY", 860, 335, 11, ACCENT);
         drawText(storiesA[selectedGame_], 860, 356, 10, WHITE);
         drawText(storiesB[selectedGame_], 860, 375, 10, WHITE);
-        fill(860, 420, 170, 38, ACCENT_DARK);
+        // The only actionable control on this screen is selected immediately.
+        // Confirm (X) activates it without requiring extra navigation.
+        fill(856, 416, 178, 46, ACCENT);
+        fill(860, 420, 170, 38, PANEL_HI);
         fill(860, 420, 4, 38, ACCENT);
-        drawText("DOWNLOAD", 878, 431, 14, WHITE);
+        drawText("X DOWNLOAD", 878, 431, 14, WHITE);
         drawText("O BACK TO GAMES", 860, 548, 10, MUTED);
     } else if (selectedNav_ <= 1) {
         const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
