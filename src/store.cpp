@@ -1,14 +1,15 @@
 #include "store.hpp"
+
 namespace apex {
 bool Store::loadCatalog(const std::string& path) {
+    // Do not display fabricated commercial game listings. The storefront UI
+    // provides category artwork until a real, user-configured catalog exists.
     (void)path;
-    games_ = {
-        {"CUSA00419","Grand Theft Auto V","Action","Open-world action game",""},
-        {"CUSA08519","Red Dead Redemption 2","Adventure","Open-world western adventure",""},
-        {"CUSA00744","Minecraft","Sandbox","Build and explore",""},
-        {"CUSA16579","Astro's Playroom","Platform","A playful platform adventure",""}
-    };
+    games_.clear();
     return true;
 }
-const std::vector<Game>& Store::games() const { return games_; }
+
+const std::vector<Game>& Store::games() const {
+    return games_;
+}
 } // namespace apex
