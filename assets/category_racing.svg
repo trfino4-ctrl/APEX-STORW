@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="340" viewBox="0 0 520 340">
+<defs><linearGradient id="g" x2="1" y2="1"><stop stop-color="#071a38"/><stop offset=".55" stop-color="#124d78"/><stop offset="1" stop-color="#22a6a1"/></linearGradient><linearGradient id="car"><stop stop-color="#ffb36b"/><stop offset="1" stop-color="#ff4f7b"/></linearGradient></defs>
+<rect width="520" height="340" fill="url(#g)"/>
+<path d="M-30 290Q120 100 550 165" fill="none" stroke="#4ee8e0" stroke-width="34" opacity=".22"/>
+<path d="M-30 290Q120 100 550 165" fill="none" stroke="#d5ffff" stroke-width="3" stroke-dasharray="22 18" opacity=".7"/>
+<path d="M115 235 185 180 330 180 405 230 380 265 140 265Z" fill="url(#car)"/>
+<path d="M195 180 235 145 315 145 350 180Z" fill="#15243c"/>
+<path d="M235 151H310L334 176H215Z" fill="#8fe9f3" opacity=".75"/>
+<circle cx="175" cy="265" r="25" fill="#101321"/><circle cx="350" cy="265" r="25" fill="#101321"/><circle cx="175" cy="265" r="10" fill="#cbd5e1"/><circle cx="350" cy="265" r="10" fill="#cbd5e1"/>
+<g stroke="#72f5ee" stroke-width="4" opacity=".55"><path d="M20 70H170"/><path d="M55 95H210"/><path d="M330 65H485"/></g>
+</svg>
