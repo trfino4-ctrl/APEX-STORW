@@ -72,6 +72,23 @@ jobs:
           test -f "$OO_PS4_TOOLCHAIN/include/SDL.h"
           test -f "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
           echo "SDL2 headers and static library are ready."
+      - name: Install legacy OpenSSL 1.1 for OpenOrbis PkgTool
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'deb [arch=amd64] http://security.ubuntu.com/ubuntu focal-security main' | sudo tee /etc/apt/sources.list.d/focal-libssl.list
+          sudo apt-get update
+          (
+            cd "$RUNNER_TEMP"
+            apt-get download libssl1.1=1.1.1f-1ubuntu2.24
+          )
+          mkdir -p "$RUNNER_TEMP/libssl11"
+          dpkg-deb -x "$RUNNER_TEMP/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb" "$RUNNER_TEMP/libssl11"
+          LIBSSL_DIR="$RUNNER_TEMP/libssl11/usr/lib/x86_64-linux-gnu"
+          test -f "$LIBSSL_DIR/libssl.so.1.1"
+          test -f "$LIBSSL_DIR/libcrypto.so.1.1"
+          echo "LD_LIBRARY_PATH=$LIBSSL_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+
       - name: Build PKG
         run: |
           make clean
