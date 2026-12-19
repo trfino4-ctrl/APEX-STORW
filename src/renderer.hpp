@@ -25,8 +25,11 @@ private:
     SDL_Texture* heroTexture_ = nullptr;
     SDL_Texture* coverTextures_[4] = {nullptr, nullptr, nullptr, nullptr};
     SDL_Texture* fontAtlas_ = nullptr;
+    SDL_Texture* gameTextures_[6] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
     int selectedNav_ = 0;
     int selectedGame_ = 0;
+    int previousGame_ = 0;
+    Uint32 bannerTransitionStart_ = 0;
     std::string message_ = "READY TO EXPLORE";
 };
 } // namespace apex
