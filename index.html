@@ -1,122 +1,24 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>APEX STORE</title>
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>APEX STORE</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#080b14;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- padding:25px 5%;
- background:#101727;
- display:flex;
- justify-content:space-between;
- align-items:center;
- border-bottom:1px solid #25334b;
-}
-.logo{font-size:27px;font-weight:900;color:#42a5ff}
-.logo span{color:white}
-nav{display:flex;gap:25px;color:#aab8ca}
-main{padding:35px 5%}
-.hero{
- padding:45px;
- border-radius:18px;
- background:linear-gradient(110deg,#123d70,#101323 75%);
- margin-bottom:35px;
-}
-.hero h1{font-size:38px;margin:0 0 12px}
-.hero p{color:#bdcce0}
-h2{margin-top:30px}
-.games{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
- gap:18px;
-}
-.game{
- background:#141c2b;
- border:1px solid #26354d;
- border-radius:13px;
- overflow:hidden;
- cursor:pointer;
- transition:.2s;
-}
-.game:hover,.game.selected{
- border:2px solid #42a5ff;
- transform:translateY(-3px);
-}
-.cover{
- height:145px;
- display:flex;
- justify-content:center;
- align-items:center;
- font-size:42px;
- background:linear-gradient(135deg,#174b7e,#17172c);
-}
-.info{padding:15px}
-.info h3{margin:0 0 8px}
-.info p{color:#9baec5;font-size:13px}
-button{
- background:#1685ed;
- color:white;
- border:0;
- border-radius:7px;
- padding:10px 15px;
- font-weight:bold;
- cursor:pointer;
-}
-footer{padding:30px;text-align:center;color:#718096}
-</style>
-</head>
-<body>
-<header>
- <div class="logo">APEX <span>STORE</span></div>
- <nav>HOME　 STORE　 LIBRARY　 SETTINGS</nav>
-</header>
-<main>
- <section class="hero">
-  <h1>WELCOME TO APEX</h1>
-  <p>Your gaming universe starts here.</p>
-  <button onclick="showGames()">EXPLORE STORE</button>
- </section>
- <h2>FEATURED GAMES</h2>
- <div class="games" id="games"></div>
-</main>
-<footer>APEX STORE © 2026 · HOMEbrew GAMING</footer>
+:root{--accent:#43dccb;--muted:#929ba9;--panel:#11141b}*{box-sizing:border-box}body{margin:0;background:#000;color:#f6f8fb;font-family:Arial,Helvetica,sans-serif;min-height:100vh}.top{height:92px;border-bottom:1px solid #252932;display:flex;align-items:center;padding:0 4%;gap:70px;position:sticky;top:0;background:#000;z-index:5}.brand{font-size:30px;font-weight:900;letter-spacing:1px}.brand small{display:block;color:var(--accent);font-size:12px;letter-spacing:4px;margin:3px 0 0 3px}.tabs{display:flex;align-items:center;gap:12px}.tab{border:0;background:transparent;color:var(--muted);padding:15px 18px;font-weight:800;letter-spacing:1px;cursor:pointer;border-radius:4px}.tab.active,.tab:hover{color:var(--accent);background:#1c252f}.status{margin-left:auto;color:var(--muted);font-size:12px;letter-spacing:1px}main{padding:24px 4% 45px}.eyebrow{font-size:13px;letter-spacing:3px;color:var(--muted);margin:0 0 18px}.hero{height:360px;position:relative;overflow:hidden;background:#10141a;border:1px solid #242a33}.hero img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;opacity:0;transform:scale(1.025);transition:opacity .65s ease,transform 1.1s ease}.hero img.visible{opacity:1;transform:scale(1)}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.92),rgba(0,0,0,.45) 52%,rgba(0,0,0,.05)),linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}.hero-copy{position:absolute;left:42px;bottom:34px;max-width:680px}.tag{color:var(--accent);font-size:12px;letter-spacing:3px;font-weight:800}.hero h1{font-size:34px;margin:12px 0 9px;letter-spacing:.5px}.hero p{color:#d0d5dd;font-size:13px;letter-spacing:1.5px}.actions{display:flex;gap:12px;margin-top:22px}.action{border:1px solid var(--accent);background:var(--accent);color:#00110f;font-weight:900;padding:13px 20px;cursor:pointer}.action.secondary{background:rgba(0,0,0,.4);color:white;border-color:#68717c}.section-head{display:flex;align-items:center;justify-content:space-between;margin:27px 0 15px}.section-head h2{font-size:17px;letter-spacing:2px;margin:0}.section-head span{font-size:11px;color:var(--muted);letter-spacing:1px}.games{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:15px}.game{background:var(--panel);border:1px solid #282d35;cursor:pointer;min-width:0;transition:border-color .2s,transform .2s}.game:hover,.game.selected{border:1px solid var(--accent);transform:translateY(-4px)}.game img{width:100%;height:105px;display:block;object-fit:cover;background:#15191f}.game-info{padding:12px}.game h3{font-size:12px;line-height:1.3;margin:0 0 7px}.game p{font-size:10px;color:var(--muted);letter-spacing:.8px;margin:0}.page{display:none;min-height:480px;padding:35px;background:#10141a;border:1px solid #252a32}.page.active{display:block}.page h2{letter-spacing:2px}.page p{color:var(--muted)}@media(max-width:900px){.top{gap:15px;padding:0 16px}.tabs{gap:0}.tab{padding:12px 8px;font-size:11px}.status{display:none}.games{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{height:300px}}@media(max-width:560px){.top{height:auto;min-height:80px;flex-wrap:wrap;padding:12px}.brand{font-size:22px}.tabs{width:100%;justify-content:space-between}.tab{padding:9px 5px;font-size:10px}main{padding:18px 14px}.hero{height:260px}.hero-copy{left:18px;bottom:18px}.hero h1{font-size:24px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body>
+<header class="top"><div class="brand">APEX<small>STORE</small></div><nav class="tabs"><button class="tab active" data-page="home">HOME</button><button class="tab" data-page="store">STORE</button><button class="tab" data-page="library">LIBRARY</button><button class="tab" data-page="apps">APPS</button><button class="tab" data-page="settings">SETTINGS</button></nav><div class="status">● ONLINE</div></header>
+<main><section id="home" class="page active" style="padding:0;border:0;background:transparent"><p class="eyebrow">DISCOVER / FEATURED</p><section class="hero"><img id="heroA" class="visible" alt="Featured game artwork"><img id="heroB" alt="Featured game artwork"><div class="shade"></div><div class="hero-copy"><div class="tag">FEATURED GAME</div><h1 id="heroTitle">GRAND THEFT AUTO V</h1><p id="heroType">ACTION / OPEN WORLD</p><div class="actions"><button class="action" id="detailsBtn">VIEW DETAILS</button><button class="action secondary" id="browseBtn">BROWSE GAMES</button></div></div></section><div class="section-head"><h2>EXPLORE GAMES</h2><span>SELECT A GAME TO CHANGE THE BANNER</span></div><div class="games" id="games"></div></section>
+<section id="store" class="page"><h2>GAME STORE</h2><p>Choose a game below to preview its animated banner.</p><div class="games" id="storeGames"></div></section><section id="library" class="page"><h2>MY LIBRARY</h2><p>Your installed games will appear here.</p></section><section id="apps" class="page"><h2>APPLICATIONS</h2><p>Your applications will appear here.</p></section><section id="settings" class="page"><h2>SETTINGS</h2><p>APEX STORE preferences.</p></section></main>
 <script>
 const games=[
- ["🎮","Homebrew Collection","Homebrew"],
- ["🚀","Space Adventure","Adventure"],
- ["🏎️","Open Racing","Racing"],
- ["⚔️","Pixel Warriors","Action"],
- ["🧩","Puzzle World","Puzzle"],
- ["🌌","Galaxy Explorer","Adventure"]
-];
-const container=document.getElementById("games");
-games.forEach((g,i)=>{
- const el=document.createElement("div");
- el.className="game";
- el.innerHTML=`
- <div class="cover">${g[0]}</div>
- <div class="info">
- <h3>${g[1]}</h3>
- <p>${g[2]}</p>
- <button onclick="event.stopPropagation();alert('Game details coming soon!')">DETAILS</button>
- </div>`;
- el.onclick=()=>{
- document.querySelectorAll('.game').forEach(x=>x.classList.remove('selected'));
- el.classList.add('selected');
- };
- container.appendChild(el);
-});
-function showGames(){
- document.getElementById('games').scrollIntoView({behavior:'smooth'});
-}
-</script>
-</body>
-</html>
+{name:'GRAND THEFT AUTO V',short:'GTA V',type:'ACTION / OPEN WORLD',url:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/271590/header.jpg'},
+{name:'RED DEAD REDEMPTION 2',short:'RED DEAD 2',type:'ADVENTURE / WESTERN',url:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/header.jpg'},
+{name:'GOD OF WAR RAGNARÖK',short:'GOD OF WAR',type:'ACTION / ADVENTURE',url:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2322010/header.jpg'},
+{name:"MARVEL'S SPIDER-MAN 2",short:'SPIDER-MAN 2',type:'ACTION / SUPERHERO',url:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg'},
+{name:'CYBERPUNK 2077',short:'CYBERPUNK',type:'RPG / OPEN WORLD',url:'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg'},
+{name:'GRAN TURISMO 7',short:'GRAN TURISMO 7',type:'RACING / SIMULATION',url:'https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-hero-banner-desktop-01-en-06aug21?$native$'}];
+let selected=0,front='A';const heroA=document.getElementById('heroA'),heroB=document.getElementById('heroB');
+function choose(i){selected=(i+games.length)%games.length;const g=games[selected],next=front==='A'?heroB:heroA;next.onload=()=>{next.classList.add('visible');(next===heroA?heroB:heroA).classList.remove('visible');front=next===heroA?'A':'B'};next.src=g.url;document.getElementById('heroTitle').textContent=g.name;document.getElementById('heroType').textContent=g.type;document.querySelectorAll('.game').forEach((el,n)=>el.classList.toggle('selected',n%games.length===selected));}
+function makeCards(target){const root=document.getElementById(target);games.forEach((g,i)=>{const el=document.createElement('article');el.className='game'+(i===0?' selected':'');el.innerHTML='<img loading="eager" src="'+g.url+'" alt="'+g.name+'"><div class="game-info"><h3>'+g.short+'</h3><p>'+g.type+'</p></div>';el.addEventListener('mouseenter',()=>choose(i));el.addEventListener('focus',()=>choose(i));el.addEventListener('click',()=>choose(i));el.tabIndex=0;root.appendChild(el)});}
+makeCards('games');makeCards('storeGames');choose(0);
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.page));}));
+document.getElementById('browseBtn').onclick=()=>document.querySelector('[data-page="store"]').click();document.getElementById('detailsBtn').onclick=()=>alert(games[selected].name+' — game details preview');
+window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')choose(selected+1);if(e.key==='ArrowLeft')choose(selected-1);});
+</script></body></html>
