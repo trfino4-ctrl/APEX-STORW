@@ -54,7 +54,11 @@ bool Renderer::initialize() {
     window_ = SDL_CreateWindow("APEX STORE", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                1280, 720, SDL_WINDOW_FULLSCREEN);
     if (!window_) return false;
+    // Prefer the PS4 GPU. Some SDL2 builds reject the combined VSync +
+    // accelerated flags and silently fall back to the much slower software renderer.
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "1");
     renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    if (!renderer_) renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
     if (!renderer_) renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer_) return false;
 
@@ -220,7 +224,7 @@ void Renderer::present() {
         // Smooth ease-in/out crossfade. Keep both textures GPU-resident and avoid
         // per-frame surface decoding or texture creation.
         const Uint32 elapsed = SDL_GetTicks() - bannerTransitionStart_;
-        float t = std::min(1.0f, elapsed / 520.0f);
+        float t = std::min(1.0f, elapsed / 420.0f);
         t = t * t * (3.0f - 2.0f * t);
         const Uint8 alpha = static_cast<Uint8>(t * 255.0f);
         SDL_Texture* current = gameTextures_[selectedGame_];
