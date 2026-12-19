@@ -18,7 +18,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 llvm-18 make imagemagick
+          sudo apt-get install -y clang-18 lld-18 llvm-18 make imagemagick fonts-dejavu-core
           
       - name: Install .NET runtime for package tools
         uses: actions/setup-dotnet@v4
