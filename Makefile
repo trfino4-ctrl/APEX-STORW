@@ -20,7 +20,8 @@ CREATE_GP4 := $(TOOLCHAIN)/bin/$(CDIR)/create-gp4
 SOURCES := $(wildcard src/*.cpp)
 OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 MODULES := sce_module/libc.prx sce_module/libSceFios2.prx
-PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES)
+ARTWORK := sce_sys/apex_hero.bmp sce_sys/apex_action.bmp sce_sys/apex_adventure.bmp sce_sys/apex_sandbox.bmp sce_sys/apex_racing.bmp sce_sys/apex_font.bmp
+PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES) $(ARTWORK)
 
 LIBS := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSDL2
 CFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
@@ -70,6 +71,31 @@ sce_sys/param.sfo: Makefile
 	$(PKGTOOL) sfo_setentry $@ TITLE_ID --type Utf8 --maxsize 12 --value '$(TITLE_ID)'
 	$(PKGTOOL) sfo_setentry $@ VERSION --type Utf8 --maxsize 8 --value '$(VERSION)'
 
+
+sce_sys/apex_hero.bmp: assets/hero.svg
+	mkdir -p sce_sys
+	convert -background black $< -resize 1200x420! BMP3:$@
+
+sce_sys/apex_action.bmp: assets/category_action.svg
+	mkdir -p sce_sys
+	convert -background black $< -resize 520x340! BMP3:$@
+
+sce_sys/apex_adventure.bmp: assets/category_adventure.svg
+	mkdir -p sce_sys
+	convert -background black $< -resize 520x340! BMP3:$@
+
+sce_sys/apex_sandbox.bmp: assets/category_sandbox.svg
+	mkdir -p sce_sys
+	convert -background black $< -resize 520x340! BMP3:$@
+
+sce_sys/apex_racing.bmp: assets/category_racing.svg
+	mkdir -p sce_sys
+	convert -background black $< -resize 520x340! BMP3:$@
+
+sce_sys/apex_font.bmp: assets/font_atlas.svg
+	mkdir -p sce_sys
+	convert -background black $< BMP3:$@
+
 pkg.gp4: $(PACKAGE_FILES)
 	$(CREATE_GP4) -out $@ --content-id=$(CONTENT_ID) --files "$^"
 
@@ -77,4 +103,4 @@ $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 
 clean:
-	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module
+	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about/right.sprx sce_module $(ARTWORK)
