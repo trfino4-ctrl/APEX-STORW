@@ -100,6 +100,12 @@ jobs:
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2651280/header.jpg" -o assets/game_spiderman.jpg
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg" -o assets/game_cyberpunk.jpg
           curl -fL --retry 3 'https://gmedia.playstation.com/is/image/SIEPDC/gran-turismo-7-hero-banner-desktop-01-en-06aug21' -o assets/game_gt7.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg" -o assets/game_eldenring.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/990080/header.jpg" -o assets/game_hogwarts.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1888930/header.jpg" -o assets/game_lastofus.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg" -o assets/game_forza.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg" -o assets/game_re4.jpg
+          curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg" -o assets/game_ghost.jpg
 
       - name: Build PKG
         run: |
