@@ -1,13 +1,55 @@
 #include "controller.hpp"
+#include <orbis/UserService.h>
+
 namespace apex {
-bool Controller::initialize() {
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER | SDL_INIT_EVENTS) != 0) return false;
-    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (SDL_IsGameController(i)) { pad_ = SDL_GameControllerOpen(i); if (pad_) break; }
+
+bool Controller::openPad() {
+    int32_t userId = -1;
+    if (sceUserServiceGetForegroundUser(&userId) < 0 || userId < 0) {
+        if (sceUserServiceGetInitialUser(&userId) < 0 || userId < 0) return false;
     }
+    padHandle_ = scePadOpen(userId, ORBIS_PAD_PORT_TYPE_STANDARD, 0, nullptr);
+    previousButtons_ = 0;
+    return padHandle_ >= 0;
+}
+
+bool Controller::initialize() {
+    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_EVENTS) != 0) return false;
+
+    // Use the PS4 Pad service directly. SDL's generic controller mapping is
+    // not guaranteed to identify the DualShock 4 on the native PS4 runtime.
+    scePadInit();
+    OrbisUserServiceInitializeParams params{};
+    params.priority = ORBIS_KERNEL_PRIO_FIFO_NORMAL;
+    sceUserServiceInitialize(&params);
+    openPad(); // Keyboard fallback remains available if no pad is connected yet.
     return true;
 }
+
 InputAction Controller::poll() {
+    if (padHandle_ >= 0) {
+        OrbisPadData data{};
+        if (scePadReadState(padHandle_, &data) >= 0) {
+            const uint32_t pressed = data.buttons & ~previousButtons_;
+            previousButtons_ = data.buttons;
+
+            if (pressed & ORBIS_PAD_BUTTON_UP) return InputAction::Up;
+            if (pressed & ORBIS_PAD_BUTTON_DOWN) return InputAction::Down;
+            if (pressed & ORBIS_PAD_BUTTON_LEFT) return InputAction::Left;
+            if (pressed & ORBIS_PAD_BUTTON_RIGHT) return InputAction::Right;
+            if (pressed & ORBIS_PAD_BUTTON_CROSS) return InputAction::Confirm;
+            if (pressed & ORBIS_PAD_BUTTON_CIRCLE) return InputAction::Back;
+            if (pressed & ORBIS_PAD_BUTTON_OPTIONS) return InputAction::Options;
+        } else {
+            scePadClose(padHandle_);
+            padHandle_ = -1;
+            previousButtons_ = 0;
+        }
+    } else if (++retryCounter_ >= 180) {
+        retryCounter_ = 0;
+        openPad();
+    }
+
     SDL_Event event{};
     while (SDL_PollEvent(&event)) {
         if (event.type == SDL_QUIT) return InputAction::Exit;
@@ -24,24 +66,15 @@ InputAction Controller::poll() {
                 default: break;
             }
         }
-        if (event.type == SDL_CONTROLLERBUTTONDOWN) {
-            switch (event.cbutton.button) {
-                case SDL_CONTROLLER_BUTTON_DPAD_UP: return InputAction::Up;
-                case SDL_CONTROLLER_BUTTON_DPAD_DOWN: return InputAction::Down;
-                case SDL_CONTROLLER_BUTTON_DPAD_LEFT: return InputAction::Left;
-                case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: return InputAction::Right;
-                case SDL_CONTROLLER_BUTTON_A: return InputAction::Confirm;
-                case SDL_CONTROLLER_BUTTON_B: return InputAction::Back;
-                case SDL_CONTROLLER_BUTTON_START: return InputAction::Options;
-                case SDL_CONTROLLER_BUTTON_BACK: return InputAction::Exit;
-                default: break;
-            }
-        }
     }
     return InputAction::None;
 }
+
 void Controller::shutdown() {
-    if (pad_) { SDL_GameControllerClose(pad_); pad_ = nullptr; }
+    if (padHandle_ >= 0) {
+        scePadClose(padHandle_);
+        padHandle_ = -1;
+    }
     SDL_Quit();
 }
 } // namespace apex
