@@ -61,6 +61,10 @@ bool Renderer::initialize() {
     if (!renderer_) renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_ACCELERATED);
     if (!renderer_) renderer_ = SDL_CreateRenderer(window_, -1, SDL_RENDERER_SOFTWARE);
     if (!renderer_) return false;
+    SDL_RendererInfo rendererInfo{};
+    if (SDL_GetRendererInfo(renderer_, &rendererInfo) == 0)
+        acceleratedRenderer_ = (rendererInfo.flags & SDL_RENDERER_ACCELERATED) != 0;
+    fpsWindowStart_ = SDL_GetTicks();
 
     SDL_RenderSetLogicalSize(renderer_, 1280, 720);
     SDL_SetRenderDrawBlendMode(renderer_, SDL_BLENDMODE_BLEND);
@@ -203,6 +207,14 @@ bool Renderer::handle(InputAction action, Store& store) {
 
 void Renderer::present() {
     if (!renderer_) return;
+    ++fpsFrameCount_;
+    const Uint32 fpsNow = SDL_GetTicks();
+    const Uint32 fpsElapsed = fpsNow - fpsWindowStart_;
+    if (fpsElapsed >= 500) {
+        displayedFps_ = static_cast<unsigned int>((fpsFrameCount_ * 1000u) / fpsElapsed);
+        fpsFrameCount_ = 0;
+        fpsWindowStart_ = fpsNow;
+    }
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
     SDL_RenderClear(renderer_);
 
@@ -229,7 +241,7 @@ void Renderer::present() {
         const Uint8 alpha = static_cast<Uint8>(t * 255.0f);
         SDL_Texture* current = gameTextures_[selectedGame_];
         SDL_Texture* previous = gameTextures_[previousGame_];
-        if (bannerTransitionStart_ && t < 1.0f && previous && previousGame_ != selectedGame_) {
+        if (acceleratedRenderer_ && bannerTransitionStart_ && t < 1.0f && previous && previousGame_ != selectedGame_) {
             SDL_SetTextureAlphaMod(previous, static_cast<Uint8>(255 - alpha));
             drawTexture(previous, 48, 145, 1184, 325);
             SDL_SetTextureAlphaMod(previous, 255);
@@ -275,6 +287,8 @@ void Renderer::present() {
     drawText("X SELECT", 235, 692, 10, MUTED);
     drawText("O BACK", 350, 692, 10, MUTED);
     drawText(message_, 890, 692, 10, ACCENT);
+    drawText("FPS " + std::to_string(displayedFps_), 1090, 18, 14, ACCENT);
+    drawText(acceleratedRenderer_ ? "GPU" : "SOFTWARE", 1160, 38, 9, acceleratedRenderer_ ? ACCENT : SDL_Color{255, 170, 90, 255});
     SDL_RenderPresent(renderer_);
 }
 
