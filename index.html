@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APEX STORE</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080b14;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:25px 5%;
+ background:#101727;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ border-bottom:1px solid #25334b;
+}
+.logo{font-size:27px;font-weight:900;color:#42a5ff}
+.logo span{color:white}
+nav{display:flex;gap:25px;color:#aab8ca}
+main{padding:35px 5%}
+.hero{
+ padding:45px;
+ border-radius:18px;
+ background:linear-gradient(110deg,#123d70,#101323 75%);
+ margin-bottom:35px;
+}
+.hero h1{font-size:38px;margin:0 0 12px}
+.hero p{color:#bdcce0}
+h2{margin-top:30px}
+.games{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+ gap:18px;
+}
+.game{
+ background:#141c2b;
+ border:1px solid #26354d;
+ border-radius:13px;
+ overflow:hidden;
+ cursor:pointer;
+ transition:.2s;
+}
+.game:hover,.game.selected{
+ border:2px solid #42a5ff;
+ transform:translateY(-3px);
+}
+.cover{
+ height:145px;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ font-size:42px;
+ background:linear-gradient(135deg,#174b7e,#17172c);
+}
+.info{padding:15px}
+.info h3{margin:0 0 8px}
+.info p{color:#9baec5;font-size:13px}
+button{
+ background:#1685ed;
+ color:white;
+ border:0;
+ border-radius:7px;
+ padding:10px 15px;
+ font-weight:bold;
+ cursor:pointer;
+}
+footer{padding:30px;text-align:center;color:#718096}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">APEX <span>STORE</span></div>
+ <nav>HOME　 STORE　 LIBRARY　 SETTINGS</nav>
+</header>
+<main>
+ <section class="hero">
+  <h1>WELCOME TO APEX</h1>
+  <p>Your gaming universe starts here.</p>
+  <button onclick="showGames()">EXPLORE STORE</button>
+ </section>
+ <h2>FEATURED GAMES</h2>
+ <div class="games" id="games"></div>
+</main>
+<footer>APEX STORE © 2026 · HOMEbrew GAMING</footer>
+<script>
+const games=[
+ ["🎮","Homebrew Collection","Homebrew"],
+ ["🚀","Space Adventure","Adventure"],
+ ["🏎️","Open Racing","Racing"],
+ ["⚔️","Pixel Warriors","Action"],
+ ["🧩","Puzzle World","Puzzle"],
+ ["🌌","Galaxy Explorer","Adventure"]
+];
+const container=document.getElementById("games");
+games.forEach((g,i)=>{
+ const el=document.createElement("div");
+ el.className="game";
+ el.innerHTML=`
+ <div class="cover">${g[0]}</div>
+ <div class="info">
+ <h3>${g[1]}</h3>
+ <p>${g[2]}</p>
+ <button onclick="event.stopPropagation();alert('Game details coming soon!')">DETAILS</button>
+ </div>`;
+ el.onclick=()=>{
+ document.querySelectorAll('.game').forEach(x=>x.classList.remove('selected'));
+ el.classList.add('selected');
+ };
+ container.appendChild(el);
+});
+function showGames(){
+ document.getElementById('games').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>
