@@ -128,26 +128,3 @@ jobs:
           prerelease: true
           files: IV0000-APEX00001_00-APEXSTORE0000001.pkg
           fail_on_unmatched_files: true
-
-      - name: Upload PS4 package
-        uses: actions/upload-artifact@v4
-        with:
-          name: APEX-STORE-PS4-PKG
-          path: |
-            IV0000-APEX00001_00-APEXSTORE0000001.pkg
-            eboot.bin
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish PKG to GitHub Releases
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: build-${{ github.run_number }}
-          name: APEX STORE Build #${{ github.run_number }}
-          body: |
-            Automated APEX STORE PS4 build.
-
-            This is a prototype build. Install/use only on a compatible test console.
-          prerelease: true
-          files: IV0000-APEX00001_00-APEXSTORE0000001.pkg
-          fail_on_unmatched_files: true
