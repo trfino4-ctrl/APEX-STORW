@@ -210,17 +210,23 @@ bool Renderer::handle(InputAction action, Store& store) {
                 else if (selectedNav_ == 2) message_ = "YOUR LIBRARY";
                 else if (selectedNav_ == 3) message_ = "APPLICATIONS";
                 else message_ = "SETTINGS";
+            } else if (detailsOpen_) {
+                message_ = "DOWNLOAD SOURCE NOT CONFIGURED";
             } else {
-                const char* names[12] = {"GRAND THEFT AUTO V","RED DEAD REDEMPTION 2","GOD OF WAR RAGNAROK",
-                    "MARVELS SPIDER MAN 2","CYBERPUNK 2077","GRAN TURISMO 7","ELDEN RING",
-                    "HOGWARTS LEGACY","THE LAST OF US PART I","FORZA HORIZON 5","RESIDENT EVIL 4","GHOST OF TSUSHIMA"};
-                message_ = names[selectedGame_];
+                detailsOpen_ = true;
+                message_ = "GAME DETAILS";
             }
             break;
         case InputAction::Back:
-            selectedNav_ = 0;
-            gamesFocused_ = false;
-            message_ = "WELCOME TO APEX";
+            if (detailsOpen_) {
+                detailsOpen_ = false;
+                gamesFocused_ = true;
+                message_ = "WELCOME TO APEX";
+            } else {
+                selectedNav_ = 0;
+                gamesFocused_ = false;
+                message_ = "WELCOME TO APEX";
+            }
             break;
         case InputAction::Options: message_ = "APEX STORE OPTIONS"; break;
         default: break;
@@ -255,7 +261,64 @@ void Renderer::present() {
                             selectedNav_ == 2 ? "MY LIBRARY" : selectedNav_ == 3 ? "APPLICATIONS" : "SETTINGS";
     drawText(pageTitle, 48, 105, 18, WHITE);
 
-    if (selectedNav_ <= 1) {
+    if (detailsOpen_) {
+        const char* detailTitles[12] = {"GRAND THEFT AUTO V","RED DEAD REDEMPTION 2","GOD OF WAR RAGNAROK",
+            "MARVELS SPIDER-MAN 2","CYBERPUNK 2077","GRAN TURISMO 7","ELDEN RING","HOGWARTS LEGACY",
+            "THE LAST OF US PART I","FORZA HORIZON 5","RESIDENT EVIL 4","GHOST OF TSUSHIMA"};
+        const char* releaseDates[12] = {"17 SEP 2013","26 OCT 2018","09 NOV 2022","20 OCT 2023",
+            "10 DEC 2020","04 MAR 2022","25 FEB 2022","10 FEB 2023","02 SEP 2022",
+            "09 NOV 2021","24 MAR 2023","17 JUL 2020"};
+        const char* genres[12] = {"ACTION / OPEN WORLD","WESTERN / ADVENTURE","ACTION / MYTHOLOGY",
+            "ACTION / SUPERHERO","SCI-FI / RPG","RACING / SIMULATION","FANTASY / ACTION RPG",
+            "FANTASY / ADVENTURE","SURVIVAL / DRAMA","RACING / OPEN WORLD","SURVIVAL HORROR",
+            "ACTION / OPEN WORLD"};
+        const char* storiesA[12] = {"LOS SANTOS. THREE CRIMINALS GET CAUGHT IN A",
+            "A FAILED ROBBERY FORCES ARTHUR MORGAN AND HIS",
+            "KRATOS AND ATREUS TRAVEL THROUGH THE NINE",
+            "PETER PARKER AND MILES MORALES FACE NEW",
+            "IN NIGHT CITY, A MERCENARY FIGHTS TO SURVIVE",
+            "RACE ACROSS MEXICO IN A FESTIVAL OF SPEED",
+            "A TARNISHED WARRIOR SEEKS THE ELDEN RING",
+            "A YOUNG WIZARD DISCOVERS A HIDDEN ANCIENT",
+            "JOEL AND ELLIE CROSS A DANGEROUS, INFECTED",
+            "EXPLORE MEXICO AND COMPETE IN A HUGE RACING",
+            "LEON INVESTIGATES A VILLAGE TAKEN OVER BY",
+            "A SAMURAI FIGHTS TO PROTECT TSUSHIMA FROM"};
+        const char* storiesB[12] = {"DANGEROUS HEIST THAT CHANGES THEIR LIVES.",
+            "GANG TO FLEE ACROSS THE AMERICAN FRONTIER.",
+            "REALMS AS RAGNAROK THREATENS THE GODS.",
+            "THREATS THAT PUT NEW YORK IN DANGER.",
+            "WHILE CHASING A WAY TO CHANGE HIS FATE.",
+            "DISCOVER ROADS, CITIES AND WILD LANDSCAPES.",
+            "AND CHALLENGES A WORLD FULL OF MYSTERY.",
+            "MAGIC THAT COULD CHANGE THE WIZARDING WORLD.",
+            "WORLD, SEARCHING FOR HOPE AND A WAY FORWARD.",
+            "WORLD WITH HUNDREDS OF CARS AND EVENTS.",
+            "A DEADLY CULT AND SEARCHES FOR THE PRESIDENTS DAUGHTER.",
+            "A MONGOL INVASION AND BECOMES THE GHOST."};
+        fill(48, 145, 1184, 500, SDL_Color{3, 5, 9, 255});
+        drawText("GAME DETAILS", 52, 112, 16, ACCENT);
+        drawTexture(gameTextures_[selectedGame_], 48, 155, 710, 365);
+        fill(785, 155, 447, 365, PANEL);
+        fill(785, 155, 4, 365, ACCENT);
+        drawText(detailTitles[selectedGame_], 812, 183, 19, WHITE);
+        drawText("RELEASE DATE", 812, 231, 11, ACCENT);
+        drawText(releaseDates[selectedGame_], 812, 251, 15, WHITE);
+        drawText("GENRE", 812, 288, 11, ACCENT);
+        drawText(genres[selectedGame_], 812, 308, 13, WHITE);
+        drawText("STORY", 812, 350, 11, ACCENT);
+        drawText(storiesA[selectedGame_], 812, 373, 11, WHITE);
+        drawText(storiesB[selectedGame_], 812, 394, 11, WHITE);
+        drawText("SHORT SYNOPSIS", 812, 449, 10, MUTED);
+        fill(812, 482, 184, 38, ACCENT_DARK);
+        fill(812, 482, 4, 38, ACCENT);
+        drawText("DOWNLOAD", 831, 493, 15, WHITE);
+        drawText("X TO CHECK DOWNLOAD", 1010, 495, 9, MUTED);
+        drawText("O BACK TO GAMES", 52, 548, 12, ACCENT);
+        drawText("ARTWORK", 52, 585, 11, MUTED);
+        drawTexture(gameTextures_[selectedGame_], 52, 606, 190, 39);
+        drawText("MORE SCREENSHOTS CAN BE ADDED", 260, 619, 10, MUTED);
+    } else if (selectedNav_ <= 1) {
         const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
             "MARVELS SPIDER MAN 2", "CYBERPUNK 2077", "GRAN TURISMO 7", "ELDEN RING",
             "HOGWARTS LEGACY", "THE LAST OF US PART I", "FORZA HORIZON 5", "RESIDENT EVIL 4", "GHOST OF TSUSHIMA"};
