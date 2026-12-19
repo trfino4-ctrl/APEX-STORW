@@ -110,6 +110,25 @@ void Renderer::drawTexture(SDL_Texture* texture, int x, int y, int w, int h) {
     SDL_RenderCopy(renderer_, texture, nullptr, &target);
 }
 
+void Renderer::drawTextureFit(SDL_Texture* texture, int x, int y, int w, int h) {
+    if (!texture) {
+        fill(x, y, w, h, PANEL_HI);
+        return;
+    }
+    int sourceW = 0, sourceH = 0;
+    if (SDL_QueryTexture(texture, nullptr, nullptr, &sourceW, &sourceH) != 0 ||
+        sourceW <= 0 || sourceH <= 0) {
+        drawTexture(texture, x, y, w, h);
+        return;
+    }
+    const float scale = std::min(static_cast<float>(w) / sourceW,
+                                 static_cast<float>(h) / sourceH);
+    const int targetW = static_cast<int>(sourceW * scale);
+    const int targetH = static_cast<int>(sourceH * scale);
+    SDL_Rect target{x + (w - targetW) / 2, y + (h - targetH) / 2, targetW, targetH};
+    SDL_RenderCopy(renderer_, texture, nullptr, &target);
+}
+
 void Renderer::drawText(const std::string& value, int x, int y, int size, SDL_Color color) {
     if (fontAtlas_ && fontSurface_) {
         // Build each label once. The PS4 only needs one texture copy per label
@@ -188,6 +207,7 @@ bool Renderer::handle(InputAction action, Store& store) {
             gamesFocused_ = true;
             break;
         case InputAction::Left:
+            if (detailsOpen_) break;
             if (gamesFocused_) {
                 selectedGame_ = (selectedGame_ + 11) % 12;
                 bannerTransitionStart_ = SDL_GetTicks();
@@ -196,6 +216,7 @@ bool Renderer::handle(InputAction action, Store& store) {
             }
             break;
         case InputAction::Right:
+            if (detailsOpen_) break;
             if (gamesFocused_) {
                 selectedGame_ = (selectedGame_ + 1) % 12;
                 bannerTransitionStart_ = SDL_GetTicks();
@@ -219,49 +240,6 @@ bool Renderer::handle(InputAction action, Store& store) {
             break;
         case InputAction::Back:
             if (detailsOpen_) {
-                detailsOpen_ = false;
-                gamesFocused_ = true;
-                message_ = "WELCOME TO APEX";
-            } else {
-                selectedNav_ = 0;
-                gamesFocused_ = false;
-                message_ = "WELCOME TO APEX";
-            }
-            break;
-        case InputAction::Options: message_ = "APEX STORE OPTIONS"; break;
-        default: break;
-    }
-    return true;
-}
-
-void Renderer::present() {
-    if (!renderer_) return;
-    ++fpsFrameCount_;
-    const Uint32 fpsNow = SDL_GetTicks();
-    const Uint32 fpsElapsed = fpsNow - fpsWindowStart_;
-    if (fpsElapsed >= 500) {
-        displayedFps_ = static_cast<unsigned int>((fpsFrameCount_ * 1000u) / fpsElapsed);
-        fpsFrameCount_ = 0;
-        fpsWindowStart_ = fpsNow;
-    }
-    SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
-    SDL_RenderClear(renderer_);
-
-    drawText("APEX", 48, 25, 31, WHITE);
-    drawText("STORE", 51, 61, 13, ACCENT);
-    const char* nav[5] = {"HOME", "STORE", "LIBRARY", "APPS", "SETTINGS"};
-    const int navX[5] = {330, 455, 575, 720, 835};
-    for (int i = 0; i < 5; ++i) {
-        if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 22, 95, 43, PANEL_HI);
-        drawText(nav[i], navX[i], 36, 15, (!gamesFocused_ && selectedNav_ == i) ? ACCENT : MUTED);
-        if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 63, 95, 3, ACCENT);
-    }
-    fill(40, 88, 1200, 1, SDL_Color{35, 39, 47, 255});
-    const char* pageTitle = selectedNav_ == 0 ? "DISCOVER" : selectedNav_ == 1 ? "GAME STORE" :
-                            selectedNav_ == 2 ? "MY LIBRARY" : selectedNav_ == 3 ? "APPLICATIONS" : "SETTINGS";
-    drawText(pageTitle, 48, 105, 18, WHITE);
-
-    if (detailsOpen_) {
         const char* detailTitles[12] = {"GRAND THEFT AUTO V","RED DEAD REDEMPTION 2","GOD OF WAR RAGNAROK",
             "MARVELS SPIDER-MAN 2","CYBERPUNK 2077","GRAN TURISMO 7","ELDEN RING","HOGWARTS LEGACY",
             "THE LAST OF US PART I","FORZA HORIZON 5","RESIDENT EVIL 4","GHOST OF TSUSHIMA"};
@@ -296,29 +274,30 @@ void Renderer::present() {
             "WORLD WITH HUNDREDS OF CARS AND EVENTS.",
             "A DEADLY CULT AND SEARCHES FOR THE PRESIDENTS DAUGHTER.",
             "A MONGOL INVASION AND BECOMES THE GHOST."};
+
+        // Detail view locks the selected game until the user backs out.
         fill(48, 145, 1184, 500, SDL_Color{3, 5, 9, 255});
         drawText("GAME DETAILS", 52, 112, 16, ACCENT);
-        drawTexture(gameTextures_[selectedGame_], 48, 155, 710, 365);
-        fill(785, 155, 447, 365, PANEL);
-        fill(785, 155, 4, 365, ACCENT);
-        drawText(detailTitles[selectedGame_], 812, 183, 19, WHITE);
-        drawText("RELEASE DATE", 812, 231, 11, ACCENT);
-        drawText(releaseDates[selectedGame_], 812, 251, 15, WHITE);
-        drawText("GENRE", 812, 288, 11, ACCENT);
-        drawText(genres[selectedGame_], 812, 308, 13, WHITE);
-        drawText("STORY", 812, 350, 11, ACCENT);
-        drawText(storiesA[selectedGame_], 812, 373, 11, WHITE);
-        drawText(storiesB[selectedGame_], 812, 394, 11, WHITE);
-        drawText("SHORT SYNOPSIS", 812, 449, 10, MUTED);
-        fill(812, 482, 184, 38, ACCENT_DARK);
-        fill(812, 482, 4, 38, ACCENT);
-        drawText("DOWNLOAD", 831, 493, 15, WHITE);
-        drawText("X TO CHECK DOWNLOAD", 1010, 495, 9, MUTED);
-        drawText("O BACK TO GAMES", 52, 548, 12, ACCENT);
-        drawText("ARTWORK", 52, 585, 11, MUTED);
-        drawTexture(gameTextures_[selectedGame_], 52, 606, 190, 39);
-        drawText("MORE SCREENSHOTS CAN BE ADDED", 260, 619, 10, MUTED);
-    } else if (selectedNav_ <= 1) {
+
+        // Wider artwork viewport; preserve the source aspect ratio instead of stretching it.
+        drawTextureFit(gameTextures_[selectedGame_], 48, 155, 770, 430);
+
+        // Narrower information panel leaves more room for the game's artwork.
+        fill(838, 155, 394, 430, PANEL);
+        fill(838, 155, 4, 430, ACCENT);
+        drawText(detailTitles[selectedGame_], 860, 180, 17, WHITE);
+        drawText("RELEASE DATE", 860, 225, 11, ACCENT);
+        drawText(releaseDates[selectedGame_], 860, 244, 14, WHITE);
+        drawText("GENRE", 860, 278, 11, ACCENT);
+        drawText(genres[selectedGame_], 860, 297, 12, WHITE);
+        drawText("STORY", 860, 335, 11, ACCENT);
+        drawText(storiesA[selectedGame_], 860, 356, 10, WHITE);
+        drawText(storiesB[selectedGame_], 860, 375, 10, WHITE);
+        fill(860, 420, 170, 38, ACCENT_DARK);
+        fill(860, 420, 4, 38, ACCENT);
+        drawText("DOWNLOAD", 878, 431, 14, WHITE);
+        drawText("O BACK TO GAMES", 860, 548, 10, MUTED);
+    }    } else if (selectedNav_ <= 1) {
         const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
             "MARVELS SPIDER MAN 2", "CYBERPUNK 2077", "GRAN TURISMO 7", "ELDEN RING",
             "HOGWARTS LEGACY", "THE LAST OF US PART I", "FORZA HORIZON 5", "RESIDENT EVIL 4", "GHOST OF TSUSHIMA"};
@@ -368,10 +347,12 @@ void Renderer::present() {
                  selectedNav_ == 3 ? "NO EXTRA APPS ARE INSTALLED" : "APEX STORE SETTINGS", 84, 255, 15, MUTED);
     }
 
-    fill(48, 685, 1184, 1, SDL_Color{35, 39, 47, 255});
-    drawText("X SELECT", 235, 692, 10, MUTED);
-    drawText("O BACK", 350, 692, 10, MUTED);
-    drawText(message_, 890, 692, 10, ACCENT);
+    if (!detailsOpen_) {
+        fill(48, 685, 1184, 1, SDL_Color{35, 39, 47, 255});
+        drawText("X SELECT", 235, 692, 10, MUTED);
+        drawText("O BACK", 350, 692, 10, MUTED);
+        drawText(message_, 890, 692, 10, ACCENT);
+    }
     drawText("FPS " + std::to_string(displayedFps_), 1090, 18, 14, ACCENT);
     drawText(acceleratedRenderer_ ? "GPU" : "SOFTWARE", 1160, 38, 9, acceleratedRenderer_ ? ACCENT : SDL_Color{255, 170, 90, 255});
     SDL_RenderPresent(renderer_);
