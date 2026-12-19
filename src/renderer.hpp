@@ -17,6 +17,7 @@ public:
 private:
     SDL_Texture* loadTexture(const char* path, bool colorKey = false);
     void drawTexture(SDL_Texture* texture, int x, int y, int w, int h);
+    void drawTextureFit(SDL_Texture* texture, int x, int y, int w, int h);
     void drawText(const std::string& value, int x, int y, int size, SDL_Color color);
     void fill(int x, int y, int w, int h, SDL_Color color);
     void drawButton(const char* label, int x, int y, int w);
