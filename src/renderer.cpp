@@ -189,7 +189,6 @@ bool Renderer::handle(InputAction action, Store& store) {
             break;
         case InputAction::Left:
             if (gamesFocused_) {
-                previousGame_ = selectedGame_;
                 selectedGame_ = (selectedGame_ + 11) % 12;
                 bannerTransitionStart_ = SDL_GetTicks();
             } else {
@@ -198,7 +197,6 @@ bool Renderer::handle(InputAction action, Store& store) {
             break;
         case InputAction::Right:
             if (gamesFocused_) {
-                previousGame_ = selectedGame_;
                 selectedGame_ = (selectedGame_ + 1) % 12;
                 bannerTransitionStart_ = SDL_GetTicks();
             } else {
@@ -258,34 +256,33 @@ void Renderer::present() {
     drawText(pageTitle, 48, 105, 18, WHITE);
 
     if (selectedNav_ <= 1) {
-        // Smooth ease-in/out crossfade. Keep both textures GPU-resident and avoid
-        // per-frame surface decoding or texture creation.
-        const Uint32 elapsed = SDL_GetTicks() - bannerTransitionStart_;
-        float t = std::min(1.0f, elapsed / 420.0f);
-        t = t * t * (3.0f - 2.0f * t);
-        const Uint8 alpha = static_cast<Uint8>(t * 255.0f);
-        SDL_Texture* current = gameTextures_[selectedGame_];
-        SDL_Texture* previous = gameTextures_[previousGame_];
-        if (acceleratedRenderer_ && bannerTransitionStart_ && t < 1.0f && previous && previousGame_ != selectedGame_) {
-            SDL_SetTextureAlphaMod(previous, static_cast<Uint8>(255 - alpha));
-            drawTexture(previous, 48, 145, 1184, 325);
-            SDL_SetTextureAlphaMod(previous, 255);
-            if (current) SDL_SetTextureAlphaMod(current, alpha);
-            drawTexture(current, 48, 145, 1184, 325);
-            if (current) SDL_SetTextureAlphaMod(current, 255);
-        } else drawTexture(current, 48, 145, 1184, 325);
-
-        fill(48, 337, 1184, 133, SDL_Color{0, 0, 0, 155});
         const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
             "MARVELS SPIDER MAN 2", "CYBERPUNK 2077", "GRAN TURISMO 7", "ELDEN RING",
             "HOGWARTS LEGACY", "THE LAST OF US PART I", "FORZA HORIZON 5", "RESIDENT EVIL 4", "GHOST OF TSUSHIMA"};
         const char* types[12] = {"ACTION / OPEN WORLD", "ADVENTURE / WESTERN", "ACTION / ADVENTURE",
             "ACTION / SUPERHERO", "RPG / OPEN WORLD", "RACING / SIMULATION", "ACTION RPG",
             "ACTION / FANTASY", "ACTION / SURVIVAL", "RACING / OPEN WORLD", "SURVIVAL HORROR", "ACTION / ADVENTURE"};
-        drawText("FEATURED GAME", 76, 350, 13, ACCENT);
-        drawText(titles[selectedGame_], 76, 378, 27, WHITE);
-        drawText(types[selectedGame_], 78, 418, 12, WHITE);
-        drawButton("VIEW DETAILS", 1010, 405, 175);
+
+        // Left information panel stays black. Only the newly selected game's
+        // already GPU-cached texture is drawn on the right; the previous banner
+        // is never composited, so rapid navigation cannot stack transition work.
+        fill(48,  145, 392, 325, SDL_Color{3, 5, 9, 255});
+        fill(48,  145, 3, 325, ACCENT_DARK);
+        drawText("FEATURED GAME", 76, 178, 13, ACCENT);
+        drawText(titles[selectedGame_], 76, 220, 22, WHITE);
+        drawText(types[selectedGame_], 78, 267, 12, MUTED);
+        drawText("PRESS X FOR DETAILS", 78, 414, 11, ACCENT);
+
+        // A single-image fade-in: selection changes immediately, the old image
+        // disappears immediately, and only the new image fades from black.
+        fill(440, 145, 792, 325, SDL_Color{0, 0, 0, 255});
+        const Uint32 elapsed = SDL_GetTicks() - bannerTransitionStart_;
+        float t = bannerTransitionStart_ ? std::min(1.0f, elapsed / 190.0f) : 1.0f;
+        t = t * t * (3.0f - 2.0f * t);
+        SDL_Texture* current = gameTextures_[selectedGame_];
+        if (current) SDL_SetTextureAlphaMod(current, static_cast<Uint8>(t * 255.0f));
+        drawTexture(current, 440, 145, 792, 325);
+        if (current) SDL_SetTextureAlphaMod(current, 255);
 
         drawText("EXPLORE GAMES", 48, 493, 17, WHITE);
         const int first = std::max(0, std::min(6, selectedGame_ - 2));
