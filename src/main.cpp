@@ -1,23 +1,13 @@
 #include "controller.hpp"
 #include "renderer.hpp"
 #include "store.hpp"
-
 int main() {
-    apex::Store store;
-    apex::Controller controller;
-    apex::Renderer renderer;
-
-    store.loadCatalog("catalog/games.json");
-    renderer.initialize();
+    apex::Controller controller; apex::Renderer renderer; apex::Store store;
+    if(!controller.initialize()) return 1;
+    if(!renderer.initialize()) { controller.shutdown(); return 2; }
+    store.loadCatalog("/app0/catalog/games.json");
     renderer.showHome(store);
-
-    bool running = true;
-    while (running) {
-        const apex::InputAction action = controller.poll();
-        running = renderer.handle(action, store);
-        renderer.present();
-    }
-
-    renderer.shutdown();
-    return 0;
+    bool running=true;
+    while(running) { running=renderer.handle(controller.poll(),store); renderer.present(); SDL_Delay(1); }
+    renderer.shutdown(); controller.shutdown(); return 0;
 }
