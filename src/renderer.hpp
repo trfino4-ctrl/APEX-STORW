@@ -3,6 +3,7 @@
 #include "store.hpp"
 #include <SDL.h>
 #include <string>
+
 namespace apex {
 class Renderer {
 public:
@@ -11,11 +12,19 @@ public:
     bool handle(InputAction action, Store& store);
     void present();
     void shutdown();
+
 private:
-    void drawText(const std::string& value, int x, int y, int scale, SDL_Color color);
+    SDL_Texture* loadTexture(const char* path, bool colorKey = false);
+    void drawTexture(SDL_Texture* texture, int x, int y, int w, int h);
+    void drawText(const std::string& value, int x, int y, int size, SDL_Color color);
     void fill(int x, int y, int w, int h, SDL_Color color);
+    void drawButton(const char* label, int x, int y, int w);
+
     SDL_Window* window_ = nullptr;
     SDL_Renderer* renderer_ = nullptr;
+    SDL_Texture* heroTexture_ = nullptr;
+    SDL_Texture* coverTextures_[4] = {nullptr, nullptr, nullptr, nullptr};
+    SDL_Texture* fontAtlas_ = nullptr;
     int selectedNav_ = 0;
     int selectedGame_ = 0;
     std::string message_ = "READY TO EXPLORE";
