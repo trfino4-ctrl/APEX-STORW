@@ -22,3 +22,10 @@ The current catalog entries are visual placeholders. This prototype does not dow
 The repository now contains the first SDL2 UI implementation. A PS4 package is not yet verified; it must be built with the OpenOrbis PS4 toolchain and tested on the target console.
 
 See the official OpenOrbis PS4 Toolchain and its SDL2 sample for the PS4-specific compiler, libraries, and packaging requirements.
+
+
+## Interface refresh
+
+The refreshed interface uses original bundled artwork, a scalable sans-serif font atlas, five navigation sections, and native PS4 DualShock 4 input through OpenOrbis `scePad` (D-pad, Cross, Circle, and Options). Keyboard controls remain available for desktop testing.
+
+The category panels are visual navigation placeholders. They are not a catalog of downloadable commercial games. Real catalog entries and an installation/download backend still need to be configured.
