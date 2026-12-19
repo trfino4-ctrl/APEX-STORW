@@ -73,7 +73,13 @@ bool Renderer::initialize() {
     coverTextures_[1] = loadTexture("/app0/sce_sys/apex_adventure.bmp");
     coverTextures_[2] = loadTexture("/app0/sce_sys/apex_sandbox.bmp");
     coverTextures_[3] = loadTexture("/app0/sce_sys/apex_racing.bmp");
-    fontAtlas_ = loadTexture("/app0/sce_sys/apex_font.bmp", true);
+    fontSurface_ = SDL_LoadBMP("/app0/sce_sys/apex_font.bmp");
+    if (fontSurface_) {
+        const Uint32 key = SDL_MapRGB(fontSurface_->format, 0, 0, 0);
+        SDL_SetColorKey(fontSurface_, SDL_TRUE, key);
+        fontAtlas_ = SDL_CreateTextureFromSurface(renderer_, fontSurface_);
+        if (fontAtlas_) SDL_SetTextureBlendMode(fontAtlas_, SDL_BLENDMODE_BLEND);
+    }
     gameTextures_[0] = loadTexture("/app0/sce_sys/game_gta.bmp");
     gameTextures_[1] = loadTexture("/app0/sce_sys/game_rdr2.bmp");
     gameTextures_[2] = loadTexture("/app0/sce_sys/game_gow.bmp");
@@ -105,23 +111,43 @@ void Renderer::drawTexture(SDL_Texture* texture, int x, int y, int w, int h) {
 }
 
 void Renderer::drawText(const std::string& value, int x, int y, int size, SDL_Color color) {
-    if (fontAtlas_) {
-        SDL_SetTextureColorMod(fontAtlas_, color.r, color.g, color.b);
-        int cursor = x;
-        for (char c : value) {
-            if (c == ' ') { cursor += size * 5 / 9; continue; }
-            int index = -1;
-            if (c >= 'A' && c <= 'Z') index = c - 'A';
-            else if (c >= 'a' && c <= 'z') index = c - 'a';
-            else if (c >= '0' && c <= '9') index = 26 + c - '0';
-            if (index >= 0) {
-                SDL_Rect src{(index % 6) * 36, (index / 6) * 42, 36, 42};
-                SDL_Rect dst{cursor, y, size * 4 / 5, size};
-                SDL_RenderCopy(renderer_, fontAtlas_, &src, &dst);
+    if (fontAtlas_ && fontSurface_) {
+        // Build each label once. The PS4 only needs one texture copy per label
+        // instead of one copy per character on every frame.
+        const std::string key = value + "#" + std::to_string(size);
+        auto it = textCache_.find(key);
+        if (it == textCache_.end()) {
+            int width = 0;
+            for (char c : value) width += (c == ' ') ? size * 5 / 9 : size * 7 / 9;
+            if (width < 1) return;
+            SDL_Surface* textSurface = SDL_CreateRGBSurfaceWithFormat(
+                0, width, size, 32, SDL_PIXELFORMAT_RGBA32);
+            if (!textSurface) return;
+            SDL_FillRect(textSurface, nullptr, SDL_MapRGBA(textSurface->format, 0, 0, 0, 0));
+            int cursor = 0;
+            for (char c : value) {
+                if (c == ' ') { cursor += size * 5 / 9; continue; }
+                int index = -1;
+                if (c >= 'A' && c <= 'Z') index = c - 'A';
+                else if (c >= 'a' && c <= 'z') index = c - 'a';
+                else if (c >= '0' && c <= '9') index = 26 + c - '0';
+                if (index >= 0) {
+                    SDL_Rect src{(index % 6) * 36, (index / 6) * 42, 36, 42};
+                    SDL_Rect dst{cursor, 0, size * 4 / 5, size};
+                    SDL_BlitScaled(fontSurface_, &src, textSurface, &dst);
+                }
+                cursor += size * 7 / 9;
             }
-            cursor += size * 7 / 9;
+            SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer_, textSurface);
+            SDL_FreeSurface(textSurface);
+            if (!texture) return;
+            SDL_SetTextureBlendMode(texture, SDL_BLENDMODE_BLEND);
+            CachedText entry{texture, width, size};
+            it = textCache_.emplace(key, entry).first;
         }
-        SDL_SetTextureColorMod(fontAtlas_, 255, 255, 255);
+        SDL_SetTextureColorMod(it->second.texture, color.r, color.g, color.b);
+        SDL_Rect dst{x, y, it->second.width, it->second.height};
+        SDL_RenderCopy(renderer_, it->second.texture, nullptr, &dst);
         return;
     }
 
@@ -140,7 +166,6 @@ void Renderer::drawText(const std::string& value, int x, int y, int size, SDL_Co
         cursor += 6 * scale;
     }
 }
-
 void Renderer::drawButton(const char* label, int x, int y, int w) {
     fill(x, y, w, 42, ACCENT_DARK);
     fill(x, y, 4, 42, ACCENT);
@@ -293,6 +318,9 @@ void Renderer::present() {
 }
 
 void Renderer::shutdown() {
+    for (auto& item : textCache_) if (item.second.texture) SDL_DestroyTexture(item.second.texture);
+    textCache_.clear();
+    if (fontSurface_) { SDL_FreeSurface(fontSurface_); fontSurface_ = nullptr; }
     if (fontAtlas_) { SDL_DestroyTexture(fontAtlas_); fontAtlas_ = nullptr; }
     for (auto& texture : gameTextures_) { if (texture) { SDL_DestroyTexture(texture); texture = nullptr; } }
     for (auto& texture : coverTextures_) {
