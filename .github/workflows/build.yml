@@ -44,11 +44,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          SDL_TMP="$RUNNER_TEMP/sdl2"
+          mkdir -p "$SDL_TMP" "$OO_PS4_TOOLCHAIN/include" "$OO_PS4_TOOLCHAIN/lib"
           curl -fL "https://github.com/OpenOrbis/SDL-PS4/releases/download/v1.0/SDL2.tar.gz" -o "$RUNNER_TEMP/SDL2.tar.gz"
-          tar -xzf "$RUNNER_TEMP/SDL2.tar.gz" -C "$OO_PS4_TOOLCHAIN"
+          tar -xzf "$RUNNER_TEMP/SDL2.tar.gz" -C "$SDL_TMP"
+
+          SDL_HEADER="$(find "$SDL_TMP" -type f -name SDL.h -print -quit)"
+          if [ -z "$SDL_HEADER" ]; then
+            echo "SDL.h was not found in the SDL2 release archive."
+            find "$SDL_TMP" -maxdepth 4 -type f | head -n 100
+            exit 1
+          fi
+          SDL_INCLUDE_DIR="$(dirname "$SDL_HEADER")"
+          echo "Found SDL headers in: $SDL_INCLUDE_DIR"
+          cp -a "$SDL_INCLUDE_DIR"/. "$OO_PS4_TOOLCHAIN/include/"
+
+          if [ ! -f "$OO_PS4_TOOLCHAIN/lib/libSDL2.a" ]; then
+            SDL_LIBRARY="$(find "$SDL_TMP" "$OO_PS4_TOOLCHAIN" -type f -name libSDL2.a -print -quit || true)"
+            if [ -z "$SDL_LIBRARY" ]; then
+              echo "libSDL2.a was not found in the release archive or toolchain."
+              find "$OO_PS4_TOOLCHAIN" -maxdepth 4 -type f -name '*SDL*' -print
+              exit 1
+            fi
+            cp "$SDL_LIBRARY" "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
+          fi
+
           test -f "$OO_PS4_TOOLCHAIN/include/SDL.h"
           test -f "$OO_PS4_TOOLCHAIN/lib/libSDL2.a"
-
+          echo "SDL2 headers and static library are ready."
       - name: Build PKG
         run: |
           make clean
