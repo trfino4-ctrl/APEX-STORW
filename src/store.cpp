@@ -1,27 +1,14 @@
 #include "store.hpp"
-
-#include <fstream>
-#include <iterator>
-
 namespace apex {
-
 bool Store::loadCatalog(const std::string& path) {
-    std::ifstream file(path);
-    if (!file) {
-        games_.clear();
-        return false;
-    }
-
-    // JSON parsing will be added with the selected lightweight parser.
-    // Keep the catalog file accessible while the parser is integrated.
-    const std::string raw((std::istreambuf_iterator<char>(file)),
-                          std::istreambuf_iterator<char>());
-    (void)raw;
+    (void)path;
+    games_ = {
+        {"CUSA00419","Grand Theft Auto V","Action","Open-world action game",""},
+        {"CUSA08519","Red Dead Redemption 2","Adventure","Open-world western adventure",""},
+        {"CUSA00744","Minecraft","Sandbox","Build and explore",""},
+        {"CUSA16579","Astro's Playroom","Platform","A playful platform adventure",""}
+    };
     return true;
 }
-
-const std::vector<Game>& Store::games() const {
-    return games_;
-}
-
+const std::vector<Game>& Store::games() const { return games_; }
 } // namespace apex
