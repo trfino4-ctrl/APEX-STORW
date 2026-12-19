@@ -30,6 +30,7 @@ private:
     int selectedNav_ = 0;
     int selectedGame_ = 0;
     bool gamesFocused_ = true;
+    bool detailsOpen_ = false;
     int previousGame_ = 0;
     Uint32 bannerTransitionStart_ = 0;
     std::string message_ = "READY TO EXPLORE";
