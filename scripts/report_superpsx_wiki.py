@@ -27,7 +27,7 @@ def fetch(url):
         return response.read()
 
 def clean(value):
-    return re.sub(r"[\\t\\r\\n]+", " ", str(value or "")).strip()
+    return re.sub(r"[\t\r\n]+", " ", str(value or "")).strip()
 
 def main():
     seen = set()
@@ -61,17 +61,16 @@ def main():
         for title, detail_url in page_links:
             try:
                 detail = BeautifulSoup(fetch(detail_url), "html.parser")
-                wiki = []
+                viki = []
                 for a in detail.select("a[href]"):
                     label = clean(a.get_text(" ", strip=True))
                     href = urljoin(detail_url, a.get("href", ""))
                     target = (label + " " + href).lower()
-                    if re.search(r"\\bviki\\b", target):
-                        if href not in wiki:
-                            wiki.append(href)
-                # Record only the Wiki destination and presence flag; never extract or save
-                # downstream file-host URLs or resolve Download buttons.
-                rows.append((title, detail_url, wiki[0] if wiki else "", "FOUND" if wiki else "NOT_FOUND", len(wiki)))
+                    if re.search(r"\bviki\b", target):
+                        if href not in viki:
+                            viki.append(href)
+                # Record only the Viki destination and presence flag; do not resolve downstream download buttons.
+                rows.append((title, detail_url, viki[0] if viki else "", "FOUND" if viki else "NOT_FOUND", len(viki)))
             except Exception as exc:
                 rows.append((title, detail_url, "", "PAGE_ERROR", 0))
                 print(f"Detail scan skipped for {title}: {exc}", file=sys.stderr)
@@ -80,7 +79,7 @@ def main():
         time.sleep(0.12)
 
     with open("catalog/superpsx-wiki-index.tsv", "w", encoding="utf-8", newline="") as output:
-        writer = csv.writer(output, delimiter="\\t", lineterminator="\\n")
+        writer = csv.writer(output, delimiter="\t", lineterminator="\n")
         writer.writerow(["title", "superpsx_detail_page", "viki_destination", "viki_status", "viki_button_count"])
         writer.writerows(rows)
     print(f"Viki index complete: {len(rows)} game pages; {sum(1 for row in rows if row[3] == 'FOUND')} Viki buttons found.")
