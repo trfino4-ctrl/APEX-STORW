@@ -108,7 +108,6 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
         return result;
     }
     bool writeOk = true;
-    bool cancelled = false;
     for (;;) {
         const int received = sceHttpReadData(s.request, buffer, kChunkSize);
         if (received < 0) { result.error = "Network read failed"; writeOk = false; break; }
@@ -123,7 +122,6 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
         if (progress && !progress(result.bytesWritten, hasLength ? contentLength : 0)) {
             result.error = "Download cancelled";
             writeOk = false;
-            cancelled = true;
             break;
         }
     }
