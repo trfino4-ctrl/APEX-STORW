@@ -69,13 +69,13 @@ def extract_cover(article, page_url):
     # Some WordPress themes store the thumbnail as a CSS background image.
     for element in [article] + article.select("[style]"):
         style = element.get("style", "")
-        match = re.search(r"url\\((?:['\"])?([^'\")]+)", style, re.I)
+        match = re.search("url[(]["']?([^"')]+)", style, re.I)
         if match:
             return urljoin(page_url, match.group(1).strip())
     # A linked image may be provided through the anchor URL rather than an IMG tag.
     for anchor in article.select("a[href]"):
         href = urljoin(page_url, anchor.get("href", ""))
-        if re.search(r"\\.(jpe?g|png|webp)(?:[?#].*)?$", href, re.I):
+        if re.search("[.](jpe?g|png|webp)(?:[?#].*)?$", href, re.I):
             return href
     return None
 
