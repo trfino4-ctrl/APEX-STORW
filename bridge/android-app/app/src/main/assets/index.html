@@ -255,6 +255,7 @@ const avatar=document.getElementById('avatar');
 const disconnect=document.getElementById('disconnect');
 const explorer=document.getElementById('explorer');
 const ftpDot=document.getElementById('ftpDot');
+const fileDot=document.getElementById('fileDot');
 const ftpState=document.getElementById('ftpState');
 const currentPath=document.getElementById('currentPath');
 const fileList=document.getElementById('fileList');
@@ -423,6 +424,7 @@ function setFtpStatus(message,type){
 }
 function setFtpConnected(value){
  ftpDot.classList.toggle('online',!!value);
+ if(fileDot)fileDot.classList.toggle('online',!!value);
  ftpState.textContent=value?'Bağlandı':'Bağlantı yok';
 }
 function formatSize(bytes){
@@ -626,7 +628,7 @@ power.addEventListener('click',()=>{
  power.classList.remove('pulse');void power.offsetWidth;power.classList.add('pulse');
  if(window.ApexBridge){busy=true;window.ApexBridge.toggle();setTimeout(()=>busy=false,900);}
 });
-document.querySelectorAll('.tab-button').forEach(button=>{
+document.querySelectorAll('.tab-button,.quick[data-page]').forEach(button=>{
  button.addEventListener('click',()=>{
   const page=button.dataset.page;
   if(page==='explorer')openExplorer();
