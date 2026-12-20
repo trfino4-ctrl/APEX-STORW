@@ -1,6 +1,7 @@
 #include "renderer.hpp"
 #include <algorithm>
 #include <cstdint>
+#include <string>
 
 namespace apex {
 namespace {
@@ -12,6 +13,17 @@ constexpr SDL_Color WHITE{244, 247, 252, 255};
 constexpr SDL_Color MUTED{145, 159, 181, 255};
 constexpr SDL_Color ACCENT{76, 220, 207, 255};
 constexpr SDL_Color ACCENT_DARK{21, 93, 102, 255};
+
+const char* const GAME_IDS[12] = {
+    "gta5", "rdr2", "gowr", "spiderman2", "cyberpunk2077", "gt7",
+    "eldenring", "hogwartslegacy", "tlou1", "forzahorizon5", "resident4", "ghosttsushima"
+};
+const char* const GAME_NAMES[12] = {
+    "Grand Theft Auto V", "Red Dead Redemption 2", "God of War Ragnarok",
+    "Marvels Spider-Man 2", "Cyberpunk 2077", "Gran Turismo 7", "Elden Ring",
+    "Hogwarts Legacy", "The Last of Us Part I", "Forza Horizon 5",
+    "Resident Evil 4", "Ghost of Tsushima"
+};
 
 const uint8_t* fallbackGlyph(char c) {
     static const uint8_t blank[7] = {};
@@ -187,8 +199,7 @@ void Renderer::showHome(const Store& store) {
     message_ = "WELCOME TO APEX";
 }
 
-bool Renderer::handle(InputAction action, Store& store) {
-    (void)store;
+bool Renderer::handle(InputAction action, Store& store, DownloadManager& downloads) {
     switch (action) {
         case InputAction::Exit: return false;
         case InputAction::Up:
@@ -223,7 +234,14 @@ bool Renderer::handle(InputAction action, Store& store) {
                 else if (selectedNav_ == 3) message_ = "APPLICATIONS";
                 else message_ = "SETTINGS";
             } else if (detailsOpen_) {
-                message_ = "DOWNLOAD SOURCE NOT CONFIGURED";
+                const std::string url = store.downloadUrl(GAME_IDS[selectedGame_]);
+                if (url.empty()) {
+                    message_ = "NO DIRECT PKG URL CONFIGURED";
+                } else if (downloads.start(GAME_IDS[selectedGame_], GAME_NAMES[selectedGame_], url)) {
+                    message_ = "DOWNLOAD STARTED";
+                } else {
+                    message_ = "ANOTHER DOWNLOAD IS RUNNING";
+                }
             } else {
                 detailsOpen_ = true;
                 gamesFocused_ = true;
@@ -247,7 +265,7 @@ bool Renderer::handle(InputAction action, Store& store) {
     return true;
 }
 
-void Renderer::present() {
+void Renderer::present(const DownloadSnapshot& download) {
     if (!renderer_) return;
     ++fpsFrameCount_;
     const Uint32 fpsNow = SDL_GetTicks();
@@ -328,6 +346,18 @@ void Renderer::present() {
         fill(860, 420, 170, 38, PANEL_HI);
         fill(860, 420, 4, 38, ACCENT);
         drawText("X DOWNLOAD", 878, 431, 14, WHITE);
+
+        const std::string statusText = download.state == DownloadState::Idle ? message_ : download.message;
+        drawText(statusText.substr(0, 43), 860, 476, 10,
+                 download.state == DownloadState::Failed ? SDL_Color{255, 170, 90, 255} : ACCENT);
+        if (download.total > 0) {
+            fill(860, 497, 340, 9, PANEL_HI);
+            const int percent = static_cast<int>((static_cast<double>(download.done) * 100.0) /
+                                                 static_cast<double>(download.total));
+            const int barWidth = std::max(0, std::min(340, percent * 340 / 100));
+            if (barWidth > 0) fill(860, 497, barWidth, 9, ACCENT);
+            drawText(std::to_string(std::max(0, std::min(100, percent))) + "%", 860, 513, 10, WHITE);
+        }
         drawText("O BACK TO GAMES", 860, 548, 10, MUTED);
     } else if (selectedNav_ <= 1) {
         const char* titles[12] = {"GRAND THEFT AUTO V", "RED DEAD REDEMPTION 2", "GOD OF WAR RAGNAROK",
