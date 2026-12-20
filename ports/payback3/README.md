@@ -2,13 +2,20 @@
 
 **Target:** PlayStation 4 with GoldHEN 11.50  
 **Workspace:** APEX-STORW, isolated branch `payback3-ps4-research`  
-**Status:** Native PS4 diagnostic PKG successfully built and structurally validated. No Payback 3 game port exists yet, and the diagnostic app has not yet been confirmed booting on physical console hardware.
+**Status:** An initial engine-neutral PS4 runtime foundation has been added to the diagnostic app. Its new modular build is awaiting CI verification. No Payback 3 game port exists.
 
-## Current milestone
+## Current engineering milestone
 
-The OpenOrbis pipeline now compiles and links a native PS4 x86-64 SDL2 diagnostic app, creates its FSELF/eboot, packages it as a PKG, and validates the package. GitHub Actions Run #12 passed, including 28 PKG validation checks with no reported errors or warnings.
+The diagnostic project now has a reusable platform seam:
+- `proof-of-life/platform.hpp` defines an engine-neutral runtime and input contract.
+- `proof-of-life/sdl_runtime.cpp` implements video, rendering, controller events, left-stick sampling, and frame timing through SDL2.
+- `proof-of-life/main.cpp` uses that API in a visual diagnostic shell.
 
-This is a toolchain test only. The package is named **APEX PS4 Runtime Test (not Payback 3)** and contains no Payback 3 code, data, assets, or proprietary libraries. It does not prove that the real game has been ported or that the test app has booted on physical PS4 hardware.
+The earlier OpenOrbis pipeline successfully compiled and linked a native PS4 x86-64 SDL2 diagnostic app, created its FSELF/eboot, packaged it as a PKG, and passed 28 structural PKG validation checks in GitHub Actions Run #12. The newly modularised runtime must pass its own CI run before it can be called build-verified.
+
+This package remains **APEX PS4 Platform Foundation Test (not Payback 3)**. It contains no Payback 3 code, data, assets, or proprietary libraries. Neither the old nor the new CI results prove that the test app has booted on physical PS4 hardware.
+
+See [PS4_RUNTIME_FOUNDATION.md](real-port/PS4_RUNTIME_FOUNDATION.md) for what the runtime API does and does not provide.
 
 ## Verified Android-side findings
 
@@ -63,9 +70,9 @@ If the developer cannot grant source access and porting rights, the lawful alter
 | 7 | Full integration | Missions, vehicles, weather, day/night, UI, saves, and online/offline modes are integrated |
 | 8 | QA and release package | Repeated hardware tests, crash/performance reports, and legally approved PKG delivery |
 
-## Current engineering action
+## Current blocker
 
-The next real-port blocker is **developer access**, not another PKG build setting. Continue to keep all work isolated in this branch. Do not copy proprietary game binaries, assets, keystores, or credentials into APEX-STORW.
+The initial platform foundation is useful preparation, but it does not replace the game source. The next actual-game milestone remains **developer permission and source access**. Continue to keep all work isolated in this branch. Do not copy proprietary game binaries, assets, keystores, or credentials into APEX-STORW.
 
 ## References
 
