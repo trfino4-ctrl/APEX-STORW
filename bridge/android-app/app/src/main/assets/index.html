@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>APEX BRIDGE</title>
+<style>
+:root{color-scheme:dark;--red:#ed1732;--white:#f5f5f5}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,Helvetica,sans-serif}
+body{display:grid;place-items:center;touch-action:manipulation}
+main{width:100%;height:100%;display:grid;place-items:center;background:#000}
+button{
+ width:min(76vw,330px);height:min(76vw,330px);max-height:42vh;max-width:42vh;
+ min-width:245px;min-height:245px;border:1px solid #292929;border-radius:50%;
+ background:radial-gradient(circle at 35% 28%,#242424 0%,#111 48%,#080808 100%);
+ color:var(--white);font-size:clamp(23px,6vw,34px);font-weight:900;
+ letter-spacing:1.4px;text-align:center;padding:25px;line-height:1.15;
+ box-shadow:0 0 0 10px rgba(255,255,255,.018),0 18px 65px rgba(0,0,0,.8),inset 0 2px 10px rgba(255,255,255,.06);
+ transition:background .42s ease,color .35s ease,box-shadow .42s ease,transform .18s ease,border-color .4s ease;
+ -webkit-tap-highlight-color:transparent;outline:none;cursor:pointer;
+ animation:breathe 3s ease-in-out infinite;
+}
+button:active{transform:scale(.94)}
+button.active{
+ background:radial-gradient(circle at 35% 28%,#ff5367 0%,#ed1732 43%,#a9001a 100%);
+ color:#fff;border-color:#ff5266;
+ box-shadow:0 0 0 10px rgba(237,23,50,.07),0 0 55px rgba(237,23,50,.28),0 18px 65px rgba(0,0,0,.65),inset 0 2px 12px rgba(255,255,255,.2);
+}
+button.pulse{animation:tapPulse .55s ease}
+@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
+@keyframes tapPulse{0%{transform:scale(1)}45%{transform:scale(1.075)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){button{animation:none;transition:none}}
+</style>
+</head>
+<body>
+<main><button id="power" type="button" aria-pressed="false">AKTİF ET</button></main>
+<script>
+const power=document.getElementById('power');
+let active=false, busy=false;
+function render(value){
+ active=!!value;
+ power.classList.toggle('active',active);
+ power.textContent=active?'DEVRE DIŞI BIRAK':'AKTİF ET';
+ power.setAttribute('aria-pressed',String(active));
+}
+power.addEventListener('click',()=>{
+ if(busy)return;
+ power.classList.remove('pulse'); void power.offsetWidth; power.classList.add('pulse');
+ if(window.ApexBridge){busy=true;window.ApexBridge.toggle();setTimeout(()=>busy=false,900);}
+});
+window.setBridgeActive=render;
+if(window.ApexBridge){render(window.ApexBridge.isActive());}
+</script>
+</body>
+</html>
