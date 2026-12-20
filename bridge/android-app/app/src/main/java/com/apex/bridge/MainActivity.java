@@ -160,7 +160,10 @@ public class MainActivity extends Activity {
 
     private boolean isTrustedChatComment(JSONObject item) {
         JSONObject user = item.optJSONObject("user");
-        if (user != null && BuildConfig.GITHUB_OWNER.equals(user.optString("login"))) return true;
+        if (user != null) {
+            String login = user.optString("login");
+            if (BuildConfig.GITHUB_OWNER.equals(login) || TokenStore.login(this).equals(login)) return true;
+        }
         JSONObject app = item.optJSONObject("performed_via_github_app");
         return app != null
             && app.optInt("id", -1) == BuildConfig.GITHUB_ALLOWED_APP_ID
