@@ -939,6 +939,7 @@ window.onPhoneFolderSelected=data=>{
  }
 };
 function finishSetup(){
+ if(setupWizard.hidden)return;
  const button=document.getElementById('setupLaunch');
  if(button){button.disabled=true;button.textContent='AÇILIYOR...';}
  const nick=(setupNickname&&setupNickname.value?setupNickname.value.trim():'');
