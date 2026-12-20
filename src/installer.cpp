@@ -1,7 +1,6 @@
 #include "installer.hpp"
 
 #include <orbis/Sysmodule.h>
-#include <orbis/UserService.h>
 #include <orbis/_types/bgft.h>
 #include <orbis/libkernel.h>
 
@@ -86,6 +85,7 @@ struct BgftStorageParameters {
     uint32_t slot;
 };
 
+static_assert(sizeof(GoldHENBackup) == 72, "Unexpected GoldHEN backup ABI");
 static_assert(sizeof(BgftParameters) == 104, "Unexpected BGFT parameter ABI");
 static_assert(offsetof(BgftParameters, packageSize) == 96, "Unexpected BGFT packageSize offset");
 static_assert(sizeof(BgftStorageParameters) == 112, "Unexpected BGFT storage parameter ABI");
@@ -207,20 +207,13 @@ InstallResult PackageInstaller::installLocal(const std::string& path, const std:
         return result;
     }
 
-    int32_t userId = -1;
-    const int32_t userRc = sceUserServiceGetForegroundUser(&userId);
-    if (userRc < 0 || userId < 0) {
-        result.message = "Could not identify the active PS4 user (" + errorCode(userRc) + ")";
-        return result;
-    }
-
     // BGFT expects the physical /user/data alias rather than the app's /data alias.
     std::string storagePath = path;
     if (storagePath.compare(0, 6, "/data/") == 0)
         storagePath = "/user/data/" + storagePath.substr(6);
 
     BgftStorageParameters parameters{};
-    parameters.params.userId = userId;
+    // BGFT local-storage tasks derive their user/content metadata from the PKG.
     parameters.params.entitlementType = 5;
     parameters.params.id = "";
     parameters.params.contentUrl = storagePath.c_str();
