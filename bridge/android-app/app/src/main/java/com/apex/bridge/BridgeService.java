@@ -36,7 +36,7 @@ public class BridgeService extends Service {
             HttpURLConnection c = null;
             try {
                 URL u = new URL("https://api.github.com/repos/" + BuildConfig.GITHUB_OWNER + "/" +
-                    BuildConfig.GITHUB_REPO + "/issues/" + BuildConfig.GITHUB_ISSUE + "/comments?per_page=50");
+                    BuildConfig.GITHUB_REPO + "/issues/" + BuildConfig.GITHUB_ISSUE + "/comments?per_page=100&sort=created&direction=desc");
                 c = (HttpURLConnection) u.openConnection();
                 c.setRequestProperty("Authorization", "Bearer " + token);
                 c.setRequestProperty("Accept", "application/vnd.github+json");
