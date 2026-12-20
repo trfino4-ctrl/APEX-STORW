@@ -9,7 +9,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-        buildConfigField("String", "GITHUB_CLIENT_ID", "\"REPLACE_WITH_GITHUB_OAUTH_CLIENT_ID\"")
+        buildConfigField("String", "GITHUB_CLIENT_ID", "\"Ov23limeHAjVr7F2hHRF\"")
         buildConfigField("String", "GITHUB_OWNER", "\"trfino4-ctrl\"")
         buildConfigField("String", "GITHUB_REPO", "\"APEX-STORW\"")
         buildConfigField("int", "GITHUB_ISSUE", "1")
