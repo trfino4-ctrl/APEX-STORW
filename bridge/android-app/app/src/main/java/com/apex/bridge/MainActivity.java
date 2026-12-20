@@ -318,10 +318,11 @@ public class MainActivity extends Activity {
         sendFtpEvent("onFtpTransfer", result);
     }
 
-    private void sendPkgUrlTransferEvent(long transferred, long total, boolean success, String message) {
+    private void sendPkgUrlTransferEvent(long transferred, long total, boolean success, boolean finished, String message) {
         JSONObject result = new JSONObject();
         try {
             result.put("success", success);
+            result.put("finished", finished);
             result.put("transferredBytes", transferred);
             result.put("totalBytes", total);
             result.put("percent", total > 0
@@ -453,20 +454,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void ftpUploadPkgFromUrl(String sourceUrl) {
             String value = sourceUrl == null ? "" : sourceUrl.trim();
             if (value.isEmpty() || value.length() > 8192 || !value.toLowerCase(java.util.Locale.ROOT).startsWith("https://")) {
-                sendPkgUrlTransferEvent(0, -1, false, "Doğrudan HTTPS .pkg indirme bağlantısı gir.");
+                sendPkgUrlTransferEvent(0, -1, false, true, "Doğrudan HTTPS .pkg indirme bağlantısı gir.");
                 return;
             }
             ftpExecutor.execute(() -> {
                 try {
-                    sendPkgUrlTransferEvent(0, -1, false, "Bağlantı kontrol ediliyor...");
+                    sendPkgUrlTransferEvent(0, -1, false, false, "Bağlantı kontrol ediliyor...");
                     String remotePath = FtpClientHelper.uploadPkgFromUrl(
                         MainActivity.this, value, "/data/pkg",
                         (transferred, total) -> sendPkgUrlTransferEvent(
-                            transferred, total, false, "PKG indiriliyor ve PS4'e aktarılıyor..."));
-                    sendPkgUrlTransferEvent(-1, -1, true, "Tamamlandı: " + remotePath);
+                            transferred, total, false, false, "PKG indiriliyor ve PS4'e aktarılıyor..."));
+                    sendPkgUrlTransferEvent(-1, -1, true, true, "Tamamlandı: " + remotePath);
                     ftpListOnWorker("/data/pkg");
                 } catch (Exception e) {
-                    sendPkgUrlTransferEvent(0, -1, false,
+                    sendPkgUrlTransferEvent(0, -1, false, true,
                         e.getMessage() == null ? "PKG aktarımı başarısız." : e.getMessage());
                 }
             });
