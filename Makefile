@@ -22,9 +22,9 @@ OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 MODULES := sce_module/libc.prx sce_module/libSceFios2.prx
 ARTWORK := sce_sys/apex_hero.bmp sce_sys/apex_action.bmp sce_sys/apex_adventure.bmp sce_sys/apex_sandbox.bmp sce_sys/apex_racing.bmp sce_sys/apex_font.bmp
 GAME_ART := $(addsuffix .bmp,$(addprefix sce_sys/game_,gta rdr2 gow spiderman cyberpunk gt7 eldenring hogwarts lastofus forza re4 ghost))
-PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png $(MODULES) $(ARTWORK) $(GAME_ART)
+PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png catalog/downloads.txt $(MODULES) $(ARTWORK) $(GAME_ART)
 
-LIBS := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSceNet -lSceSsl -lSceHttp -lSDL2
+LIBS := -lc -lkernel -lc++ -lpthread -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSceNet -lSceSsl -lSceHttp -lSDL2
 CFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
 CXXFLAGS := $(CFLAGS) -std=c++17 -D_POSIX_C_SOURCE=200809L -include time.h -isystem $(TOOLCHAIN)/include/c++/v1
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
