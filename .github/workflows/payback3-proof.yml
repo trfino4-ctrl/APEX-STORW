@@ -81,7 +81,7 @@ jobs:
           require_executable "$TOOLCHAIN/bin/linux/PkgTool.Core"
           require_executable "$TOOLCHAIN/bin/linux/create-fself"
           require_executable "$TOOLCHAIN/bin/linux/create-gp4"
-          require_file "$TOOLCHAIN/include/SDL.h"
+          require_file "$TOOLCHAIN/include/SDL2/SDL.h"
           require_file "$TOOLCHAIN/lib/libSDL2.a"
           require_file "$TOOLCHAIN/samples/SDL2/sce_module/libc.prx"
           require_file "$TOOLCHAIN/samples/SDL2/sce_module/libSceFios2.prx"
