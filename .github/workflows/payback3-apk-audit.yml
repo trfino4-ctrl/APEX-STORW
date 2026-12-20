@@ -1,0 +1,62 @@
+name: Payback 3 APK metadata audit (no game extraction)
+on:
+  push:
+    branches:
+      - payback3-ps4-research
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends unzip file binutils aapt
+      - name: Download published APK
+        run: |
+          curl -fL --retry 3 \
+            'https://github.com/trfino4-ctrl/APEX-STORW/releases/download/build-201/Payback.3.apk' \
+            -o /tmp/Payback.3.apk
+          echo "Expected release SHA256: 556e3c47cd335cc5bc452b8fc05fd33d2200e8661a78a2ac8e78c389197e0e04"
+          echo "Actual release SHA256:"
+          sha256sum /tmp/Payback.3.apk
+          echo "556e3c47cd335cc5bc452b8fc05fd33d2200e8661a78a2ac8e78c389197e0e04  /tmp/Payback.3.apk" | sha256sum -c -
+      - name: Audit package metadata and native binary architecture
+        run: |
+          mkdir -p audit
+          {
+            echo "PAYBACK 3 APK METADATA AUDIT"
+            echo "Scope: package metadata and native binary headers only."
+            echo "No game assets or executable code are extracted or republished."
+            echo
+            echo "== File =="
+            file /tmp/Payback.3.apk
+            echo
+            echo "== APK package metadata =="
+            aapt dump badging /tmp/Payback.3.apk
+            echo
+            echo "== Native libraries (archive listing) =="
+            unzip -Z1 /tmp/Payback.3.apk | grep -E '^lib/[^/]+/[^/]+\\.so$' || true
+            echo
+            echo "== Native ELF architecture =="
+            while IFS= read -r entry; do
+              [ -n "$entry" ] || continue
+              echo "-- $entry"
+              unzip -p /tmp/Payback.3.apk "$entry" | file -
+              unzip -p /tmp/Payback.3.apk "$entry" | readelf -h - 2>/dev/null | grep -E 'Class:|Machine:|Type:' || true
+            done < <(unzip -Z1 /tmp/Payback.3.apk | grep -E '^lib/[^/]+/[^/]+\\.so$' || true)
+            echo
+            echo "== Top-level APK entries =="
+            unzip -Z1 /tmp/Payback.3.apk | awk -F/ 'NF==1 {print}' | head -80
+          } | tee audit/payback3-apk-audit.txt
+      - name: Upload text-only audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: payback3-apk-metadata-audit
+          path: audit/payback3-apk-audit.txt
+          if-no-files-found: error
+          retention-days: 14
