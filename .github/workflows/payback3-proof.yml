@@ -27,20 +27,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make curl libicu-dev clang lld
 
-      - name: Install OpenSSL 1.1 compatibility library for PkgTool.Core
+      - name: Install pinned OpenSSL 1.1 compatibility libraries
         shell: bash
         run: |
           set -euo pipefail
-          base="https://security.ubuntu.com/ubuntu/pool/main/o/openssl/"
-          listing="$(curl -fsSL "$base")"
-          version="$(printf '%s' "$listing" \
-            | grep -oE 'libssl1\.1_1\.1\.1f-[0-9a-z.~+]+_amd64\.deb' \
-            | sed -E 's/^libssl1\.1_(.*)_amd64\.deb$/\1/' \
-            | sort -V | tail -n 1)"
-          test -n "$version"
-          echo "Using libssl1.1 package version: $version"
-          curl -fsSL "${base}libssl1.1_${version}_amd64.deb" -o "$RUNNER_TEMP/libssl1.1.deb"
-          sudo apt-get install -y "$RUNNER_TEMP/libssl1.1.deb"
+          URL="https://security.debian.org/debian-security/pool/updates/main/o/openssl/libssl1.1_1.1.1w-0+deb11u8_amd64.deb"
+          curl -fL "$URL" -o "$RUNNER_TEMP/libssl1.1.deb"
+          echo "dcc68a543de6cb955a57077b66dcdb15f61d1e31e072f2c6cc4082c37da1b00  $RUNNER_TEMP/libssl1.1.deb" | sha256sum --check
+          mkdir -p "$RUNNER_TEMP/libssl11"
+          dpkg-deb -x "$RUNNER_TEMP/libssl1.1.deb" "$RUNNER_TEMP/libssl11"
+          LIBSSL_DIR="$RUNNER_TEMP/libssl11/usr/lib/x86_64-linux-gnu"
+          test -f "$LIBSSL_DIR/libssl.so.1.1"
+          test -f "$LIBSSL_DIR/libcrypto.so.1.1"
+          echo "LD_LIBRARY_PATH=$LIBSSL_DIR${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
 
       - name: Download and verify OpenOrbis toolchain v0.5.4
         shell: bash
@@ -60,6 +59,10 @@ jobs:
           test -f "$TOOLCHAIN/samples/SDL2/sce_module/libc.prx"
           test -f "$TOOLCHAIN/samples/SDL2/sce_module/libSceFios2.prx"
           test -f "$TOOLCHAIN/samples/SDL2/sce_sys/about/right.sprx"
+          if ldd "$TOOLCHAIN/bin/linux/PkgTool.Core" | grep -q "not found"; then
+            ldd "$TOOLCHAIN/bin/linux/PkgTool.Core"
+            exit 1
+          fi
           echo "OO_PS4_TOOLCHAIN=$TOOLCHAIN" >> "$GITHUB_ENV"
           echo "$TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
 
