@@ -17,7 +17,7 @@ public class BridgeService extends Service {
         getSharedPreferences("secure", MODE_PRIVATE).edit().putBoolean("active", true).apply();
         startForeground(7, new Notification.Builder(this, "apex_bridge")
             .setContentTitle("APEX Bridge aktif")
-            .setContentText("GitHub komutları ve PS4 bağlantısı izleniyor")
+            .setContentText("APEX CHAT ve PS4 komutları izleniyor")
             .setSmallIcon(android.R.drawable.stat_sys_upload).build());
     }
 
@@ -68,8 +68,27 @@ public class BridgeService extends Service {
                             getSharedPreferences("secure", MODE_PRIVATE).edit().putLong("lastCommentId", since).apply();
 
                             if (!isAllowedComment(item)) continue;
-                            String output = execute(item.optString("body", "").trim());
-                            if (output != null) comment(token, "APEX Bridge: " + output);
+                            String body = item.optString("body", "").trim();
+                            String command = null;
+
+                            // Ordinary chat traffic is displayed in APEX CHAT, never executed.
+                            if (body.startsWith("<!-- APEX_CHAT:v1:USER -->") ||
+                                body.startsWith("<!-- APEX_CHAT:v1:ASSISTANT -->")) {
+                                continue;
+                            }
+                            if (body.startsWith("<!-- APEX_COMMAND:v1 -->")) {
+                                command = body.substring("<!-- APEX_COMMAND:v1 -->".length()).trim();
+                            } else if (body.equals("!ps4 help") || body.startsWith("!ps4 ")) {
+                                // Keep compatibility with commands posted directly to the GitHub issue.
+                                command = body;
+                            }
+
+                            if (command != null) {
+                                String output = execute(command);
+                                if (output != null) {
+                                    comment(token, "<!-- APEX_SYSTEM:v1 -->\\nAPEX Bridge: " + output);
+                                }
+                            }
                         }
                     }
                 }
