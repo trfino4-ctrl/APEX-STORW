@@ -27,15 +27,20 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y make curl libicu-dev clang lld
 
-      - name: Install pinned OpenSSL 1.1 compatibility libraries
+      - name: Install OpenSSL 1.1 from signed Ubuntu focal-updates metadata
         shell: bash
         run: |
           set -euo pipefail
-          URL="https://security.debian.org/debian-security/pool/updates/main/o/openssl/libssl1.1_1.1.1w-0+deb11u8_amd64.deb"
-          curl -fL "$URL" -o "$RUNNER_TEMP/libssl1.1.deb"
-          echo "dcc68a543de6cb955a57077b66dcdb15f61d1e31e072f2c6cc4082c37da1b00  $RUNNER_TEMP/libssl1.1.deb" | sha256sum --check
+          echo "deb [arch=amd64 signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu focal-updates main" | sudo tee /etc/apt/sources.list.d/focal-compat.list
+          sudo apt-get update
+          (
+            cd "$RUNNER_TEMP"
+            apt-get download "libssl1.1=1.1.1f-1ubuntu2.24"
+          )
+          DEB="$RUNNER_TEMP/libssl1.1_1.1.1f-1ubuntu2.24_amd64.deb"
+          test -s "$DEB"
           mkdir -p "$RUNNER_TEMP/libssl11"
-          dpkg-deb -x "$RUNNER_TEMP/libssl1.1.deb" "$RUNNER_TEMP/libssl11"
+          dpkg-deb -x "$DEB" "$RUNNER_TEMP/libssl11"
           LIBSSL_DIR="$RUNNER_TEMP/libssl11/usr/lib/x86_64-linux-gnu"
           test -f "$LIBSSL_DIR/libssl.so.1.1"
           test -f "$LIBSSL_DIR/libcrypto.so.1.1"
