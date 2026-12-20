@@ -24,7 +24,19 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 #power.active{background:radial-gradient(circle at 35% 28%,#ff5367 0%,#ed1732 43%,#a9001a 100%);color:#fff;border-color:#ff5266;box-shadow:0 0 0 10px rgba(237,23,50,.07),0 0 55px rgba(237,23,50,.28),0 18px 65px rgba(0,0,0,.65),inset 0 2px 12px rgba(255,255,255,.2)}
 #power.pulse{animation:tapPulse .55s ease}
 #openExplorer{border:1px solid #333;border-radius:13px;background:#111;color:#eee;font-size:14px;font-weight:700;padding:15px 24px;min-width:210px;letter-spacing:.5px}
-#openExplorer:active,.tool:active,.nav-btn:active{transform:scale(.97)}
+#openExplorer:active,.tool:active,.nav-btn:active,#settingsButton:active{transform:scale(.97)}
+#settingsButton{border:1px solid #333;border-radius:12px;background:#0d0d0d;color:#bbb;padding:11px 20px;font-size:12px;font-weight:700}
+.settings-overlay{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:22px}
+.settings-overlay.visible{display:flex}
+.settings-card{width:100%;max-width:390px;background:#121212;border:1px solid #333;border-radius:18px;padding:21px;box-shadow:0 20px 70px #000}
+.settings-title{font-size:17px;font-weight:900;margin-bottom:8px}
+.settings-note{font-size:12px;line-height:1.5;color:#999;margin-bottom:18px}
+.settings-label{display:block;color:#aaa;font-size:11px;margin:12px 0 7px}
+.settings-input{width:100%;border:1px solid #363636;border-radius:10px;background:#080808;color:#fff;padding:13px;font-size:15px;outline:none}
+.settings-input:focus{border-color:#ed1732}
+.settings-actions{display:flex;gap:9px;margin-top:20px}
+.settings-actions button{flex:1;border:1px solid #383838;border-radius:10px;padding:12px;background:#202020;color:#eee;font-weight:700}
+.settings-actions .save{background:#a90f25;border-color:#d21b35}
 @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
 @keyframes tapPulse{0%{transform:scale(1)}45%{transform:scale(1.075)}100%{transform:scale(1)}}
 .explorer{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:#070707;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -68,7 +80,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 <main class="home" id="home">
  <button id="power" type="button" aria-pressed="false">AKTİF ET</button>
- <button id="openExplorer" type="button">📁 &nbsp; PS4 DOSYA YÖNETİCİSİ</button>
+ <button id="openExplorer" type="button">📁 &nbsp; PS4 DOSYA YÖNETİCİSİ</button>\n <button id="settingsButton" type="button">⚙ FTP BAĞLANTI AYARLARI</button>
 </main>
 
 <section class="explorer" id="explorer" aria-label="PS4 FTP Explorer">
@@ -77,7 +89,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   <div class="ex-title">APEX FTP EXPLORER</div>
   <button class="nav-btn" id="refresh" aria-label="Yenile">↻</button>
  </header>
- <div class="host-line"><span class="dot" id="ftpDot"></span><span class="host-text">PS4 GoldHEN</span><span>192.168.1.186:2121</span><span class="host-muted" id="ftpState">Bağlantı bekleniyor</span></div>
+ <div class="host-line"><span class="dot" id="ftpDot"></span><span class="host-text">PS4 GoldHEN</span><span id="ftpEndpoint">192.168.1.186:2121</span><span class="host-muted" id="ftpState">Bağlantı bekleniyor</span></div>
  <div class="pathbar"><span class="path-label">YOL</span><div class="path-value" id="currentPath">/</div></div>
  <div class="toolbar">
   <button class="tool" id="upFolder">↑ ÜST KLASÖR</button>
@@ -103,6 +115,10 @@ const currentPath=document.getElementById('currentPath');
 const fileList=document.getElementById('fileList');
 const ftpStatus=document.getElementById('ftpStatus');
 const itemCount=document.getElementById('itemCount');
+const settingsOverlay=document.getElementById('settingsOverlay');
+const ftpHostInput=document.getElementById('ftpHostInput');
+const ftpPortInput=document.getElementById('ftpPortInput');
+const ftpEndpoint=document.getElementById('ftpEndpoint');
 let busy=false;
 let currentDirectory='/';
 
@@ -211,6 +227,25 @@ function closeExplorer(){
  explorer.classList.remove('visible');
 }
 document.getElementById('openExplorer').addEventListener('click',openExplorer);
+document.getElementById('settingsButton').addEventListener('click',showSettings);
+document.getElementById('cancelSettings').addEventListener('click',hideSettings);
+settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings();});
+document.getElementById('saveSettings').addEventListener('click',()=>{
+ const host=ftpHostInput.value.trim();
+ const port=Number(ftpPortInput.value);
+ if(!host||!Number.isInteger(port)||port<1||port>65535){
+  alert('Geçerli bir IP/host ve 1-65535 arasında port gir.');
+  return;
+ }
+ if(!window.ApexBridge||!window.ApexBridge.saveFtpSettings(host,port)){
+  alert('FTP ayarları kaydedilemedi. IP/host bilgisini kontrol et.');
+  return;
+ }
+ updateEndpoint();
+ setFtpConnected(false);
+ setFtpStatus('FTP adresi kaydedildi: '+host+':'+port);
+ hideSettings();
+});
 document.getElementById('closeExplorer').addEventListener('click',closeExplorer);
 document.getElementById('refresh').addEventListener('click',()=>loadDirectory(currentDirectory));
 document.getElementById('upFolder').addEventListener('click',()=>{
