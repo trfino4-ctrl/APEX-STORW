@@ -7,8 +7,8 @@ android {
         applicationId = "com.apex.bridge"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"Ov23limeHAjVr7F2hHRF\"")
         buildConfigField("String", "GITHUB_OWNER", "\"trfino4-ctrl\"")
         buildConfigField("String", "GITHUB_REPO", "\"APEX-STORW\"")
@@ -18,4 +18,7 @@ android {
     }
     buildFeatures { buildConfig = true }
 }
-dependencies { implementation("androidx.security:security-crypto:1.1.0-alpha06") }
+dependencies {
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("commons-net:commons-net:3.13.0")
+}
