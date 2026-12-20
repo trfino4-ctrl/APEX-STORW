@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.os.Bundle;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.net.Uri;
 import android.widget.Toast;
 import java.net.HttpURLConnection;
@@ -25,10 +27,15 @@ public class AuthActivity extends Activity {
                 c.getOutputStream().write(body.getBytes("UTF-8"));
                 JSONObject j = new JSONObject(new String(c.getInputStream().readAllBytes(),"UTF-8"));
                 String code=j.getString("user_code"), device=j.getString("device_code");
-                runOnUiThread(() -> new AlertDialog.Builder(this).setTitle("GitHub ile giriş")
+                runOnUiThread(() -> {
+                    ClipboardManager clipboard = (ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+                    clipboard.setPrimaryClip(ClipData.newPlainText("GitHub doğrulama kodu", code));
+                    Toast.makeText(this, "GitHub kodu panoya kopyalandı.", Toast.LENGTH_SHORT).show();
+                    new AlertDialog.Builder(this).setTitle("GitHub ile giriş")
                     .setMessage("GitHub sayfasında bu kodu gir:\n\n"+code)
                     .setPositiveButton("GitHub'ı aç", (d,w)->startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/login/device"))))
-                    .setNegativeButton("İptal",(d,w)->finish()).show());
+                    .setNegativeButton("İptal",(d,w)->finish()).show();
+                });
                 int interval=j.optInt("interval",5);
                 long expires=System.currentTimeMillis()+j.optInt("expires_in",900)*1000L;
                 while(System.currentTimeMillis()<expires) {
