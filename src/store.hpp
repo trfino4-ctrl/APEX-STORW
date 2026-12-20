@@ -16,7 +16,7 @@ struct Game {
 
 class Store {
 public:
-    bool loadCatalog(const std::string& path);
+    bool loadCatalog(const std::string& gamesPath, const std::string& downloadsPath);
     const std::vector<Game>& games() const;
     std::string downloadUrl(const std::string& gameId) const;
 
