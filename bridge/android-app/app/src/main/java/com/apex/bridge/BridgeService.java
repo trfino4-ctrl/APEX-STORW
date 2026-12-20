@@ -103,8 +103,11 @@ public class BridgeService extends Service {
 
     private boolean isAllowedComment(JSONObject item) {
         JSONObject user = item.optJSONObject("user");
-        if (user != null && BuildConfig.GITHUB_OWNER.equals(user.optString("login"))) {
-            return true;
+        if (user != null) {
+            String login = user.optString("login");
+            if (BuildConfig.GITHUB_OWNER.equals(login) || TokenStore.login(this).equals(login)) {
+                return true;
+            }
         }
 
         // Accept comments created through the official ChatGPT GitHub Connector app.
