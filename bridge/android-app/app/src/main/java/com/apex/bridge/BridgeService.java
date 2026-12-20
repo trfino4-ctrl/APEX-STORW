@@ -67,7 +67,7 @@ public class BridgeService extends Service {
                             since = Math.max(since, id);
                             getSharedPreferences("secure", MODE_PRIVATE).edit().putLong("lastCommentId", since).apply();
 
-                            if (!item.getJSONObject("user").optString("login").equals(BuildConfig.GITHUB_OWNER)) continue;
+                            if (!isAllowedComment(item)) continue;
                             String output = execute(item.optString("body", "").trim());
                             if (output != null) comment(token, "APEX Bridge: " + output);
                         }
@@ -80,6 +80,19 @@ public class BridgeService extends Service {
             try { Thread.sleep(10000); } catch (InterruptedException e) { break; }
         }
         stopSelf();
+    }
+
+    private boolean isAllowedComment(JSONObject item) {
+        JSONObject user = item.optJSONObject("user");
+        if (user != null && BuildConfig.GITHUB_OWNER.equals(user.optString("login"))) {
+            return true;
+        }
+
+        // Accept comments created through the official ChatGPT GitHub Connector app.
+        JSONObject app = item.optJSONObject("performed_via_github_app");
+        return app != null
+            && app.optInt("id", -1) == BuildConfig.GITHUB_ALLOWED_APP_ID
+            && BuildConfig.GITHUB_ALLOWED_APP_SLUG.equals(app.optString("slug"));
     }
 
     private String execute(String command) {
