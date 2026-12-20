@@ -139,6 +139,61 @@ nav.bottom-nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);he
 @media(min-width:600px){.page{padding-left:22px;padding-right:22px}.quick-grid{grid-template-columns:repeat(4,1fr)}.hero-card{padding:22px}}
 @media(max-height:650px){.chat-notice{font-size:9px;padding:7px 9px}.chat-commandbar{padding-top:4px}.chat-compose{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* APEX Bridge 2.0 monochrome system */
+:root{--red:#fff;--panel:#151515;--line:#303030;--muted:#a0a0a0;--text:#fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.brand span{color:#fff}
+.hero-card{background:linear-gradient(135deg,#1d1d1d 0%,#151515 60%,#101010 100%);border-color:#3a3a3a}
+.host-chip{border-color:#444;background:#202020;color:#eee}
+.hero-card p{color:#c8c8c8}
+.primary,.pkg-send-button{background:#fff;border-color:#fff;color:#050505}
+.primary:active,.pkg-send-button:active{background:#d8d8d8}
+.quick:active{background:#222}
+.quick-icon{background:#282828;color:#fff}
+input:focus,textarea:focus{border-color:#fff}
+#pkgCancel{border-color:#555;background:#202020;color:#fff}
+.pkg-progress-track{background:#333}
+#pkgProgressBar{background:#fff}
+.tool.primary{background:#fff;border-color:#fff;color:#000}
+.chat-notice{border-color:#383838;background:#151515;color:#c8c8c8}
+.chat-privacy{color:#fff}
+.chat-row.user .chat-bubble{background:#262626;border-color:#555}
+#chatSend{border-color:#fff;background:#fff;color:#000}
+.settings-actions .save{background:#fff;border-color:#fff;color:#000}
+.tab-button.active{color:#fff}
+.status.ok{color:#bdbdbd}.status.error{color:#fff}
+#setupWizard{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:22px 18px calc(22px + env(safe-area-inset-bottom));background:#050505;color:#fff}
+#setupWizard[hidden]{display:none}
+.setup-card{width:100%;max-width:480px;max-height:100%;overflow:auto;background:#111;border:1px solid #333;border-radius:22px;padding:24px 20px;box-shadow:0 24px 80px #000}
+.setup-brand{font-size:15px;letter-spacing:3px;font-weight:900;margin-bottom:28px}
+.setup-brand span{color:#888}
+.setup-progress{height:3px;background:#303030;border-radius:6px;overflow:hidden;margin:-13px 0 25px}
+.setup-progress span{display:block;width:33.33%;height:100%;background:#fff;transition:width .2s}
+.setup-kicker{color:#999;font-size:10px;font-weight:900;letter-spacing:1.8px}
+.setup-title{font-size:27px;line-height:1.15;margin:10px 0}
+.setup-copy{font-size:12px;line-height:1.6;color:#aaa;margin:0 0 22px}
+.setup-label{display:block;margin:16px 0 7px;color:#ccc;font-size:11px;font-weight:800}
+.setup-input{width:100%;min-height:48px;padding:14px;background:#080808;border:1px solid #444;border-radius:12px;color:#fff;font-size:14px}
+.setup-action{width:100%;min-height:48px;margin-top:18px;border:1px solid #fff;border-radius:12px;background:#fff;color:#000;font-weight:900;font-size:12px}
+.setup-secondary{width:100%;min-height:46px;margin-top:10px;border:1px solid #444;border-radius:12px;background:#171717;color:#eee;font-size:11px;font-weight:800}
+.setup-language{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 14px;border:1px solid #444;border-radius:12px;background:#080808;color:#fff;text-align:left}
+.setup-hint{margin-top:11px;font-size:10px;line-height:1.5;color:#888}
+.setup-message{min-height:18px;margin-top:12px;font-size:11px;color:#aaa;line-height:1.5}
+.setup-message.error{color:#fff}
+.setup-choice{display:flex;gap:10px;align-items:center;padding:12px;border:1px solid #333;background:#171717;border-radius:12px;color:#eee;font-size:11px;line-height:1.5}
+.language-sheet{position:fixed;inset:0;z-index:10001;background:#050505f5;display:flex;align-items:flex-end;justify-content:center;padding:14px}
+.language-sheet[hidden]{display:none}
+.language-panel{width:100%;max-width:480px;max-height:86dvh;display:flex;flex-direction:column;background:#111;border:1px solid #444;border-radius:20px;padding:16px}
+.language-panel h2{font-size:17px;margin:2px 0 12px}
+#languageSearch{min-height:46px;margin-bottom:10px}
+#languageList{overflow:auto;min-height:120px}
+.language-option{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid #292929;background:transparent;color:#eee;font-size:12px}
+.language-option.selected{background:#252525}
+.language-option small{color:#888;font-size:10px}
+.setup-success{width:72px;height:72px;display:grid;place-items:center;margin:15px 0 20px;border:1px solid #555;border-radius:50%;font-size:34px}
+@media(min-width:600px){#setupWizard{padding:30px}.setup-card{padding:30px 28px}}
+
 </style>
 </head>
 <body>
@@ -252,8 +307,182 @@ nav.bottom-nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);he
  <button class="tab-button" type="button" data-page="chat"><span>✦</span>Chat</button>
  <button class="tab-button" type="button" data-page="settingsOverlay"><span>⚙</span>Ayarlar</button>
 </nav>
+
+<div id="setupWizard" aria-label="APEX Bridge ilk kurulum">
+ <div class="setup-card">
+  <div class="setup-brand"><span>APEX</span> BRIDGE</div>
+  <div class="setup-progress"><span id="setupProgressBar"></span></div>
+  <section id="setupWelcome">
+   <div class="setup-kicker">İLK KURULUM · 01 / 03</div>
+   <h1 class="setup-title" id="setupWelcomeTitle">Kendi alanını oluştur.</h1>
+   <p class="setup-copy" id="setupWelcomeCopy">APEX Bridge'i kişiselleştirelim. Takma adını belirle ve kullanacağın dili seç.</p>
+   <label class="setup-label" for="setupNickname" id="setupNicknameLabel">TAKMA AD</label>
+   <input class="setup-input" id="setupNickname" maxlength="24" autocomplete="nickname" placeholder="Örn. Alex">
+   <label class="setup-label" for="setupLanguageButton" id="setupLanguageTitle">UYGULAMA DİLİ</label>
+   <button class="setup-language" id="setupLanguageButton" type="button"><span id="setupLanguageLabel">Türkçe</span><span>⌄</span></button>
+   <button class="setup-action" id="setupToFtp" type="button">DEVAM ET</button>
+   <div class="setup-message" id="setupWelcomeMessage"></div>
+  </section>
+  <section id="setupFtp" hidden>
+   <div class="setup-kicker">İLK KURULUM · 02 / 03</div>
+   <h1 class="setup-title" id="setupFtpTitle">PS4 bağlantını ayarla.</h1>
+   <p class="setup-copy" id="setupFtpCopy">GoldHEN FTP sunucusunun yerel IP adresini ve portunu gir. Bu bilgiler yalnızca telefonunda saklanır.</p>
+   <label class="setup-label" for="setupFtpHost" id="setupFtpHostLabel">PS4 IP ADRESİ</label>
+   <input class="setup-input" id="setupFtpHost" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.100" maxlength="253">
+   <label class="setup-label" for="setupFtpPort" id="setupFtpPortLabel">FTP PORTU</label>
+   <input class="setup-input" id="setupFtpPort" type="number" inputmode="numeric" min="1" max="65535" placeholder="2121">
+   <div class="setup-hint" id="setupFtpHint">PS4'te GoldHEN FTP sunucusu açık olmalı. Çoğu kurulumda port 2121 kullanılır.</div>
+   <button class="setup-action" id="setupToStorage" type="button">KAYDET VE DEVAM ET</button>
+   <button class="setup-secondary" id="setupBackWelcome" type="button">GERİ</button>
+   <div class="setup-message" id="setupFtpMessage"></div>
+  </section>
+  <section id="setupStorage" hidden>
+   <div class="setup-kicker">İLK KURULUM · 03 / 03</div>
+   <h1 class="setup-title" id="setupStorageTitle">Telefon klasörünü bağla.</h1>
+   <p class="setup-copy" id="setupStorageCopy">Android'in klasör seçicisiyle erişmek istediğin klasörü seç. Böylece dosya yöneticisinde o klasöre erişim izni saklanır.</p>
+   <div class="setup-choice" id="phoneFolderState">▣ <span>Henüz bir telefon klasörü seçilmedi.</span></div>
+   <button class="setup-action" id="choosePhoneFolder" type="button">KLASÖR SEÇ</button>
+   <button class="setup-secondary" id="setupFinishWithoutFolder" type="button">ŞİMDİLİK GEÇ</button>
+   <button class="setup-secondary" id="setupBackFtp" type="button">GERİ</button>
+   <div class="setup-hint" id="setupStorageHint">Bu izin zorunlu değildir. Dosya yüklerken Android dosya seçicisini ayrıca kullanmaya devam edebilirsin.</div>
+   <div class="setup-message" id="setupStorageMessage"></div>
+  </section>
+  <section id="setupFinish" hidden>
+   <div class="setup-kicker">HAZIR</div>
+   <div class="setup-success">✓</div>
+   <h1 class="setup-title" id="setupFinishTitle">APEX Bridge hazır.</h1>
+   <p class="setup-copy" id="setupFinishCopy">Kurulum tamamlandı. Artık PS4 bağlantını, PKG aktarımlarını, dosyalarını ve APEX CHAT'i tek yerden yönetebilirsin.</p>
+   <button class="setup-action" id="setupLaunch" type="button">ANA MENÜYE GİT</button>
+  </section>
+ </div>
+ <div class="language-sheet" id="languagePicker" hidden>
+  <div class="language-panel">
+   <h2 id="languagePickerTitle">Dil seç</h2>
+   <input id="languageSearch" type="search" placeholder="Dil ara..." autocomplete="off">
+   <div id="languageList"></div>
+   <button class="setup-secondary" id="closeLanguagePicker" type="button">KAPAT</button>
+  </div>
+ </div>
+</div>
+
 </body>
 <script>
+
+const setupWizard=document.getElementById('setupWizard');
+const setupScreens=['setupWelcome','setupFtp','setupStorage','setupFinish'];
+const setupProgressBar=document.getElementById('setupProgressBar');
+const setupNickname=document.getElementById('setupNickname');
+const setupFtpHost=document.getElementById('setupFtpHost');
+const setupFtpPort=document.getElementById('setupFtpPort');
+const setupLanguageButton=document.getElementById('setupLanguageButton');
+const setupLanguageLabel=document.getElementById('setupLanguageLabel');
+const languagePicker=document.getElementById('languagePicker');
+const languageSearch=document.getElementById('languageSearch');
+const languageList=document.getElementById('languageList');
+const phoneFolderState=document.getElementById('phoneFolderState');
+let selectedLanguage='tr';
+let selectedLanguageName='Türkçe';
+let setupCurrentStep=0;
+const APEX_LANGUAGES=[
+'af','sq','am','ar','hy','az','eu','be','bn','bs','bg','my','ca','zh','zh-Hant','hr','cs','da','nl','en','et','fi','fr','gl','ka','de','el','gu','ha','he','hi','hu','is','id','ga','it','ja','jv','kn','kk','km','ko','ky','lo','lv','lt','mk','ms','ml','mt','mr','mn','ne','no','or','ps','fa','pl','pt','pa','ro','ru','sr','si','sk','sl','so','es','sw','sv','tl','ta','te','th','tr','uk','ur','uz','vi','cy','zu','af','ak','an','as','ast','av','awa','ay','ba','bal','bar','bcl','bho','bik','bjn','bm','bo','br','ce','ceb','ch','ckb','co','crh','cv','dv','dz','ee','eml','eo','ext','ff','fj','fo','frp','frr','fur','fy','ga','gd','glk','gn','gsw','gv','haw','hak','hif','hmn','hsb','ht','ilo','io','iu','jam','kab','kbd','krc','ksh','ku','kv','lad','lb','lez','lij','li','liv','lmo','lrc','ltg','mai','mdf','mfe','mg','mh','min','mi','mo','mrj','nap','nds','new','nrm','oc','olo','os','pag','pap','pms','pnb','qu','rm','rmy','sah','sc','scn','sco','sg','sh','sma','smj','sms','sn','su','szl','tet','tpi','tcy','tk','tly','to','tpi','ts','tt','tyv','vec','vep','vls','war','wuu','xal','xh','yi','yue'
+];
+const languageNativeNames=new Intl.DisplayNames(['en'],{type:'language'});
+function languageDisplayName(code){
+ try{return new Intl.DisplayNames([code],{type:'language'}).of(code)||languageNativeNames.of(code)||code;}
+ catch(e){return languageNativeNames.of(code)||code;}
+}
+function renderLanguageList(query=''){
+ languageList.replaceChildren();
+ const q=query.trim().toLocaleLowerCase();
+ const unique=[...new Set(APEX_LANGUAGES)];
+ const options=unique.map(code=>({code,native:languageDisplayName(code),english:languageNativeNames.of(code)||code}))
+  .filter(item=>!q||(item.native+' '+item.english+' '+item.code).toLocaleLowerCase().includes(q))
+  .sort((a,b)=>a.native.localeCompare(b.native));
+ options.forEach(item=>{
+  const button=document.createElement('button');button.type='button';
+  button.className='language-option'+(item.code===selectedLanguage?' selected':'');
+  const left=document.createElement('span');left.textContent=item.native;
+  const right=document.createElement('small');right.textContent=item.english===item.native?item.code.toUpperCase():item.english;
+  button.append(left,right);
+  button.addEventListener('click',()=>{
+   selectedLanguage=item.code;selectedLanguageName=item.native;
+   setupLanguageLabel.textContent=item.native;
+   languagePicker.hidden=true;
+   applyAppLanguage();
+  });
+  languageList.appendChild(button);
+ });
+ if(!options.length){const empty=document.createElement('div');empty.className='setup-hint';empty.textContent='Eşleşen dil bulunamadı.';languageList.appendChild(empty);}
+}
+function openLanguagePicker(){
+ languagePicker.hidden=false;languageSearch.value='';renderLanguageList();languageSearch.focus();
+}
+const UI_TRANSLATIONS={
+en:{
+'KONTROL MERKEZİ':'CONTROL CENTER','Hoş geldin.':'Welcome.','PS4 bağlantını, dosyalarını ve aktarımlarını tek yerden yönet.':'Manage your PS4 connection, files and transfers in one place.','PS4 GOLDHEN BAĞLANTISI':'PS4 GOLDHEN CONNECTION','Bağlantı bekleniyor':'Waiting for connection','PS4\'ünü yönet.':'Manage your PS4.','APEX\'i AKTİF ET':'ENABLE APEX','AKTİF ET':'ENABLE','DEVRE DIŞI BIRAK':'DISABLE','HIZLI ERİŞİM':'QUICK ACCESS','Dosya Yöneticisi':'File Manager','PS4 klasörlerine göz at':'Browse PS4 folders','PKG Yöneticisi':'PKG Manager','Linkten doğrudan aktar':'Transfer directly from a link','Ayarlar':'Settings','PS4 IP ve FTP portu':'PS4 IP and FTP port','Ana Sayfa':'Home','Dosyalar':'Files','Chat':'Chat','FTP bağlantısı':'FTP connection','GERİ':'BACK','KAYDET VE TEST ET':'SAVE AND TEST','BAĞLANTI TESTİ':'TEST CONNECTION','＋ YÜKLE':'＋ UPLOAD','GÖNDER':'SEND'
+},
+de:{
+'KONTROL MERKEZİ':'KONTROLLZENTRUM','Hoş geldin.':'Willkommen.','PS4 bağlantını, dosyalarını ve aktarımlarını tek yerden yönet.':'Verwalte PS4-Verbindung, Dateien und Übertragungen an einem Ort.','PS4 GOLDHEN BAĞLANTISI':'PS4-GOLDHEN-VERBINDUNG','Bağlantı bekleniyor':'Warte auf Verbindung','PS4\'ünü yönet.':'Verwalte deine PS4.','APEX\'i AKTİF ET':'APEX AKTIVIEREN','AKTİF ET':'AKTIVIEREN','DEVRE DIŞI BIRAK':'DEAKTIVIEREN','HIZLI ERİŞİM':'SCHNELLZUGRIFF','Dosya Yöneticisi':'Dateimanager','PS4 klasörlerine göz at':'PS4-Ordner durchsuchen','PKG Yöneticisi':'PKG-Manager','Linkten doğrudan aktar':'Direkt über einen Link übertragen','Ayarlar':'Einstellungen','PS4 IP ve FTP portu':'PS4-IP und FTP-Port','Ana Sayfa':'Startseite','Dosyalar':'Dateien','Chat':'Chat','FTP bağlantısı':'FTP-Verbindung','GERİ':'ZURÜCK','KAYDET VE TEST ET':'SPEICHERN UND TESTEN','BAĞLANTI TESTİ':'VERBINDUNG TESTEN','＋ YÜKLE':'＋ HOCHLADEN','GÖNDER':'SENDEN'
+},
+fr:{'Hoş geldin.':'Bienvenue.','Ana Sayfa':'Accueil','Dosyalar':'Fichiers','Ayarlar':'Paramètres','GÖNDER':'ENVOYER','GERİ':'RETOUR','PKG Yöneticisi':'Gestionnaire PKG'},
+es:{'Hoş geldin.':'Bienvenido.','Ana Sayfa':'Inicio','Dosyalar':'Archivos','Ayarlar':'Ajustes','GÖNDER':'ENVIAR','GERİ':'ATRÁS','PKG Yöneticisi':'Gestor PKG'},
+nl:{'Hoş geldin.':'Welkom.','Ana Sayfa':'Home','Dosyalar':'Bestanden','Ayarlar':'Instellingen','GÖNDER':'VERZENDEN','GERİ':'TERUG','PKG Yöneticisi':'PKG-beheer'},
+it:{'Hoş geldin.':'Benvenuto.','Ana Sayfa':'Home','Dosyalar':'File','Ayarlar':'Impostazioni','GÖNDER':'INVIA','GERİ':'INDIETRO','PKG Yöneticisi':'Gestore PKG'},
+pt:{'Hoş geldin.':'Bem-vindo.','Ana Sayfa':'Início','Dosyalar':'Ficheiros','Ayarlar':'Definições','GÖNDER':'ENVIAR','GERİ':'VOLTAR','PKG Yöneticisi':'Gestor PKG'},
+ru:{'Hoş geldin.':'Добро пожаловать.','Ana Sayfa':'Главная','Dosyalar':'Файлы','Ayarlar':'Настройки','GÖNDER':'ОТПРАВИТЬ','GERİ':'НАЗАД','PKG Yöneticisi':'Менеджер PKG'},
+ar:{'Hoş geldin.':'مرحباً','Ana Sayfa':'الرئيسية','Dosyalar':'الملفات','Ayarlar':'الإعدادات','GÖNDER':'إرسال','GERİ':'رجوع','PKG Yöneticisi':'مدير PKG'},
+ja:{'Hoş geldin.':'ようこそ','Ana Sayfa':'ホーム','Dosyalar':'ファイル','Ayarlar':'設定','GÖNDER':'送信','GERİ':'戻る','PKG Yöneticisi':'PKGマネージャー'},
+zh:{'Hoş geldin.':'欢迎','Ana Sayfa':'主页','Dosyalar':'文件','Ayarlar':'设置','GÖNDER':'发送','GERİ':'返回','PKG Yöneticisi':'PKG 管理器'}
+};
+function applyAppLanguage(){
+ const dict=UI_TRANSLATIONS[selectedLanguage]||UI_TRANSLATIONS.en;
+ const walker=document.createTreeWalker(document.querySelector('main.app-main'),NodeFilter.SHOW_TEXT);
+ const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  const raw=node.nodeValue;const trimmed=raw.trim();
+  if(dict[trimmed])node.nodeValue=raw.replace(trimmed,dict[trimmed]);
+ });
+ const greeting=document.querySelector('#home h1');
+ if(greeting){const nick=localStorage.getItem('apex_profile_nickname')||'';if(nick)greeting.textContent=(selectedLanguage==='de'?'Willkommen, ':selectedLanguage==='en'?'Welcome, ':'Hoş geldin, ')+nick+'.';}
+}
+function setSetupScreen(index){
+ setupCurrentStep=index;
+ setupScreens.forEach((id,i)=>document.getElementById(id).hidden=i!==index);
+ setupProgressBar.style.width=(index===3?100:(index+1)*33.33)+'%';
+}
+function showSetupWizard(){
+ setupWizard.hidden=false;
+ setupWizard.style.display='flex';
+ document.querySelector('.topbar').style.display='none';
+ document.querySelector('.app-main').style.display='none';
+ document.querySelector('.bottom-nav').style.display='none';
+ document.getElementById('ftpStatus').style.display='none';
+ setSetupScreen(0);
+}
+function hideSetupWizard(){
+ setupWizard.hidden=true;
+ document.querySelector('.topbar').style.display='';
+ document.querySelector('.app-main').style.display='';
+ document.querySelector('.bottom-nav').style.display='';
+ document.getElementById('ftpStatus').style.display='';
+}
+function initSetupWizard(){
+ const savedNick=localStorage.getItem('apex_profile_nickname')||'';
+ const savedLanguage=localStorage.getItem('apex_profile_language')||'tr';
+ selectedLanguage=savedLanguage;
+ selectedLanguageName=languageDisplayName(savedLanguage);
+ setupNickname.value=savedNick;
+ setupLanguageLabel.textContent=selectedLanguageName;
+ setupFtpHost.value=window.ApexBridge?window.ApexBridge.getFtpHost():'192.168.1.186';
+ setupFtpPort.value=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
+ if(localStorage.getItem('apex_setup_complete')==='1'){
+  hideSetupWizard();
+  const greeting=document.querySelector('#home h1');
+  if(greeting&&savedNick)greeting.textContent='Hoş geldin, '+savedNick+'.';
+  applyAppLanguage();
+ }else showSetupWizard();
+}
+
 
 const power=document.getElementById('power');
 const account=document.getElementById('account');
@@ -640,6 +869,58 @@ pkgCancel.addEventListener('click',()=>{
 pkgUrlInput.addEventListener('keydown',event=>{
  if(event.key==='Enter'){event.preventDefault();pkgUrlSend.click();}
 });
+
+setupLanguageButton.addEventListener('click',openLanguagePicker);
+document.getElementById('closeLanguagePicker').addEventListener('click',()=>languagePicker.hidden=true);
+languagePicker.addEventListener('click',event=>{if(event.target===languagePicker)languagePicker.hidden=true;});
+languageSearch.addEventListener('input',()=>renderLanguageList(languageSearch.value));
+document.getElementById('setupToFtp').addEventListener('click',()=>{
+ const nick=setupNickname.value.trim();
+ if(!nick){document.getElementById('setupWelcomeMessage').textContent='Devam etmek için bir takma ad gir.';setupNickname.focus();return;}
+ localStorage.setItem('apex_profile_nickname',nick);
+ localStorage.setItem('apex_profile_language',selectedLanguage);
+ document.getElementById('home').querySelector('h1').textContent='Hoş geldin, '+nick+'.';
+ setupFtpHost.value=window.ApexBridge?window.ApexBridge.getFtpHost():'192.168.1.186';
+ setupFtpPort.value=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
+ setSetupScreen(1);
+});
+document.getElementById('setupBackWelcome').addEventListener('click',()=>setSetupScreen(0));
+document.getElementById('setupToStorage').addEventListener('click',()=>{
+ const host=setupFtpHost.value.trim();const port=Number(setupFtpPort.value);
+ if(!host||!Number.isInteger(port)||port<1||port>65535){document.getElementById('setupFtpMessage').textContent='Geçerli bir IP/host ve 1-65535 arasında port gir.';return;}
+ if(!window.ApexBridge||!window.ApexBridge.saveFtpSettings(host,port)){document.getElementById('setupFtpMessage').textContent='FTP adresi kaydedilemedi. Bilgileri kontrol et.';return;}
+ updateEndpoint();
+ document.getElementById('setupFtpMessage').textContent='FTP adresi kaydedildi.';
+ setSetupScreen(2);
+});
+document.getElementById('setupBackFtp').addEventListener('click',()=>setSetupScreen(1));
+document.getElementById('choosePhoneFolder').addEventListener('click',()=>{
+ if(!window.ApexBridge||!window.ApexBridge.choosePhoneFolder){document.getElementById('setupStorageMessage').textContent='Klasör seçici bu cihazda kullanılamıyor. Şimdilik geçebilirsin.';return;}
+ document.getElementById('setupStorageMessage').textContent='Android klasör seçicisi açılıyor...';
+ window.ApexBridge.choosePhoneFolder();
+});
+window.onPhoneFolderSelected=data=>{
+ if(data&&data.success){
+  phoneFolderState.textContent='✓ Telefon klasörü izni kaydedildi.';
+  document.getElementById('setupStorageMessage').textContent='Seçtiğin klasöre erişim izni saklandı.';
+ }else if(data&&data.cancelled){
+  document.getElementById('setupStorageMessage').textContent='İzin verilmedi. İstersen daha sonra dosya seçicisini kullanabilirsin.';
+ }else{
+  document.getElementById('setupStorageMessage').textContent=(data&&data.message)||'Klasör izni kaydedilemedi.';
+ }
+};
+function finishSetup(){
+ localStorage.setItem('apex_setup_complete','1');
+ localStorage.setItem('apex_profile_language',selectedLanguage);
+ localStorage.setItem('apex_profile_nickname',setupNickname.value.trim());
+ hideSetupWizard();
+ applyAppLanguage();
+ showPage('home');
+}
+document.getElementById('setupFinishWithoutFolder').addEventListener('click',()=>setSetupScreen(3));
+document.getElementById('setupLaunch').addEventListener('click',finishSetup);
+document.getElementById('setupToStorage').addEventListener('dblclick',()=>{});
+
 window.handleAndroidBack=()=>{
  if(activePage!=='home'){showPage('home');return true;}
  return false;
@@ -667,5 +948,7 @@ if(window.ApexBridge){
  updateEndpoint();
 }
 
+
+initSetupWizard();
 </script>
 </html>
