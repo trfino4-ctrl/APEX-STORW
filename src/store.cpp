@@ -47,7 +47,7 @@ bool Store::loadCatalog(const std::string& gamesPath, const std::string& downloa
             game.title = trim(fields[1]);
             game.category = trim(fields[2]);
             game.description = trim(fields[3]);
-            game.cover = "/app0/sce_sys/covers/" + game.id + ".bmp";
+            game.cover = "/app0/sce_sys/cover_" + game.id + ".bmp";
 
             if (game.id.empty() || game.title.empty()) continue;
             bool duplicate = false;
