@@ -40,6 +40,8 @@ private:
     unsigned int fpsFrameCount_ = 0;
     unsigned int displayedFps_ = 0;
     bool acceleratedRenderer_ = false;
+    const Store* activeStore_ = nullptr;
+    std::unordered_map<std::string, SDL_Texture*> catalogTextures_;
     SDL_Surface* fontSurface_ = nullptr;
     struct CachedText { SDL_Texture* texture = nullptr; int width = 0; int height = 0; };
     std::unordered_map<std::string, CachedText> textCache_;
