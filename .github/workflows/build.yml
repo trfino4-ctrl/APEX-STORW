@@ -18,7 +18,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang-18 lld-18 llvm-18 make imagemagick fonts-dejavu-core
+          sudo apt-get install -y clang-18 lld-18 llvm-18 make imagemagick fonts-dejavu-core python3-bs4
           
       - name: Install .NET runtime for package tools
         uses: actions/setup-dotnet@v4
@@ -106,6 +106,12 @@ jobs:
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1551360/header.jpg" -o assets/game_forza.jpg
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/header.jpg" -o assets/game_re4.jpg
           curl -fL --retry 3 "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2215430/header.jpg" -o assets/game_ghost.jpg
+
+      - name: Scrape PS4 game names and cover artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/scrape_superpsx.py
 
       - name: Prepare HTTPS root certificates
         shell: bash
