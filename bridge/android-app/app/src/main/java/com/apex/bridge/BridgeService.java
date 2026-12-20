@@ -60,7 +60,8 @@ public class BridgeService extends Service {
                         initialized = true;
                         getSharedPreferences("secure", MODE_PRIVATE).edit().putLong("lastCommentId", since).apply();
                     } else {
-                        for (int n = 0; n < comments.length(); n++) {
+                        // The API is sorted newest-first; process unseen comments oldest-first.
+                        for (int n = comments.length() - 1; n >= 0; n--) {
                             JSONObject item = comments.getJSONObject(n);
                             long id = item.getLong("id");
                             if (id <= since) continue;
