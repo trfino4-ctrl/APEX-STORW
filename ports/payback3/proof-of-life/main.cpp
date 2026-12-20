@@ -1,6 +1,5 @@
 #include "platform.hpp"
 
-#include <algorithm>
 #include <cstdio>
 
 using apex::platform::Color;
@@ -49,8 +48,6 @@ int main(int, char**) {
         runtime.fill_rect(Rect{270, 202, 620, 12}, Color{220, 230, 242, 255});
         runtime.fill_rect(Rect{270, 232, 430, 8}, inactive);
 
-        // Controller presence and generic input events are represented visually
-        // so the smoke test does not depend on bundled fonts or game assets.
         runtime.fill_rect(Rect{170, 320, 70, 70}, connected);
 
         const Color up = input.up_pressed ? active : inactive;
@@ -78,7 +75,9 @@ int main(int, char**) {
         );
 
         const float frame_ms = runtime.delta_seconds() * 1000.0f;
-        const int frame_bar = std::max(2, std::min(300, static_cast<int>(frame_ms * 8.0f)));
+        int frame_bar = static_cast<int>(frame_ms * 8.0f);
+        if (frame_bar < 2) frame_bar = 2;
+        if (frame_bar > 300) frame_bar = 300;
         runtime.fill_rect(Rect{170, 520, frame_bar, 12}, active);
         runtime.fill_rect(Rect{170, 560, 940, 2}, inactive);
 
