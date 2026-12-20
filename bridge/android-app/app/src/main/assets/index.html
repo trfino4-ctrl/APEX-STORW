@@ -342,6 +342,7 @@ input:focus,textarea:focus{border-color:#fff}
    <p class="setup-copy" id="setupStorageCopy">Android'in klasör seçicisiyle erişmek istediğin klasörü seç. Böylece dosya yöneticisinde o klasöre erişim izni saklanır.</p>
    <div class="setup-choice" id="phoneFolderState">▣ <span>Henüz bir telefon klasörü seçilmedi.</span></div>
    <button class="setup-action" id="choosePhoneFolder" type="button">KLASÖR SEÇ</button>
+   <button class="setup-secondary" id="setupContinueToFinish" type="button">DEVAM ET</button>
    <button class="setup-secondary" id="setupFinishWithoutFolder" type="button">ŞİMDİLİK GEÇ</button>
    <button class="setup-secondary" id="setupBackFtp" type="button">GERİ</button>
    <div class="setup-hint" id="setupStorageHint">Bu izin zorunlu değildir. Dosya yüklerken Android dosya seçicisini ayrıca kullanmaya devam edebilirsin.</div>
@@ -408,12 +409,36 @@ function renderLanguageList(query=''){
    selectedLanguage=item.code;selectedLanguageName=item.native;
    setupLanguageLabel.textContent=item.native;
    languagePicker.hidden=true;
+   applyWizardLanguage();
    applyAppLanguage();
   });
   languageList.appendChild(button);
  });
  if(!options.length){const empty=document.createElement('div');empty.className='setup-hint';empty.textContent='Eşleşen dil bulunamadı.';languageList.appendChild(empty);}
 }
+
+const SETUP_TRANSLATIONS={
+en:{welcomeTitle:'Make it yours.',welcomeCopy:'Personalize APEX Bridge. Choose a nickname and the language you want to use.',nickname:'NICKNAME',language:'APP LANGUAGE',continue:'CONTINUE',ftpTitle:'Set up your PS4 connection.',ftpCopy:'Enter the local IP address and port of your GoldHEN FTP server. This information is stored only on your phone.',ip:'PS4 IP ADDRESS',port:'FTP PORT',ftpHint:'GoldHEN FTP must be enabled on your PS4. Port 2121 is common.',saveContinue:'SAVE AND CONTINUE',back:'BACK',storageTitle:'Connect a phone folder.',storageCopy:'Choose a folder with Android’s system picker. The permission for that folder will be saved.',folderEmpty:'No phone folder selected yet.',chooseFolder:'CHOOSE FOLDER',continueNext:'CONTINUE',skip:'SKIP FOR NOW',storageHint:'This permission is optional. You can still pick individual files when uploading.',finishTitle:'APEX Bridge is ready.',finishCopy:'Setup is complete. Manage your PS4 connection, PKG transfers, files and APEX CHAT from one place.',launch:'OPEN MAIN MENU',search:'Search languages...',close:'CLOSE',picker:'Choose a language'},
+de:{welcomeTitle:'Richte deinen Bereich ein.',welcomeCopy:'Personalisiere APEX Bridge. Lege einen Nickname fest und wähle deine Sprache.',nickname:'NICKNAME',language:'APP-SPRACHE',continue:'WEITER',ftpTitle:'Richte deine PS4-Verbindung ein.',ftpCopy:'Gib die lokale IP-Adresse und den Port deines GoldHEN-FTP-Servers ein. Diese Daten werden nur auf deinem Telefon gespeichert.',ip:'PS4-IP-ADRESSE',port:'FTP-PORT',ftpHint:'Der GoldHEN-FTP-Server muss auf der PS4 aktiv sein. Häufig wird Port 2121 verwendet.',saveContinue:'SPEICHERN UND WEITER',back:'ZURÜCK',storageTitle:'Telefonordner verbinden.',storageCopy:'Wähle mit dem Android-Systemdialog einen Ordner aus. Die Berechtigung für diesen Ordner wird gespeichert.',folderEmpty:'Noch kein Telefonordner ausgewählt.',chooseFolder:'ORDNER AUSWÄHLEN',continueNext:'WEITER',skip:'VORERST ÜBERSPRINGEN',storageHint:'Diese Berechtigung ist optional. Beim Hochladen kannst du weiterhin einzelne Dateien auswählen.',finishTitle:'APEX Bridge ist bereit.',finishCopy:'Die Einrichtung ist abgeschlossen. Verwalte PS4-Verbindung, PKG-Übertragungen, Dateien und APEX CHAT an einem Ort.',launch:'HAUPTMENÜ ÖFFNEN',search:'Sprachen suchen...',close:'SCHLIESSEN',picker:'Sprache auswählen'},
+fr:{welcomeTitle:'Personnalisez votre espace.',welcomeCopy:'Personnalisez APEX Bridge. Choisissez un pseudo et votre langue.',nickname:'PSEUDO',language:'LANGUE DE L’APPLICATION',continue:'CONTINUER',ftpTitle:'Configurez la connexion PS4.',ftpCopy:'Saisissez l’adresse IP locale et le port du serveur FTP GoldHEN. Ces informations restent sur votre téléphone.',ip:'ADRESSE IP PS4',port:'PORT FTP',ftpHint:'Le serveur FTP GoldHEN doit être activé sur la PS4. Le port 2121 est courant.',saveContinue:'ENREGISTRER ET CONTINUER',back:'RETOUR',storageTitle:'Connectez un dossier du téléphone.',storageCopy:'Choisissez un dossier avec le sélecteur Android. Son autorisation sera mémorisée.',folderEmpty:'Aucun dossier sélectionné.',chooseFolder:'CHOISIR UN DOSSIER',continueNext:'CONTINUER',skip:'IGNORER POUR LE MOMENT',storageHint:'Cette autorisation est facultative. Vous pourrez toujours choisir des fichiers individuellement.',finishTitle:'APEX Bridge est prêt.',finishCopy:'La configuration est terminée. Gérez la connexion PS4, les transferts PKG, les fichiers et APEX CHAT au même endroit.',launch:'OUVRIR LE MENU',search:'Rechercher une langue...',close:'FERMER',picker:'Choisir une langue'},
+es:{welcomeTitle:'Personaliza tu espacio.',welcomeCopy:'Personaliza APEX Bridge. Elige un apodo y tu idioma.',nickname:'APODO',language:'IDIOMA DE LA APLICACIÓN',continue:'CONTINUAR',ftpTitle:'Configura la conexión de PS4.',ftpCopy:'Introduce la IP local y el puerto del servidor FTP de GoldHEN. Estos datos se guardan solo en tu teléfono.',ip:'DIRECCIÓN IP DE PS4',port:'PUERTO FTP',ftpHint:'El servidor FTP de GoldHEN debe estar activo en PS4. El puerto habitual es 2121.',saveContinue:'GUARDAR Y CONTINUAR',back:'ATRÁS',storageTitle:'Conecta una carpeta del teléfono.',storageCopy:'Elige una carpeta con el selector de Android. Se guardará el permiso de esa carpeta.',folderEmpty:'Todavía no se ha seleccionado una carpeta.',chooseFolder:'ELEGIR CARPETA',continueNext:'CONTINUAR',skip:'OMITIR POR AHORA',storageHint:'Este permiso es opcional. También puedes elegir archivos individualmente al subirlos.',finishTitle:'APEX Bridge está listo.',finishCopy:'La configuración ha terminado. Gestiona tu PS4, transferencias PKG, archivos y APEX CHAT desde un solo lugar.',launch:'ABRIR MENÚ PRINCIPAL',search:'Buscar idioma...',close:'CERRAR',picker:'Elige un idioma'},
+nl:{welcomeTitle:'Maak het persoonlijk.',welcomeCopy:'Personaliseer APEX Bridge. Kies een bijnaam en je voorkeurstaal.',nickname:'BIJNAAM',language:'APP-TAAL',continue:'DOORGAAN',ftpTitle:'Stel je PS4-verbinding in.',ftpCopy:'Voer het lokale IP-adres en de poort van je GoldHEN-FTP-server in. Deze gegevens worden alleen op je telefoon opgeslagen.',ip:'PS4-IP-ADRES',port:'FTP-POORT',ftpHint:'GoldHEN FTP moet actief zijn op je PS4. Poort 2121 wordt vaak gebruikt.',saveContinue:'OPSLAAN EN DOORGAAN',back:'TERUG',storageTitle:'Koppel een telefoonmap.',storageCopy:'Kies een map met de Android-bestandskiezer. De toestemming voor die map wordt opgeslagen.',folderEmpty:'Nog geen telefoonmap gekozen.',chooseFolder:'MAP KIEZEN',continueNext:'DOORGAAN',skip:'VOOR NU OVERSLAAN',storageHint:'Deze toestemming is optioneel. Je kunt bij uploads ook afzonderlijke bestanden kiezen.',finishTitle:'APEX Bridge is klaar.',finishCopy:'De installatie is voltooid. Beheer je PS4-verbinding, PKG-overdrachten, bestanden en APEX CHAT op één plek.',launch:'OPEN HOOFDMENU',search:'Taal zoeken...',close:'SLUITEN',picker:'Kies een taal'}
+};
+function applyWizardLanguage(){
+ const t=SETUP_TRANSLATIONS[selectedLanguage]||SETUP_TRANSLATIONS.en;
+ const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+ put('setupWelcomeTitle',t.welcomeTitle);put('setupWelcomeCopy',t.welcomeCopy);
+ put('setupNicknameLabel',t.nickname);put('setupLanguageTitle',t.language);put('setupToFtp',t.continue);
+ put('setupFtpTitle',t.ftpTitle);put('setupFtpCopy',t.ftpCopy);put('setupFtpHostLabel',t.ip);
+ put('setupFtpPortLabel',t.port);put('setupFtpHint',t.ftpHint);put('setupToStorage',t.saveContinue);
+ put('setupBackWelcome',t.back);put('setupStorageTitle',t.storageTitle);put('setupStorageCopy',t.storageCopy);
+ put('choosePhoneFolder',t.chooseFolder);put('setupContinueToFinish',t.continueNext);
+ put('setupFinishWithoutFolder',t.skip);put('setupBackFtp',t.back);put('setupStorageHint',t.storageHint);
+ put('setupFinishTitle',t.finishTitle);put('setupFinishCopy',t.finishCopy);put('setupLaunch',t.launch);
+ put('languagePickerTitle',t.picker);put('languageSearch',t.search);put('closeLanguagePicker',t.close);
+ if(!localStorage.getItem('apex_phone_folder_selected'))put('phoneFolderState','▣ '+t.folderEmpty);
+}
+
 function openLanguagePicker(){
  languagePicker.hidden=false;languageSearch.value='';renderLanguageList();languageSearch.focus();
 }
@@ -901,6 +926,7 @@ document.getElementById('choosePhoneFolder').addEventListener('click',()=>{
 });
 window.onPhoneFolderSelected=data=>{
  if(data&&data.success){
+  localStorage.setItem('apex_phone_folder_selected','1');
   phoneFolderState.textContent='✓ Telefon klasörü izni kaydedildi.';
   document.getElementById('setupStorageMessage').textContent='Seçtiğin klasöre erişim izni saklandı.';
  }else if(data&&data.cancelled){
@@ -917,6 +943,7 @@ function finishSetup(){
  applyAppLanguage();
  showPage('home');
 }
+document.getElementById('setupContinueToFinish').addEventListener('click',()=>setSetupScreen(3));
 document.getElementById('setupFinishWithoutFolder').addEventListener('click',()=>setSetupScreen(3));
 document.getElementById('setupLaunch').addEventListener('click',finishSetup);
 document.getElementById('setupToStorage').addEventListener('dblclick',()=>{});
@@ -950,5 +977,6 @@ if(window.ApexBridge){
 
 
 initSetupWizard();
+applyWizardLanguage();
 </script>
 </html>
