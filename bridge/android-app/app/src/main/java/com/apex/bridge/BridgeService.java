@@ -21,7 +21,7 @@ public class BridgeService extends Service {
         return START_STICKY;
     }
     private void loop() {
-        String token=getSharedPreferences("secure",MODE_PRIVATE).getString("token","");
+        String token=TokenStore.load(this);
         long since=0;
         while(running) {
             try {
