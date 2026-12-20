@@ -1,9 +1,7 @@
 # APEX STORE package sources
-# Add one entry for each title using: game_id|https://DIRECT-HOST/PACKAGE.pkg
-# The address must serve the raw PKG file (not an HTML page or a download landing page).
-# Supported game IDs:
-# gta5, rdr2, gowr, spiderman2, cyberpunk2077, gt7, eldenring,
-# hogwartslegacy, tlou1, forzahorizon5, resident4, ghosttsushima
+# Direct package URLs are downloaded by APEX and checked for the PS4 PKG header.
+# game_id|https://direct-host/package.pkg
 #
-# Example (replace with your own direct HTTPS package URL):
-# gta5|https://example.org/packages/example.pkg
+# GTA V test source previously supplied for this project. The server may show
+# an HTML/anti-bot page rather than raw PKG bytes; APEX rejects non-PKG content.
+gta5|https://vikingfile.com/d/Dl5gMVeWe2/%5BSuperPSX%5D-Grand.Theft.Auto.V%E2%80%8B-CUSA00419-USA-Game-PS4-CyB1K.pkg.pkg
