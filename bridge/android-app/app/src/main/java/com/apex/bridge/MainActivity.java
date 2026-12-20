@@ -410,7 +410,8 @@ public class MainActivity extends Activity {
                 } catch (Exception ignored) {}
             }
             if (!valid) { sendChatError("Bu PS4 komutuna izin verilmiyor."); return; }
-            chatExecutor.execute(() -> sendChatCommentOnWorker("<!-- APEX_COMMAND:v1 -->", value));
+            final String commandToSend = value;
+            chatExecutor.execute(() -> sendChatCommentOnWorker("<!-- APEX_COMMAND:v1 -->", commandToSend));
         }
 
         @JavascriptInterface public void ftpTest() {
