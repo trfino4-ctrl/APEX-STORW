@@ -488,7 +488,9 @@ function showSetupWizard(){
  setSetupScreen(0);
 }
 function hideSetupWizard(){
+ // The wizard is shown with an inline display:flex, so hidden alone cannot hide it.
  setupWizard.hidden=true;
+ setupWizard.style.display='none';
  document.querySelector('.topbar').style.display='';
  document.querySelector('.app-main').style.display='';
  document.querySelector('.bottom-nav').style.display='';
