@@ -44,19 +44,6 @@ struct FreeBsdSigaction {
 };
 extern "C" int fbsd_sigaction(int, const FreeBsdSigaction*, FreeBsdSigaction*) __asm__("sigaction");
 
-struct JailbreakBackup {
-    uint32_t uid;
-    uint32_t ruid;
-    uint32_t rgid;
-    uint32_t groups;
-    uint64_t paid;
-    uint64_t caps[2];
-    void* prison;
-    void* cdir;
-    void* jdir;
-    void* rdir;
-};
-
 class IgnoreSigSys {
 public:
     IgnoreSigSys() {
