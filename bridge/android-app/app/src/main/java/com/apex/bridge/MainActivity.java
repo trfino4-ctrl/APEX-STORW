@@ -143,7 +143,7 @@ public class MainActivity extends Activity {
             ftpExecutor.execute(() -> {
                 try (InputStream input = getContentResolver().openInputStream(uri)) {
                     if (input == null) throw new Exception("Seçilen dosya okunamadı.");
-                    FtpClientHelper.upload(remotePath, input);
+                    FtpClientHelper.upload(MainActivity.this, remotePath, input);
                     JSONObject result = new JSONObject();
                     result.put("success", true);
                     result.put("message", "Yüklendi: " + remotePath);
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
             ftpExecutor.execute(() -> {
                 try (OutputStream output = getContentResolver().openOutputStream(uri)) {
                     if (output == null) throw new Exception("Telefonda hedef dosya açılamadı.");
-                    FtpClientHelper.download(remotePath, output);
+                    FtpClientHelper.download(MainActivity.this, remotePath, output);
                     JSONObject result = new JSONObject();
                     result.put("success", true);
                     result.put("message", "İndirildi: " + remotePath);
@@ -180,7 +180,7 @@ public class MainActivity extends Activity {
 
     private void ftpListOnWorker(String path) {
         try {
-            JSONObject result = FtpClientHelper.list(path);
+            JSONObject result = FtpClientHelper.list(MainActivity.this, path);
             sendFtpEvent("onFtpListing", result);
         } catch (Exception e) {
             sendFtpError(e.getMessage());
@@ -226,15 +226,32 @@ public class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public String getFtpHost() {
+            return FtpClientHelper.host(MainActivity.this);
+        }
+
+        @JavascriptInterface public int getFtpPort() {
+            return FtpClientHelper.port(MainActivity.this);
+        }
+
+        @JavascriptInterface public boolean saveFtpSettings(String host, int port) {
+            if (host == null) return false;
+            String value = host.trim();
+            if (value.isEmpty() || value.length() > 253 || port < 1 || port > 65535) return false;
+            if (!value.matches("[A-Za-z0-9.:-]+")) return false;
+            return getSharedPreferences("ftp_settings", MODE_PRIVATE).edit()
+                .putString("host", value).putInt("port", port).commit();
+        }
+
         @JavascriptInterface public void ftpTest() {
             ftpExecutor.execute(() -> {
                 FTPClient client = null;
                 try {
-                    client = FtpClientHelper.connect();
+                    client = FtpClientHelper.connect(MainActivity.this);
                     JSONObject result = new JSONObject();
                     result.put("connected", true);
-                    result.put("host", BuildConfig.PS4_HOST);
-                    result.put("port", BuildConfig.PS4_PORT);
+                    result.put("host", FtpClientHelper.host(MainActivity.this));
+                    result.put("port", FtpClientHelper.port(MainActivity.this));
                     sendFtpEvent("onFtpConnection", result);
                 } catch (Exception e) {
                     sendFtpError(e.getMessage());
