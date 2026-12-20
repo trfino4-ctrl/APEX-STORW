@@ -309,6 +309,26 @@ public class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_PHONE_FOLDER) {
+            JSONObject result = new JSONObject();
+            if (resultCode == RESULT_OK && data != null && data.getData() != null) {
+                Uri treeUri = data.getData();
+                try {
+                    int flags = data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                    getContentResolver().takePersistableUriPermission(treeUri, flags);
+                    getSharedPreferences("phone_access", MODE_PRIVATE).edit()
+                        .putString("tree_uri", treeUri.toString()).apply();
+                    result.put("success", true);
+                    result.put("folder", treeUri.getLastPathSegment() == null ? "Seçilen klasör" : treeUri.getLastPathSegment());
+                } catch (Exception e) {
+                    try { result.put("success", false); result.put("message", e.getMessage()); } catch (Exception ignored) {}
+                }
+            } else {
+                try { result.put("success", false); result.put("cancelled", true); } catch (Exception ignored) {}
+            }
+            sendFtpEvent("onPhoneFolderSelected", result);
+            return;
+        }
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             sendFtpEvent("onFtpTransfer", new JSONObject());
             return;
