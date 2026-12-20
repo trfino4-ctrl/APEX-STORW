@@ -13,6 +13,7 @@ public class BridgeService extends Service {
         super.onCreate();
         NotificationChannel ch=new NotificationChannel("apex_bridge","APEX Bridge",NotificationManager.IMPORTANCE_LOW);
         getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        getSharedPreferences("secure",MODE_PRIVATE).edit().putBoolean("active",true).apply();
         startForeground(7,new Notification.Builder(this,"apex_bridge").setContentTitle("APEX Bridge aktif").setContentText("PS4 bağlantısı ve GitHub komutları izleniyor").setSmallIcon(android.R.drawable.stat_sys_upload).build());
     }
     @Override public int onStartCommand(Intent i,int f,int id) {
@@ -60,6 +61,6 @@ public class BridgeService extends Service {
         c.setRequestProperty("Authorization","Bearer "+token);c.setRequestProperty("Accept","application/vnd.github+json");c.setRequestProperty("Content-Type","application/json");
         c.getOutputStream().write(new JSONObject().put("body",body).toString().getBytes("UTF-8")); c.getInputStream().close();
     }
-    @Override public void onDestroy(){running=false;stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
+    @Override public void onDestroy(){running=false;getSharedPreferences("secure",MODE_PRIVATE).edit().putBoolean("active",false).apply();stopForeground(STOP_FOREGROUND_REMOVE);super.onDestroy();}
     @Override public IBinder onBind(Intent i){return null;}
 }
