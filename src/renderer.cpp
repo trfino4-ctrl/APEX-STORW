@@ -195,11 +195,14 @@ void Renderer::drawButton(const char* label, int x, int y, int w) {
 }
 
 void Renderer::showHome(const Store& store) {
-    (void)store;
-    message_ = "WELCOME TO APEX";
+    activeStore_ = &store;
+    message_ = store.games().empty() ? "CATALOG NOT AVAILABLE" : "WELCOME TO APEX";
 }
 
 bool Renderer::handle(InputAction action, Store& store, DownloadManager& downloads) {
+    const bool dynamicCatalog = !store.games().empty();
+    const int gameCount = dynamicCatalog ? static_cast<int>(store.games().size()) : 12;
+    if (selectedGame_ >= gameCount) selectedGame_ = gameCount > 0 ? gameCount - 1 : 0;
     switch (action) {
         case InputAction::Exit: return false;
         case InputAction::Up:
@@ -211,7 +214,7 @@ bool Renderer::handle(InputAction action, Store& store, DownloadManager& downloa
         case InputAction::Left:
             if (detailsOpen_) break;
             if (gamesFocused_) {
-                selectedGame_ = (selectedGame_ + 11) % 12;
+                selectedGame_ = (selectedGame_ + gameCount - 1) % gameCount;
                 bannerTransitionStart_ = SDL_GetTicks();
             } else {
                 selectedNav_ = (selectedNav_ + 4) % 5;
@@ -220,7 +223,7 @@ bool Renderer::handle(InputAction action, Store& store, DownloadManager& downloa
         case InputAction::Right:
             if (detailsOpen_) break;
             if (gamesFocused_) {
-                selectedGame_ = (selectedGame_ + 1) % 12;
+                selectedGame_ = (selectedGame_ + 1) % gameCount;
                 bannerTransitionStart_ = SDL_GetTicks();
             } else {
                 selectedNav_ = (selectedNav_ + 1) % 5;
@@ -234,10 +237,12 @@ bool Renderer::handle(InputAction action, Store& store, DownloadManager& downloa
                 else if (selectedNav_ == 3) message_ = "APPLICATIONS";
                 else message_ = "SETTINGS";
             } else if (detailsOpen_) {
-                const std::string url = store.downloadUrl(GAME_IDS[selectedGame_]);
+                const std::string gameId = dynamicCatalog ? store.games()[selectedGame_].id : GAME_IDS[selectedGame_];
+                const std::string gameName = dynamicCatalog ? store.games()[selectedGame_].title : GAME_NAMES[selectedGame_];
+                const std::string url = store.downloadUrl(gameId);
                 if (url.empty()) {
                     message_ = "NO DIRECT PKG URL CONFIGURED";
-                } else if (downloads.start(GAME_IDS[selectedGame_], GAME_NAMES[selectedGame_], url)) {
+                } else if (downloads.start(gameId, gameName, url)) {
                     message_ = "DOWNLOAD STARTED";
                 } else {
                     message_ = "ANOTHER DOWNLOAD IS RUNNING";
@@ -277,6 +282,138 @@ void Renderer::present(const DownloadSnapshot& download) {
     }
     SDL_SetRenderDrawColor(renderer_, 0, 0, 0, 255);
     SDL_RenderClear(renderer_);
+
+    if (activeStore_ && !activeStore_->games().empty()) {
+        const std::vector<Game>& games = activeStore_->games();
+        const int count = static_cast<int>(games.size());
+        selectedGame_ = std::max(0, std::min(count - 1, selectedGame_));
+        const int first = std::max(0, std::min(std::max(0, count - 6), selectedGame_ - 2));
+        const int visible = std::min(6, count - first);
+
+        std::vector<std::string> keepIds;
+        if (detailsOpen_) {
+            keepIds.push_back(games[selectedGame_].id);
+        } else {
+            for (int i = 0; i < visible; ++i) keepIds.push_back(games[first + i].id);
+        }
+        for (auto it = catalogTextures_.begin(); it != catalogTextures_.end();) {
+            bool keep = false;
+            for (const std::string& id : keepIds) if (id == it->first) { keep = true; break; }
+            if (!keep) {
+                if (it->second) SDL_DestroyTexture(it->second);
+                it = catalogTextures_.erase(it);
+            } else ++it;
+        }
+
+        auto textureFor = [&](const Game& game) -> SDL_Texture* {
+            const auto found = catalogTextures_.find(game.id);
+            if (found != catalogTextures_.end()) return found->second;
+            SDL_Texture* loaded = game.cover.empty() ? nullptr : loadTexture(game.cover.c_str());
+            if (loaded) catalogTextures_[game.id] = loaded;
+            return loaded;
+        };
+
+        drawText("APEX", 48, 25, 31, WHITE);
+        drawText("STORE", 51, 61, 13, ACCENT);
+        const char* nav[5] = {"HOME", "STORE", "LIBRARY", "APPS", "SETTINGS"};
+        const int navX[5] = {330, 455, 575, 720, 835};
+        for (int i = 0; i < 5; ++i) {
+            if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 22, 95, 43, PANEL_HI);
+            drawText(nav[i], navX[i], 36, 15, (!gamesFocused_ && selectedNav_ == i) ? ACCENT : MUTED);
+            if (!gamesFocused_ && selectedNav_ == i) fill(navX[i] - 13, 63, 95, 3, ACCENT);
+        }
+        fill(40, 88, 1200, 1, SDL_Color{35, 39, 47, 255});
+
+        if (detailsOpen_) {
+            const Game& game = games[selectedGame_];
+            fill(48, 145, 1184, 500, SDL_Color{3, 5, 9, 255});
+            drawText("GAME DETAILS", 52, 112, 16, ACCENT);
+            drawTextureFit(textureFor(game), 48, 155, 770, 430);
+            fill(838, 155, 394, 430, PANEL);
+            fill(838, 155, 4, 430, ACCENT);
+            drawText(game.title.substr(0, 38), 860, 180, 17, WHITE);
+            drawText("PLATFORM", 860, 225, 11, ACCENT);
+            drawText("PLAYSTATION 4", 860, 244, 14, WHITE);
+            drawText("CATEGORY", 860, 278, 11, ACCENT);
+            drawText(game.category.substr(0, 36), 860, 297, 12, WHITE);
+            drawText("ABOUT THIS GAME", 860, 335, 11, ACCENT);
+            drawText(game.description.substr(0, 54), 860, 356, 10, WHITE);
+            if (game.description.size() > 54)
+                drawText(game.description.substr(54, 54), 860, 375, 10, WHITE);
+            if (game.description.size() > 108)
+                drawText(game.description.substr(108, 54), 860, 394, 10, WHITE);
+            fill(856, 432, 178, 46, ACCENT);
+            fill(860, 436, 170, 38, PANEL_HI);
+            fill(860, 436, 4, 38, ACCENT);
+            drawText("DOWNLOAD", 882, 447, 14, WHITE);
+
+            const std::string statusText = download.state == DownloadState::Idle ? message_ : download.message;
+            drawText(statusText.substr(0, 43), 860, 492, 10,
+                     download.state == DownloadState::Failed ? SDL_Color{255, 170, 90, 255} : ACCENT);
+            if (download.total > 0) {
+                fill(860, 513, 340, 9, PANEL_HI);
+                const int percent = static_cast<int>((static_cast<double>(download.done) * 100.0) /
+                                                     static_cast<double>(download.total));
+                const int barWidth = std::max(0, std::min(340, percent * 340 / 100));
+                if (barWidth > 0) fill(860, 513, barWidth, 9, ACCENT);
+                drawText(std::to_string(std::max(0, std::min(100, percent))) + "%", 860, 529, 10, WHITE);
+            }
+            drawText("O BACK TO GAMES", 860, 565, 10, MUTED);
+        } else if (selectedNav_ <= 1) {
+            const Game& selected = games[selectedGame_];
+            fill(48, 145, 392, 325, SDL_Color{3, 5, 9, 255});
+            fill(48, 145, 3, 325, ACCENT_DARK);
+            drawText("FEATURED GAME", 76, 178, 13, ACCENT);
+            drawText(selected.title.substr(0, 30), 76, 220, 22, WHITE);
+            drawText(selected.category.substr(0, 34), 78, 267, 12, MUTED);
+            drawText("PRESS X FOR DETAILS", 78, 414, 11, ACCENT);
+
+            fill(440, 145, 792, 325, SDL_Color{0, 0, 0, 255});
+            const Uint32 elapsed = SDL_GetTicks() - bannerTransitionStart_;
+            float t = bannerTransitionStart_ ? std::min(1.0f, elapsed / 190.0f) : 1.0f;
+            t = t * t * (3.0f - 2.0f * t);
+            SDL_Texture* current = textureFor(selected);
+            if (current) SDL_SetTextureAlphaMod(current, static_cast<Uint8>(t * 255.0f));
+            drawTexture(current, 440, 145, 792, 325);
+            if (current) SDL_SetTextureAlphaMod(current, 255);
+
+            drawText("EXPLORE PS4 GAMES", 48, 493, 17, WHITE);
+            for (int slot = 0; slot < visible; ++slot) {
+                const int gameIndex = first + slot;
+                const Game& game = games[gameIndex];
+                const int x = 48 + slot * 198;
+                if (gameIndex == selectedGame_) {
+                    fill(x - 3, 522, 190, 145, ACCENT);
+                    fill(x, 525, 184, 139, PANEL);
+                } else fill(x, 525, 184, 139, PANEL);
+                drawTexture(textureFor(game), x + 3, 528, 178, 91);
+                drawText(game.title.substr(0, 23), x + 9, 632, 10,
+                         gameIndex == selectedGame_ ? ACCENT : WHITE);
+            }
+            drawText(gamesFocused_ ? "D PAD LEFT / RIGHT: GAMES" : "D PAD LEFT / RIGHT: TABS",
+                     50, 692, 10, gamesFocused_ ? ACCENT : MUTED);
+            drawText("UP / DOWN: SWITCH ROW", 350, 692, 10, MUTED);
+        } else {
+            fill(48, 145, 1184, 490, PANEL);
+            drawText(selectedNav_ == 2 ? "YOUR GAME COLLECTION" :
+                     selectedNav_ == 3 ? "YOUR APPLICATIONS" : "PREFERENCES", 82, 200, 24, WHITE);
+            drawText(selectedNav_ == 2 ? "NO GAMES HAVE BEEN ADDED YET" :
+                     selectedNav_ == 3 ? "NO EXTRA APPS ARE INSTALLED" : "APEX STORE SETTINGS",
+                     84, 255, 15, MUTED);
+        }
+
+        if (!detailsOpen_) {
+            fill(48, 685, 1184, 1, SDL_Color{35, 39, 47, 255});
+            drawText("X SELECT", 235, 692, 10, MUTED);
+            drawText("O BACK", 350, 692, 10, MUTED);
+            drawText(message_, 890, 692, 10, ACCENT);
+        }
+        drawText("FPS " + std::to_string(displayedFps_), 1090, 18, 14, ACCENT);
+        drawText(acceleratedRenderer_ ? "GPU" : "SOFTWARE", 1160, 38, 9,
+                 acceleratedRenderer_ ? ACCENT : SDL_Color{255, 170, 90, 255});
+        SDL_RenderPresent(renderer_);
+        return;
+    }
 
     drawText("APEX", 48, 25, 31, WHITE);
     drawText("STORE", 51, 61, 13, ACCENT);
@@ -421,6 +558,8 @@ void Renderer::present(const DownloadSnapshot& download) {
 }
 
 void Renderer::shutdown() {
+    for (auto& item : catalogTextures_) if (item.second) SDL_DestroyTexture(item.second);
+    catalogTextures_.clear();
     for (auto& item : textCache_) if (item.second.texture) SDL_DestroyTexture(item.second.texture);
     textCache_.clear();
     if (fontSurface_) { SDL_FreeSurface(fontSurface_); fontSurface_ = nullptr; }
