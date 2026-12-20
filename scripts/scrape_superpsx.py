@@ -225,9 +225,9 @@ def main():
             suffix += 1
         used_ids.add(game_id)
 
-        title = re.sub(r"[\\t\\r\\n]+", " ", game["title"]).strip()
+        title = re.sub(r"[\t\r\n]+", " ", game["title"]).strip()
         category = "PS4"
-        description = re.sub(r"[\\t\\r\\n]+", " ", game["excerpt"]).strip()
+        description = re.sub(r"[\t\r\n]+", " ", game["excerpt"]).strip()
         if len(description) > 170:
             description = description[:167].rsplit(" ", 1)[0] + "..."
         prepared.append((game_id, title, category, description, game.get("image")))
@@ -237,8 +237,8 @@ def main():
         ok = download_cover(image_url, f"{cover_dir}/{game_id}.bmp")
         if not ok:
             return None, title
-        clean = lambda v: v.replace("\\t", " ").replace("\\r", " ").replace("\\n", " ").strip()
-        row = "\\t".join((game_id, clean(title), category, clean(description)))
+        clean = lambda v: v.replace("\t", " ").replace("\r", " ").replace("\n", " ").strip()
+        row = "\t".join((game_id, clean(title), category, clean(description)))
         return row, title
 
     rows = []
