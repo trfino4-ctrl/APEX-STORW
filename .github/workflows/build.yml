@@ -121,6 +121,17 @@ jobs:
           mkdir -p assets
           cp /etc/ssl/certs/ca-certificates.crt assets/cacert.pem
 
+      - name: Upload scraped catalog and download-link report
+        uses: actions/upload-artifact@v4
+        with:
+          name: APEX-STORE-CATALOG-REPORT
+          path: |
+            catalog/games.tsv
+            catalog/download-candidates.tsv
+            catalog/downloads.txt
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Build PKG
         run: |
           make clean
