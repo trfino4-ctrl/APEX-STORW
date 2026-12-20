@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.FilterInputStream;
+import java.io.BufferedInputStream;
+import java.io.PushbackInputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLDecoder;
@@ -244,6 +246,7 @@ public final class FtpClientHelper {
             String remotePath = safeFilePath(directory + "/" + fileName);
 
             ftp = connect(context);
+            ftp.setDataTimeout(120000);
             if (!ftp.changeWorkingDirectory(directory)) {
                 throw new IOException("PS4'te hedef klasör bulunamadı: " + directory);
             }
@@ -256,12 +259,31 @@ public final class FtpClientHelper {
                 }
             }
 
-            try (InputStream input = http.getInputStream()) {
-                ProgressInputStream monitored = new ProgressInputStream(input, total, progress);
-                if (!ftp.storeFile(remotePath, monitored)) {
-                    throw new IOException("PKG PS4'e aktarılamadı: " + ftp.getReplyString());
+            try (PushbackInputStream input = new PushbackInputStream(
+                    new BufferedInputStream(http.getInputStream()), 4)) {
+                byte[] magic = new byte[4];
+                int read = 0;
+                while (read < magic.length) {
+                    int count = input.read(magic, read, magic.length - read);
+                    if (count < 0) break;
+                    read += count;
                 }
-                monitored.finish();
+                if (read != 4 || (magic[0] & 0xFF) != 0x7F ||
+                        magic[1] != 0x43 || magic[2] != 0x4E || magic[3] != 0x54) {
+                    throw new IOException("Bağlantı geçerli bir PS4 PKG dosyası döndürmedi. Dosya içeriği doğrulanamadı.");
+                }
+                input.unread(magic, 0, read);
+
+                ProgressInputStream monitored = new ProgressInputStream(input, total, progress);
+                try {
+                    if (!ftp.storeFile(remotePath, monitored)) {
+                        throw new IOException("PKG PS4'e aktarılamadı: " + ftp.getReplyString());
+                    }
+                    monitored.finish();
+                } catch (IOException transferError) {
+                    try { ftp.deleteFile(remotePath); } catch (Exception ignored) {}
+                    throw transferError;
+                }
             }
             return remotePath;
         } finally {
