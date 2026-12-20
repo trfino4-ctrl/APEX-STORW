@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Build a metadata-only PS4 catalog and optimized BMP cover art from SuperPSX category pages.
+
+This script intentionally extracts only game titles, short descriptions and artwork.
+It does not inspect or store download-page URLs or file-host links.
+"""
+import os
+import re
+import sys
+import time
+import urllib.request
+import urllib.error
+from urllib.parse import urljoin, urlparse
+from bs4 import BeautifulSoup
+import subprocess
+
+BASE = "https://www.superpsx.com"
+MAX_PAGES = 120
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,image/avif,image/webp,*/*",
+    "Accept-Language": "en-US,en;q=0.8",
+}
+SEED_ART = {
+    "gta5": "assets/game_gta.jpg",
+    "rdr2": "assets/game_rdr2.jpg",
+    "gowr": "assets/game_gow.jpg",
+    "spiderman2": "assets/game_spiderman.jpg",
+    "cyberpunk2077": "assets/game_cyberpunk.jpg",
+    "gt7": "assets/game_gt7.jpg",
+    "eldenring": "assets/game_eldenring.jpg",
+    "hogwartslegacy": "assets/game_hogwarts.jpg",
+    "tlou1": "assets/game_lastofus.jpg",
+    "forzahorizon5": "assets/game_forza.jpg",
+    "resident4": "assets/game_re4.jpg",
+    "ghosttsushima": "assets/game_ghost.jpg",
+}
+
+def fetch(url, timeout=25):
+    request = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        if response.status != 200:
+            raise RuntimeError(f"HTTP {response.status}: {url}")
+        return response.read()
+
+def slugify(value):
+    value = value.lower()
+    value = re.sub(r"[^a-z0-9]+", "-", value).strip("-")
+    return value[:72] or "ps4-game"
+
+def extract_image(img):
+    if not img:
+        return None
+    for attr in ("data-lazy-src", "data-src", "data-original", "src"):
+        value = img.get(attr)
+        if value and not value.startswith("data:"):
+            return value
+    srcset = img.get("srcset") or img.get("data-srcset")
+    if srcset:
+        return srcset.split(",")[0].strip().split(" ")[0]
+    return None
+
+def parse_page(html, page_url):
+    soup = BeautifulSoup(html, "html.parser")
+    results = []
+    seen = set()
+    for article in soup.select("article, .post-item, .item, .penci-post-item"):
+        heading = article.select_one("h2, h3, .post-title, .entry-title, .penci-post-title a")
+        link_el = article.select_one("a[href]")
+        if not heading or not link_el:
+            continue
+        title = heading.get_text(" ", strip=True)
+        link = urljoin(page_url, link_el.get("href", ""))
+        if not title or not link.startswith(BASE):
+            continue
+        img = article.select_one("img")
+        image = extract_image(img)
+        if image:
+            image = urljoin(page_url, image)
+        excerpt_el = article.select_one(".excerpt, .post-excerpt, p")
+        excerpt = excerpt_el.get_text(" ", strip=True) if excerpt_el else ""
+        key = link.split("#", 1)[0].rstrip("/")
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append({"title": title, "link": key, "image": image, "excerpt": excerpt})
+    next_link = soup.select_one("a.next, a[rel='next'], .pagenavi-item.next a, a[class*='next']")
+    return results, bool(next_link)
+
+def download_cover(url, destination):
+    if not url:
+        return False
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return False
+    temp = destination + ".download"
+    try:
+        data = fetch(url, timeout=35)
+        if not data or len(data) > 18 * 1024 * 1024:
+            return False
+        with open(temp, "wb") as stream:
+            stream.write(data)
+        os.makedirs(os.path.dirname(destination), exist_ok=True)
+        subprocess.run(
+            ["convert", temp, "-auto-orient", "-resize", "240x135^",
+             "-gravity", "center", "-extent", "240x135", "BMP3:" + destination],
+            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            timeout=30
+        )
+        return os.path.getsize(destination) > 1000
+    except Exception as exc:
+        print(f"Cover skipped: {url} ({exc})", file=sys.stderr)
+        return False
+    finally:
+        try:
+            if os.path.exists(temp):
+                os.remove(temp)
+        except OSError:
+            pass
+
+def fallback_catalog():
+    os.makedirs("assets/covers", exist_ok=True)
+    for game_id, source in SEED_ART.items():
+        if os.path.isfile(source):
+            destination = f"assets/covers/{game_id}.bmp"
+            subprocess.run(
+                ["convert", source, "-resize", "240x135^", "-gravity", "center",
+                 "-extent", "240x135", "BMP3:" + destination],
+                check=True
+            )
+    print("Using the 12 built-in catalog entries because SuperPSX could not be reached.")
+
+def main():
+    categories = [
+        "/category/ps4/",
+        "/category/ps4/ps4-games-free/",
+    ]
+    games = []
+    used_links = set()
+    pages_checked = 0
+
+    for category in categories:
+        current_had_games = False
+        for page in range(1, MAX_PAGES + 1):
+            page_url = BASE + category if page == 1 else BASE + category.rstrip("/") + f"/page/{page}/"
+            try:
+                html = fetch(page_url)
+                page_games, has_next = parse_page(html, page_url)
+                pages_checked += 1
+            except Exception as exc:
+                print(f"Page {page} unavailable ({page_url}): {exc}", file=sys.stderr)
+                if page == 1 and not games:
+                    break
+                break
+
+            new_count = 0
+            for game in page_games:
+                if game["link"] not in used_links:
+                    used_links.add(game["link"])
+                    games.append(game)
+                    new_count += 1
+            if new_count:
+                current_had_games = True
+                print(f"Page {page}: +{new_count} games (total {len(games)})")
+
+            if not page_games or new_count == 0 or not has_next:
+                break
+        if games:
+            break
+
+    if not games:
+        fallback_catalog()
+        return 0
+
+    os.makedirs("catalog", exist_ok=True)
+    cover_dir = "assets/covers"
+    if os.path.isdir(cover_dir):
+        for name in os.listdir(cover_dir):
+            path = os.path.join(cover_dir, name)
+            if os.path.isfile(path):
+                os.remove(path)
+    else:
+        os.makedirs(cover_dir)
+
+    rows = []
+    used_ids = set()
+    downloaded = 0
+    for game in games:
+        base_id = slugify(game["title"])
+        game_id = base_id
+        suffix = 2
+        while game_id in used_ids:
+            game_id = f"{base_id}-{suffix}"
+            suffix += 1
+        used_ids.add(game_id)
+
+        title = re.sub(r"[\t\r\n]+", " ", game["title"]).strip()
+        category = "PS4"
+        description = re.sub(r"[\t\r\n]+", " ", game["excerpt"]).strip()
+        if len(description) > 170:
+            description = description[:167].rsplit(" ", 1)[0] + "..."
+        image_ok = download_cover(game.get("image"), f"{cover_dir}/{game_id}.bmp")
+        if not image_ok:
+            print(f"No usable cover for: {title}", file=sys.stderr)
+            continue
+        downloaded += 1
+        clean = lambda v: v.replace("\t", " ").replace("\r", " ").replace("\n", " ").strip()
+        rows.append("\t".join((game_id, clean(title), category, clean(description))))
+
+    if not rows:
+        print("SuperPSX pages were found, but no usable cover images were retrieved.", file=sys.stderr)
+        fallback_catalog()
+        return 0
+
+    with open("catalog/games.tsv", "w", encoding="utf-8") as output:
+        output.write("# id<TAB>title<TAB>category<TAB>short description\n")
+        output.write("\n".join(rows) + "\n")
+
+    print(f"Catalog ready: {len(rows)} games, {downloaded} cover images, {pages_checked} pages checked.")
+    print("Download links were not collected or added.")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
