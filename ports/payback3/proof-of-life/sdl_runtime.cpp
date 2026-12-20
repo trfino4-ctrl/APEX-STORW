@@ -2,10 +2,34 @@
 
 #include <SDL.h>
 
+#include <cmath>
 #include <cstdio>
 #include <new>
 
 namespace apex::platform {
+namespace {
+
+float normalize_stick_axis(Sint16 raw) noexcept {
+    const float value = raw < 0
+        ? static_cast<float>(raw) / 32768.0f
+        : static_cast<float>(raw) / 32767.0f;
+    const float magnitude = value < 0.0f ? -value : value;
+    constexpr float deadzone = 0.16f;
+
+    if (magnitude <= deadzone) return 0.0f;
+
+    const float scaled = (magnitude - deadzone) / (1.0f - deadzone);
+    return value < 0.0f ? -scaled : scaled;
+}
+
+float normalize_trigger_axis(Sint16 raw) noexcept {
+    if (raw <= 0) return 0.0f;
+    float value = static_cast<float>(raw) / 32767.0f;
+    if (value > 1.0f) value = 1.0f;
+    return value;
+}
+
+} // namespace
 
 struct Runtime::Impl {
     SDL_Window* window = nullptr;
@@ -183,6 +207,14 @@ bool Runtime::poll(InputState& input) noexcept {
                     switch (event.cbutton.button) {
                         case SDL_CONTROLLER_BUTTON_A: input.confirm_pressed = true; break;
                         case SDL_CONTROLLER_BUTTON_B: input.cancel_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_X: input.face_west_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_Y: input.face_north_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_START: input.start_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_BACK: input.back_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_LEFTSHOULDER: input.left_shoulder_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_RIGHTSHOULDER: input.right_shoulder_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_LEFTSTICK: input.left_stick_click_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_RIGHTSTICK: input.right_stick_click_pressed = true; break;
                         case SDL_CONTROLLER_BUTTON_DPAD_UP: input.up_pressed = true; break;
                         case SDL_CONTROLLER_BUTTON_DPAD_DOWN: input.down_pressed = true; break;
                         case SDL_CONTROLLER_BUTTON_DPAD_LEFT: input.left_pressed = true; break;
@@ -199,19 +231,43 @@ bool Runtime::poll(InputState& input) noexcept {
 
     input.controller_connected = impl_->controller != nullptr;
     if (impl_->controller) {
-        const Sint16 raw_x = SDL_GameControllerGetAxis(
-            impl_->controller, SDL_CONTROLLER_AXIS_LEFTX
-        );
-        const Sint16 raw_y = SDL_GameControllerGetAxis(
-            impl_->controller, SDL_CONTROLLER_AXIS_LEFTY
-        );
-        input.left_stick_x = static_cast<float>(raw_x) / 32767.0f;
-        input.left_stick_y = static_cast<float>(raw_y) / 32767.0f;
+        const auto held = [this](SDL_GameControllerButton button) {
+            return SDL_GameControllerGetButton(impl_->controller, button) != 0;
+        };
 
-        if (input.left_stick_x < -1.0f) input.left_stick_x = -1.0f;
-        if (input.left_stick_x > 1.0f) input.left_stick_x = 1.0f;
-        if (input.left_stick_y < -1.0f) input.left_stick_y = -1.0f;
-        if (input.left_stick_y > 1.0f) input.left_stick_y = 1.0f;
+        input.confirm_down = held(SDL_CONTROLLER_BUTTON_A);
+        input.cancel_down = held(SDL_CONTROLLER_BUTTON_B);
+        input.face_west_down = held(SDL_CONTROLLER_BUTTON_X);
+        input.face_north_down = held(SDL_CONTROLLER_BUTTON_Y);
+        input.start_down = held(SDL_CONTROLLER_BUTTON_START);
+        input.back_down = held(SDL_CONTROLLER_BUTTON_BACK);
+        input.left_shoulder_down = held(SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+        input.right_shoulder_down = held(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
+        input.left_stick_click_down = held(SDL_CONTROLLER_BUTTON_LEFTSTICK);
+        input.right_stick_click_down = held(SDL_CONTROLLER_BUTTON_RIGHTSTICK);
+        input.up_down = held(SDL_CONTROLLER_BUTTON_DPAD_UP);
+        input.down_down = held(SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        input.left_down = held(SDL_CONTROLLER_BUTTON_DPAD_LEFT);
+        input.right_down = held(SDL_CONTROLLER_BUTTON_DPAD_RIGHT);
+
+        input.left_stick_x = normalize_stick_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_LEFTX
+        ));
+        input.left_stick_y = normalize_stick_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_LEFTY
+        ));
+        input.right_stick_x = normalize_stick_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_RIGHTX
+        ));
+        input.right_stick_y = normalize_stick_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_RIGHTY
+        ));
+        input.left_trigger = normalize_trigger_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_TRIGGERLEFT
+        ));
+        input.right_trigger = normalize_trigger_axis(SDL_GameControllerGetAxis(
+            impl_->controller, SDL_CONTROLLER_AXIS_TRIGGERRIGHT
+        ));
     }
 
     return true;

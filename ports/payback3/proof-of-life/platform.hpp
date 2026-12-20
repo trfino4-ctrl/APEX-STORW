@@ -13,15 +13,47 @@ struct RuntimeConfig {
 
 struct InputState {
     bool quit_requested = false;
+
+    // One-frame press events. These are useful for menu navigation.
     bool confirm_pressed = false;
     bool cancel_pressed = false;
+    bool face_west_pressed = false;
+    bool face_north_pressed = false;
+    bool start_pressed = false;
+    bool back_pressed = false;
+    bool left_shoulder_pressed = false;
+    bool right_shoulder_pressed = false;
+    bool left_stick_click_pressed = false;
+    bool right_stick_click_pressed = false;
     bool up_pressed = false;
     bool down_pressed = false;
     bool left_pressed = false;
     bool right_pressed = false;
+
+    // Current held state. These are needed for continuous gameplay actions.
+    bool confirm_down = false;
+    bool cancel_down = false;
+    bool face_west_down = false;
+    bool face_north_down = false;
+    bool start_down = false;
+    bool back_down = false;
+    bool left_shoulder_down = false;
+    bool right_shoulder_down = false;
+    bool left_stick_click_down = false;
+    bool right_stick_click_down = false;
+    bool up_down = false;
+    bool down_down = false;
+    bool left_down = false;
+    bool right_down = false;
+
     bool controller_connected = false;
+
     float left_stick_x = 0.0f;
     float left_stick_y = 0.0f;
+    float right_stick_x = 0.0f;
+    float right_stick_y = 0.0f;
+    float left_trigger = 0.0f;
+    float right_trigger = 0.0f;
 };
 
 struct Color {
