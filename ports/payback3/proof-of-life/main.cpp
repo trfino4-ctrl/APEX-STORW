@@ -1,92 +1,90 @@
-#include <SDL.h>
+#include "platform.hpp"
+
+#include <algorithm>
 #include <cstdio>
 
+using apex::platform::Color;
+using apex::platform::InputState;
+using apex::platform::Rect;
+using apex::platform::Runtime;
+using apex::platform::RuntimeConfig;
+
 int main(int, char**) {
-    if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
-        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
+    Runtime runtime;
+    const RuntimeConfig config{
+        "APEX PS4 Platform Foundation Test (not Payback 3)",
+        1280,
+        720,
+        true
+    };
+
+    if (!runtime.initialize(config)) {
+        std::fprintf(stderr, "Runtime initialization failed: %s\n", runtime.last_error());
         return 1;
-    }
-
-    SDL_GameController* controller = nullptr;
-    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
-        if (SDL_IsGameController(i)) {
-            controller = SDL_GameControllerOpen(i);
-            if (controller) break;
-        }
-    }
-
-    SDL_Window* window = SDL_CreateWindow(
-        "APEX PS4 Native Runtime Test (not Payback 3)",
-        SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-        1280, 720, SDL_WINDOW_FULLSCREEN
-    );
-    if (!window) {
-        std::fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
-        if (controller) SDL_GameControllerClose(controller);
-        SDL_Quit();
-        return 2;
-    }
-
-    SDL_Renderer* renderer = SDL_CreateRenderer(
-        window, -1, SDL_RENDERER_ACCELERATED
-    );
-    if (!renderer) {
-        std::fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
-        SDL_DestroyWindow(window);
-        if (controller) SDL_GameControllerClose(controller);
-        SDL_Quit();
-        return 3;
     }
 
     bool running = true;
     while (running) {
-        SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_QUIT) running = false;
-            if (event.type == SDL_CONTROLLERBUTTONDOWN &&
-                event.cbutton.button == SDL_CONTROLLER_BUTTON_B) {
-                running = false;
-            }
-            if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE) {
-                running = false;
-            }
+        InputState input;
+        if (!runtime.poll(input)) {
+            std::fprintf(stderr, "Runtime event polling failed: %s\n", runtime.last_error());
+            break;
         }
 
-        // Diagnostic UI only: exercises the native process, SDL video backend,
-        // frame loop, and a connected SDL game-controller event path.
-        SDL_SetRenderDrawColor(renderer, 7, 9, 14, 255);
-        SDL_RenderClear(renderer);
+        if (input.quit_requested || input.cancel_pressed) {
+            running = false;
+        }
 
-        SDL_Rect panel{120, 110, 1040, 500};
-        SDL_SetRenderDrawColor(renderer, 18, 24, 35, 255);
-        SDL_RenderFillRect(renderer, &panel);
+        runtime.clear(Color{7, 9, 14, 255});
+        runtime.fill_rect(Rect{120, 110, 1040, 500}, Color{18, 24, 35, 255});
 
-        SDL_Rect accent{120, 110, 1040, 8};
-        SDL_SetRenderDrawColor(renderer, 0, 180, 255, 255);
-        SDL_RenderFillRect(renderer, &accent);
+        const Color active{0, 180, 255, 255};
+        const Color inactive{55, 70, 90, 255};
+        const Color connected = input.controller_connected
+            ? Color{40, 210, 125, 255}
+            : Color{220, 145, 55, 255};
 
-        SDL_Rect mark{170, 190, 64, 64};
-        SDL_SetRenderDrawColor(renderer, 0, 180, 255, 255);
-        SDL_RenderFillRect(renderer, &mark);
+        runtime.fill_rect(Rect{120, 110, 1040, 8}, connected);
+        runtime.fill_rect(Rect{170, 190, 64, 64}, active);
+        runtime.fill_rect(Rect{270, 202, 620, 12}, Color{220, 230, 242, 255});
+        runtime.fill_rect(Rect{270, 232, 430, 8}, inactive);
 
-        SDL_Rect status{270, 202, 620, 12};
-        SDL_SetRenderDrawColor(renderer, 220, 230, 242, 255);
-        SDL_RenderFillRect(renderer, &status);
-        SDL_Rect substatus{270, 232, 430, 8};
-        SDL_SetRenderDrawColor(renderer, 100, 120, 145, 255);
-        SDL_RenderFillRect(renderer, &substatus);
+        // Controller presence and generic input events are represented visually
+        // so the smoke test does not depend on bundled fonts or game assets.
+        runtime.fill_rect(Rect{170, 320, 70, 70}, connected);
 
-        SDL_Rect footer{170, 500, 940, 2};
-        SDL_SetRenderDrawColor(renderer, 55, 70, 90, 255);
-        SDL_RenderFillRect(renderer, &footer);
+        const Color up = input.up_pressed ? active : inactive;
+        const Color down = input.down_pressed ? active : inactive;
+        const Color left = input.left_pressed ? active : inactive;
+        const Color right = input.right_pressed ? active : inactive;
+        runtime.fill_rect(Rect{300, 330, 42, 42}, up);
+        runtime.fill_rect(Rect{300, 420, 42, 42}, down);
+        runtime.fill_rect(Rect{255, 375, 42, 42}, left);
+        runtime.fill_rect(Rect{345, 375, 42, 42}, right);
 
-        SDL_RenderPresent(renderer);
-        SDL_Delay(16);
+        const int stick_x = 540 + static_cast<int>(input.left_stick_x * 125.0f);
+        const int stick_y = 375 + static_cast<int>(input.left_stick_y * 90.0f);
+        runtime.fill_rect(Rect{535, 370, 190, 10}, inactive);
+        runtime.fill_rect(Rect{630, 280, 10, 190}, inactive);
+        runtime.fill_rect(Rect{stick_x, stick_y, 20, 20}, active);
+
+        runtime.fill_rect(
+            Rect{800, 340, 90, 56},
+            input.confirm_pressed ? Color{40, 210, 125, 255} : inactive
+        );
+        runtime.fill_rect(
+            Rect{920, 340, 90, 56},
+            input.cancel_pressed ? Color{235, 70, 80, 255} : inactive
+        );
+
+        const float frame_ms = runtime.delta_seconds() * 1000.0f;
+        const int frame_bar = std::max(2, std::min(300, static_cast<int>(frame_ms * 8.0f)));
+        runtime.fill_rect(Rect{170, 520, frame_bar, 12}, active);
+        runtime.fill_rect(Rect{170, 560, 940, 2}, inactive);
+
+        runtime.present();
     }
 
-    SDL_DestroyRenderer(renderer);
-    SDL_DestroyWindow(window);
-    if (controller) SDL_GameControllerClose(controller);
-    SDL_Quit();
+    runtime.shutdown();
     return 0;
 }
