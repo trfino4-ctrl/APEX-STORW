@@ -17,6 +17,7 @@ constexpr uint32_t kChunkSize = 256 * 1024;
 struct HttpSession {
     int pool = -1;
     int http = -1;
+    int ssl = -1;
     int templ = -1;
     int connection = -1;
     int request = -1;
@@ -32,7 +33,7 @@ struct HttpSession {
         if (sslReady) sceSslTerm();
         if (pool >= 0) sceNetPoolDestroy(pool);
         if (netReady) sceNetTerm();
-        request = connection = templ = http = pool = -1;
+        request = connection = templ = http = ssl = pool = -1;
         httpReady = sslReady = netReady = false;
     }
     ~HttpSession() { close(); }
@@ -57,9 +58,10 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
     s.netReady = true;
     s.pool = sceNetPoolCreate("APEX_STORE_NET", kNetPoolSize, 0);
     if (s.pool < 0) { result.error = "Network pool creation failed"; return result; }
-    if (sceSslInit(kSslPoolSize) != 0) { result.error = "SSL initialization failed"; return result; }
+    s.ssl = sceSslInit(kSslPoolSize);
+    if (s.ssl < 0) { result.error = "SSL initialization failed"; return result; }
     s.sslReady = true;
-    s.http = sceHttpInit(s.pool, 0, kHttpPoolSize);
+    s.http = sceHttpInit(s.pool, s.ssl, kHttpPoolSize);
     if (s.http < 0) { result.error = "HTTP initialization failed"; return result; }
     s.httpReady = true;
 
@@ -75,7 +77,7 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
     }
 
     if (sceHttpGetStatusCode(s.request, &result.httpStatus) < 0 ||
-        (result.httpStatus != 200 && result.httpStatus != 206)) {
+        result.httpStatus != 200) {
         result.error = "Server returned HTTP status " + std::to_string(result.httpStatus);
         return result;
     }
