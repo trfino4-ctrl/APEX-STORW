@@ -1,0 +1,3 @@
+# Add owner-authorized direct HTTPS PKG URLs below.
+# Format: game_id|https://your-host/path/file.pkg
+# One link per line. The validator accepts only raw responses with the PS4 PKG header.
