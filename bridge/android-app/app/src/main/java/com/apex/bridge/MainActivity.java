@@ -2,9 +2,12 @@ package com.apex.bridge;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.BroadcastReceiver;
+import android.content.IntentFilter;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.provider.OpenableColumns;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -33,6 +36,16 @@ public class MainActivity extends Activity {
     private String pendingUploadDirectory = "/";
     private String pendingDownloadPath = "";
 
+    private boolean pkgTransferReceiverRegistered;
+    private final BroadcastReceiver pkgTransferReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(android.content.Context context, Intent intent) {
+            String payload = intent == null ? null : intent.getStringExtra(PkgTransferJobService.EXTRA_PAYLOAD);
+            if (payload == null || payload.isEmpty()) return;
+            try { sendFtpEvent("onFtpUrlTransfer", new JSONObject(payload)); }
+            catch (Exception ignored) {}
+        }
+    };
+
     @Override public void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().setStatusBarColor(0xFF000000);
@@ -44,15 +57,38 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         web.addJavascriptInterface(new BridgeUi(), "ApexBridge");
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                syncState();
+                syncPkgTransferState();
+            }
+        });
         setContentView(web);
+        IntentFilter pkgFilter = new IntentFilter(PkgTransferJobService.ACTION_PROGRESS);
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(pkgTransferReceiver, pkgFilter, android.content.Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(pkgTransferReceiver, pkgFilter);
+        }
+        pkgTransferReceiverRegistered = true;
         web.loadUrl("file:///android_asset/index.html");
         verifySavedAccount();
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (web != null) syncState();
+        if (web != null) {
+            syncState();
+            syncPkgTransferState();
+        }
+    }
+
+    private void syncPkgTransferState() {
+        if (web == null) return;
+        String state = PkgTransferJobService.getLastState(this);
+        if (state == null || state.isEmpty()) return;
+        web.post(() -> web.evaluateJavascript(
+            "window.onFtpUrlTransfer && window.onFtpUrlTransfer(" + state + ")", null));
     }
 
     private void syncState() {
@@ -457,9 +493,18 @@ public class MainActivity extends Activity {
                 sendPkgUrlTransferEvent(0, -1, false, true, "Doğrudan HTTPS .pkg indirme bağlantısı gir.");
                 return;
             }
+            if (Build.VERSION.SDK_INT >= 34) {
+                try {
+                    PkgTransferJobService.schedule(MainActivity.this, value);
+                } catch (Exception e) {
+                    sendPkgUrlTransferEvent(0, -1, false, true,
+                        e.getMessage() == null ? "Arka plan aktarımı başlatılamadı." : e.getMessage());
+                }
+                return;
+            }
             ftpExecutor.execute(() -> {
                 try {
-                    sendPkgUrlTransferEvent(0, -1, false, false, "Bağlantı kontrol ediliyor...");
+                    sendPkgUrlTransferEvent(0, -1, false, false, "PKG indiriliyor ve PS4'e aktarılıyor...");
                     String remotePath = FtpClientHelper.uploadPkgFromUrl(
                         MainActivity.this, value, "/data/pkg",
                         (transferred, total) -> sendPkgUrlTransferEvent(
@@ -471,6 +516,10 @@ public class MainActivity extends Activity {
                         e.getMessage() == null ? "PKG aktarımı başarısız." : e.getMessage());
                 }
             });
+        }
+
+        @JavascriptInterface public void ftpCancelPkgTransfer() {
+            PkgTransferJobService.cancel(MainActivity.this);
         }
 
         @JavascriptInterface public void ftpChooseUpload(String directory) {
@@ -514,6 +563,10 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        if (pkgTransferReceiverRegistered) {
+            try { unregisterReceiver(pkgTransferReceiver); } catch (Exception ignored) {}
+            pkgTransferReceiverRegistered = false;
+        }
         ftpExecutor.shutdownNow();
         chatExecutor.shutdownNow();
         if (web != null) {
