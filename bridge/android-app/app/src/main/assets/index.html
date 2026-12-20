@@ -518,7 +518,9 @@ window.onFtpUrlTransfer=data=>{
  const moved=Number(data.transferredBytes)||0;
  const total=Number(data.totalBytes)||-1;
  const percent=Number(data.percent);
+ pkgUrlSend.disabled=!data.finished;
  pkgCancel.hidden=!!data.finished;
+ pkgCancel.disabled=!!data.finished;
  if(data.success){
   pkgProgressBar.style.width='100%';
   pkgProgressPercent.textContent='100%';
