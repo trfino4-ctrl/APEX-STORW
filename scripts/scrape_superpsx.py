@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Build a metadata-only PS4 catalog and optimized BMP cover art from SuperPSX category pages.
-
-This script intentionally extracts only game titles, short descriptions and artwork.
-It does not inspect or store download-page URLs or file-host links.
-"""
+"""Build the PS4 catalog, optimized covers and verified direct PKG source list from SuperPSX."""
 import os
 import re
 import sys
@@ -17,6 +13,14 @@ from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://www.superpsx.com"
 MAX_PAGES = 120
+DOWNLOAD_HOSTS = (
+    "mega.nz", "mediafire.com", "1fichier.com", "vikingfile.com",
+    "pixeldrain.com", "gofile.io", "drive.google.com", "dropbox.com",
+    "workupload.com", "send.cm", "krakenfiles.com", "buzzheavier.com",
+    "rapidgator.net", "nitroflare.com", "turbobit.net", "uploadhaven.com",
+    "filecrypt.cc", "ddownload.com", "uploaded.net", "uptobox.com",
+    "qiwi.gg", "filemoon.sx", "katfile.com", "terabox.com",
+)
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/122.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,image/avif,image/webp,*/*",
@@ -171,6 +175,134 @@ def download_cover(url, destination):
         except OSError:
             pass
 
+def clean_field(value):
+    return re.sub(r"[\t\r\n]+", " ", str(value or "")).strip()
+
+def extract_download_links(game):
+    """Collect outbound download/mirror anchors from a game's article body."""
+    try:
+        html = fetch(game["link"], timeout=25)
+        soup = BeautifulSoup(html, "html.parser")
+        content = soup.select_one(
+            ".entry-content, .post-content, .penci-entry-content, "
+            ".post-entry, .single-post-content"
+        ) or soup.select_one("article") or soup
+
+        found = []
+        seen = set()
+        for anchor in content.select("a[href]"):
+            href = urljoin(game["link"], anchor.get("href", "").strip())
+            parsed = urlparse(href)
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                continue
+            host = parsed.hostname.lower()
+            if host == "superpsx.com" or host.endswith(".superpsx.com"):
+                continue
+
+            label = clean_field(anchor.get_text(" ", strip=True))
+            title = clean_field(anchor.get("title", ""))
+            combined = (href + " " + label + " " + title).lower()
+            is_host = any(domain in host for domain in DOWNLOAD_HOSTS)
+            is_download = bool(re.search(
+                r"download|mirror|\.pkg(?:$|[?#])|google ?drive|gdrive|mega",
+                combined, re.I
+            ))
+            if not (is_host or is_download):
+                continue
+            if re.search(r"\.(?:jpg|jpeg|png|gif|webp|svg)(?:$|[?#])", parsed.path, re.I):
+                continue
+            if href in seen:
+                continue
+            seen.add(href)
+            found.append({
+                "url": href,
+                "host": host,
+                "label": label or title or "Download link",
+                "looks_like_pkg": bool(re.search(r"\.pkg(?:$|[?#])", href, re.I)),
+            })
+        return found
+    except Exception as exc:
+        print(f"Download-link lookup failed for {game['title']}: {exc}", file=sys.stderr)
+        return []
+
+def probe_direct_pkg(url, referer):
+    """Accept only a URL whose response starts with the official PKG magic."""
+    try:
+        request = urllib.request.Request(
+            url,
+            headers={
+                **HEADERS,
+                "Range": "bytes=0-15",
+                "Referer": referer,
+            },
+        )
+        with urllib.request.urlopen(request, timeout=18) as response:
+            signature = response.read(4)
+            if signature == b"\x7fCNT":
+                return True, response.geturl(), "PKG header verified"
+            content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+            return False, response.geturl(), f"Not a raw PKG response ({content_type or 'unknown content type'})"
+    except Exception as exc:
+        return False, url, f"Could not verify direct file: {exc}"
+
+def collect_download_catalog(prepared):
+    """Scan all individual game pages and add only verified raw PKG URLs."""
+    reports = []
+    active = []
+    failures = 0
+
+    def scan(record):
+        game_id, title, _category, _description, _image, detail_url = record
+        game = {"id": game_id, "title": title, "link": detail_url}
+        links = extract_download_links(game)
+        rows = []
+        direct = []
+        # Probe only links that are explicitly named as PKG files to avoid
+        # downloading or following unrelated file-host pages.
+        for item in links:
+            status = "HOST_PAGE_OR_UNVERIFIED"
+            note = "External download or mirror URL; not tested as a PKG file"
+            if item["looks_like_pkg"]:
+                ok, _final_url, note = probe_direct_pkg(item["url"], detail_url)
+                if ok:
+                    status = "PKG_DIRECT_VERIFIED"
+                    direct.append(item["url"])
+                else:
+                    status = "PKG_URL_NOT_DIRECT"
+            rows.append((game_id, title, item["host"], item["label"],
+                         item["url"], status, note))
+        return rows, direct, bool(links)
+
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        for index, result in enumerate(executor.map(scan, prepared), 1):
+            rows, direct, had_links = result
+            reports.extend(rows)
+            if direct:
+                active.append((prepared[index - 1][0], direct[0]))
+            if not had_links:
+                failures += 1
+            if index % 200 == 0:
+                print(f"Individual game pages checked for download links: {index}/{len(prepared)}")
+
+    os.makedirs("catalog", exist_ok=True)
+    with open("catalog/download-candidates.tsv", "w", encoding="utf-8") as output:
+        output.write("# game_id\ttitle\thost\tlabel\turl\tstatus\tnote\n")
+        for row in reports:
+            output.write("\t".join(clean_field(value) for value in row) + "\n")
+
+    with open("catalog/downloads.txt", "w", encoding="utf-8") as output:
+        output.write("# Only raw PKG URLs with a verified 7F 43 4E 54 header are enabled.\n")
+        output.write("# game_id|https://direct-host/package.pkg\n")
+        for game_id, url in active:
+            output.write(f"{game_id}|{url}\n")
+
+    print(
+        f"Download scan complete: {len(prepared)} individual game pages, "
+        f"{len(reports)} candidate URLs, {len(active)} verified direct PKG URLs, "
+        f"{failures} pages without candidate links."
+    )
+    return len(active)
+
 def fallback_catalog():
     os.makedirs("assets/covers", exist_ok=True)
     for game_id, source in SEED_ART.items():
@@ -252,10 +384,10 @@ def main():
         description = re.sub(r"[\t\r\n]+", " ", game["excerpt"]).strip()
         if len(description) > 170:
             description = description[:167].rsplit(" ", 1)[0] + "..."
-        prepared.append((game_id, title, category, description, game.get("image")))
+        prepared.append((game_id, title, category, description, game.get("image"), game["link"]))
 
     def download_record(record):
-        game_id, title, category, description, image_url = record
+        game_id, title, category, description, image_url, _detail_url = record
         ok = download_cover(image_url, f"{cover_dir}/{game_id}.bmp")
         if not ok:
             return None, title
@@ -283,8 +415,9 @@ def main():
         output.write("# id<TAB>title<TAB>category<TAB>short description\n")
         output.write("\n".join(rows) + "\n")
 
-    print(f"Catalog ready: {len(rows)} games, {downloaded} cover images, {pages_checked} pages checked.")
-    print("Download links were not collected or added.")
+    direct_count = collect_download_catalog(prepared)
+    print(f"Catalog ready: {len(rows)} games, {downloaded} cover images, {pages_checked} category pages checked.")
+    print(f"Direct PKG URLs enabled after header verification: {direct_count}.")
     return 0
 
 if __name__ == "__main__":
