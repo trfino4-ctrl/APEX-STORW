@@ -3,17 +3,26 @@
 
 int main(int, char**) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
-        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_Init failed: %s\\n", SDL_GetError());
         return 1;
     }
 
+    SDL_GameController* controller = nullptr;
+    for (int i = 0; i < SDL_NumJoysticks(); ++i) {
+        if (SDL_IsGameController(i)) {
+            controller = SDL_GameControllerOpen(i);
+            if (controller) break;
+        }
+    }
+
     SDL_Window* window = SDL_CreateWindow(
-        "APEX / Payback 3 — PS4 native proof of life",
+        "APEX PS4 Native Runtime Test (not Payback 3)",
         SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
         1280, 720, SDL_WINDOW_FULLSCREEN
     );
     if (!window) {
-        std::fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_CreateWindow failed: %s\\n", SDL_GetError());
+        if (controller) SDL_GameControllerClose(controller);
         SDL_Quit();
         return 2;
     }
@@ -22,8 +31,9 @@ int main(int, char**) {
         window, -1, SDL_RENDERER_ACCELERATED
     );
     if (!renderer) {
-        std::fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_CreateRenderer failed: %s\\n", SDL_GetError());
         SDL_DestroyWindow(window);
+        if (controller) SDL_GameControllerClose(controller);
         SDL_Quit();
         return 3;
     }
@@ -42,8 +52,8 @@ int main(int, char**) {
             }
         }
 
-        // Diagnostic screen only: proves the native PS4 process, SDL video
-        // backend, frame loop, and controller event path are alive.
+        // Diagnostic UI only: exercises the native process, SDL video backend,
+        // frame loop, and a connected SDL game-controller event path.
         SDL_SetRenderDrawColor(renderer, 7, 9, 14, 255);
         SDL_RenderClear(renderer);
 
@@ -55,7 +65,6 @@ int main(int, char**) {
         SDL_SetRenderDrawColor(renderer, 0, 180, 255, 255);
         SDL_RenderFillRect(renderer, &accent);
 
-        // A simple pixel glyph marker; no external game art or font assets.
         SDL_Rect mark{170, 190, 64, 64};
         SDL_SetRenderDrawColor(renderer, 0, 180, 255, 255);
         SDL_RenderFillRect(renderer, &mark);
@@ -77,6 +86,7 @@ int main(int, char**) {
 
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
+    if (controller) SDL_GameControllerClose(controller);
     SDL_Quit();
     return 0;
 }
