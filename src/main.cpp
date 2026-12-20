@@ -9,13 +9,14 @@ int main() {
     apex::Store store;
     apex::PackageInstaller installer;
 
+    store.loadCatalog("/app0/sce_sys/games.tsv", "/app0/sce_sys/downloads.txt");
+
     if (!controller.initialize()) return 1;
     if (!renderer.initialize()) {
         controller.shutdown();
         return 2;
     }
 
-    store.loadCatalog("/app0/sce_sys/downloads.txt");
     installer.initialize();
     apex::DownloadManager downloads(installer);
 
