@@ -204,7 +204,7 @@ public final class FtpClientHelper {
         String candidate = null;
         String disposition = connection.getHeaderField("Content-Disposition");
         if (disposition != null) {
-            Matcher matcher = Pattern.compile("(?i)filename\\\\s*=\\\\s*\\\"?([^\\\";]+)").matcher(disposition);
+                        Matcher matcher = Pattern.compile("(?i)filename\\s*=\\s*\"?([^\";]+)").matcher(disposition);
             if (matcher.find()) candidate = matcher.group(1).trim();
         }
         if (candidate == null || candidate.isEmpty()) {
@@ -214,7 +214,7 @@ public final class FtpClientHelper {
             try { candidate = URLDecoder.decode(candidate, "UTF-8"); }
             catch (Exception ignored) {}
         }
-        int slash = Math.max(candidate.lastIndexOf('/'), candidate.lastIndexOf('\\\\'));
+                int slash = Math.max(candidate.lastIndexOf('/'), candidate.lastIndexOf('\\'));
         if (slash >= 0) candidate = candidate.substring(slash + 1);
         candidate = candidate.replaceAll("[^A-Za-z0-9._-]", "_");
         if (candidate.isEmpty() || ".".equals(candidate) || "..".equals(candidate) ||
