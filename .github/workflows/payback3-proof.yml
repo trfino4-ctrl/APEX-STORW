@@ -98,11 +98,11 @@ jobs:
           make -C "$PROJECT" clean
           make -C "$PROJECT" --jobs=2
           make -C "$PROJECT" validate
-          PKG="$PROJECT/IV0000-PB3TEST01_00-APEXPB3PORTTEST.pkg"
+          PKG="$PROJECT/IV0000-PB3TEST01_00-APEXPB3PORTTEST1.pkg"
           test -s "$PKG"
           test -s "$PROJECT/eboot.bin"
           cd "$PROJECT"
-          sha256sum "IV0000-PB3TEST01_00-APEXPB3PORTTEST.pkg" eboot.bin > build-manifest.txt
+          sha256sum "IV0000-PB3TEST01_00-APEXPB3PORTTEST1.pkg" eboot.bin > build-manifest.txt
           cat build-manifest.txt
 
       - name: Upload validated diagnostic package
@@ -110,7 +110,7 @@ jobs:
         with:
           name: PAYBACK3-PS4-PROOF-OF-LIFE-TEST-ONLY
           path: |
-            ports/payback3/proof-of-life/IV0000-PB3TEST01_00-APEXPB3PORTTEST.pkg
+            ports/payback3/proof-of-life/IV0000-PB3TEST01_00-APEXPB3PORTTEST1.pkg
             ports/payback3/proof-of-life/eboot.bin
             ports/payback3/proof-of-life/build-manifest.txt
           if-no-files-found: error
