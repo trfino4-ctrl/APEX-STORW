@@ -71,7 +71,7 @@ $(CONTENT_ID).pkg: pkg.gp4
 	@test -s $@
 
 validate: $(CONTENT_ID).pkg
-	$(PKGTOOL) pkg_validate --verbose $<
+	python3 validate_pkg.py $<
 
 clean:
 	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/about sce_module
