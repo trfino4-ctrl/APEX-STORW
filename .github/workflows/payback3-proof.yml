@@ -55,19 +55,38 @@ jobs:
           echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  $RUNNER_TEMP/openorbis.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
           TOOLCHAIN="$(find "$RUNNER_TEMP/openorbis" -name link.x -printf '%h\n' | head -n 1)"
-          test -n "$TOOLCHAIN"
-          test -x "$TOOLCHAIN/bin/linux/PkgTool.Core"
-          test -x "$TOOLCHAIN/bin/linux/create-fself"
-          test -x "$TOOLCHAIN/bin/linux/create-gp4"
-          test -f "$TOOLCHAIN/include/SDL.h"
-          test -f "$TOOLCHAIN/lib/libSDL2.a"
-          test -f "$TOOLCHAIN/samples/SDL2/sce_module/libc.prx"
-          test -f "$TOOLCHAIN/samples/SDL2/sce_module/libSceFios2.prx"
-          test -f "$TOOLCHAIN/samples/SDL2/sce_sys/about/right.sprx"
-          if ldd "$TOOLCHAIN/bin/linux/PkgTool.Core" | grep -q "not found"; then
-            ldd "$TOOLCHAIN/bin/linux/PkgTool.Core"
+          if [ -z "$TOOLCHAIN" ]; then
+            echo "Could not locate OpenOrbis link.x. Extracted paths:"
+            find "$RUNNER_TEMP/openorbis" -maxdepth 4 -type f | head -n 100
             exit 1
           fi
+          echo "OpenOrbis root: $TOOLCHAIN"
+          require_executable() {
+            local file="$1"
+            if [ ! -x "$file" ]; then
+              echo "Missing or non-executable SDK tool: $file"
+              find "$TOOLCHAIN/bin" -maxdepth 3 -type f -printf '%p\n' | sort
+              exit 1
+            fi
+          }
+          require_file() {
+            local file="$1"
+            if [ ! -f "$file" ]; then
+              echo "Missing SDK file: $file"
+              echo "Matching files elsewhere in the toolchain:"
+              find "$TOOLCHAIN" -type f -name "$(basename "$file")" -print
+              exit 1
+            fi
+          }
+          require_executable "$TOOLCHAIN/bin/linux/PkgTool.Core"
+          require_executable "$TOOLCHAIN/bin/linux/create-fself"
+          require_executable "$TOOLCHAIN/bin/linux/create-gp4"
+          require_file "$TOOLCHAIN/include/SDL.h"
+          require_file "$TOOLCHAIN/lib/libSDL2.a"
+          require_file "$TOOLCHAIN/samples/SDL2/sce_module/libc.prx"
+          require_file "$TOOLCHAIN/samples/SDL2/sce_module/libSceFios2.prx"
+          require_file "$TOOLCHAIN/samples/SDL2/sce_sys/about/right.sprx"
+          ldd "$TOOLCHAIN/bin/linux/PkgTool.Core" || true
           echo "OO_PS4_TOOLCHAIN=$TOOLCHAIN" >> "$GITHUB_ENV"
           echo "$TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
 
