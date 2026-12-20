@@ -37,6 +37,39 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .settings-actions{display:flex;gap:9px;margin-top:20px}
 .settings-actions button{flex:1;border:1px solid #383838;border-radius:10px;padding:12px;background:#202020;color:#eee;font-weight:700}
 .settings-actions .save{background:#a90f25;border-color:#d21b35}
+#openChat{border:1px solid #61202b;border-radius:12px;background:#1a0b0e;color:#ffdce1;padding:13px 22px;min-width:210px;font-size:13px;font-weight:800;letter-spacing:.7px}
+.settings-overlay,.chat{backdrop-filter:blur(8px)}
+.chat{display:none;position:fixed;inset:0;z-index:25;flex-direction:column;background:#050505;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);min-height:0}
+.chat.visible{display:flex}
+.chat-header{height:60px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #252525;background:#0d0d0d}
+.chat-title{min-width:0;flex:1;font-size:15px;font-weight:900;letter-spacing:1px}
+.chat-title small{display:block;color:#888;font-size:9px;letter-spacing:1.2px;margin-top:4px}
+.chat-sync{font-size:10px;color:#65d99b;white-space:nowrap}
+.chat-notice{margin:10px 12px 6px;padding:10px 12px;border:1px solid #33242a;border-radius:12px;background:#120d10;color:#c5b7ba;font-size:11px;line-height:1.5;flex-shrink:0}
+.chat-notice strong{color:#fff}
+.chat-history-tools{display:flex;justify-content:center;flex-shrink:0;padding:4px 10px}
+#chatOlder{border:1px solid #303030;border-radius:20px;background:#101010;color:#aaa;padding:7px 14px;font-size:10px}
+.chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 13px 16px;display:flex;flex-direction:column;gap:11px}
+.chat-empty{margin:auto;padding:28px 18px;text-align:center;color:#818181;font-size:12px;line-height:1.7}
+.chat-row{width:100%;display:flex;flex-direction:column;max-width:88%;gap:4px}
+.chat-row.user{align-self:flex-end;align-items:flex-end}
+.chat-row.assistant{align-self:flex-start;align-items:flex-start}
+.chat-row.system,.chat-row.command{align-self:center;align-items:center;max-width:96%}
+.chat-meta{display:flex;align-items:center;gap:7px;color:#777;font-size:9px;padding:0 4px}
+.chat-bubble{border:1px solid #2b2b2b;border-radius:15px 15px 15px 4px;background:#151515;padding:11px 12px;color:#eee;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-row.user .chat-bubble{background:#301018;border-color:#642230;border-radius:15px 15px 4px 15px}
+.chat-row.system .chat-bubble,.chat-row.command .chat-bubble{background:#101616;border-color:#243536;color:#c8d6d5;text-align:center;font-size:11px}
+.chat-row.assistant .chat-bubble{border-color:#343434}
+.chat-commandbar{display:flex;gap:8px;padding:8px 12px 4px;border-top:1px solid #1f1f1f;flex-shrink:0}
+.chat-commandbar button{flex:1;border:1px solid #343434;border-radius:10px;background:#121212;color:#ddd;padding:9px 5px;font-size:10px;font-weight:800}
+.chat-commandbar button:active{background:#2a1016}
+.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:8px 12px 9px;background:#0b0b0b;flex-shrink:0}
+#chatInput{flex:1;min-width:0;max-height:120px;min-height:43px;resize:none;border:1px solid #333;border-radius:13px;background:#151515;color:#fff;padding:12px;font:13px Arial,Helvetica,sans-serif;outline:none}
+#chatInput:focus{border-color:#9c2538}
+#chatSend{height:43px;min-width:78px;border:1px solid #d21b35;border-radius:12px;background:#a90f25;color:#fff;font-size:11px;font-weight:900}
+#chatSend:disabled{opacity:.45}
+.chat-status{min-height:25px;padding:4px 13px 7px;background:#0b0b0b;color:#777;font-size:10px;flex-shrink:0}
+@media(max-height:650px){.chat-notice{font-size:10px;padding:7px 10px;margin-top:6px}.chat-commandbar{padding-top:4px}.chat-compose{padding-top:5px}}
 @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
 @keyframes tapPulse{0%{transform:scale(1)}45%{transform:scale(1.075)}100%{transform:scale(1)}}
 .explorer{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:#070707;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
@@ -80,8 +113,46 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 
 <main class="home" id="home">
  <button id="power" type="button" aria-pressed="false">AKTİF ET</button>
- <button id="openExplorer" type="button">📁 &nbsp; PS4 DOSYA YÖNETİCİSİ</button>\n <button id="settingsButton" type="button">⚙ FTP BAĞLANTI AYARLARI</button>
+ <button id="openExplorer" type="button">📁 &nbsp; PS4 DOSYA YÖNETİCİSİ</button>
+ <button id="settingsButton" type="button">⚙ FTP BAĞLANTI AYARLARI</button>
+ <button id="openChat" type="button">✦ &nbsp; APEX CHAT</button>
 </main>
+
+<div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="FTP bağlantı ayarları">
+ <div class="settings-card">
+  <div class="settings-title">FTP BAĞLANTI AYARLARI</div>
+  <div class="settings-note">Her kullanıcı kendi PS4 GoldHEN IP adresini ve FTP portunu girebilir. Bu bilgiler yalnızca bu telefonda saklanır.</div>
+  <label class="settings-label" for="ftpHostInput">PS4 IP / HOST</label>
+  <input class="settings-input" id="ftpHostInput" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.100" maxlength="253">
+  <label class="settings-label" for="ftpPortInput">FTP PORTU</label>
+  <input class="settings-input" id="ftpPortInput" type="number" inputmode="numeric" min="1" max="65535" placeholder="2121">
+  <div class="settings-actions">
+   <button id="cancelSettings" type="button">İPTAL</button>
+   <button class="save" id="saveSettings" type="button">KAYDET</button>
+  </div>
+ </div>
+</div>
+
+<section class="chat" id="chat" aria-label="APEX Chat">
+ <header class="chat-header">
+  <button class="nav-btn" id="closeChat" type="button" aria-label="Sohbeti kapat">‹</button>
+  <div class="chat-title">APEX CHAT<small>GITHUB RELAY · PRIVATE THREAD</small></div>
+  <span class="chat-sync" id="chatSync">Hazır</span>
+  <button class="nav-btn" id="chatRefresh" type="button" aria-label="Sohbeti yenile">↻</button>
+ </header>
+ <div class="chat-notice"><strong>ChatGPT bağlantısı:</strong> Mesajların GitHub üzerinden bu sohbet iş parçacığına gider. ChatGPT otomatik uyanmaz; yanıt almak için bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. Gelen yanıt burada görünür.</div>
+ <div class="chat-history-tools"><button id="chatOlder" type="button" hidden>↑ DAHA ESKİ MESAJLAR</button></div>
+ <div class="chat-messages" id="chatMessages"><div class="chat-empty">Sohbet geçmişi yükleniyor...</div></div>
+ <div class="chat-commandbar">
+  <button id="chatPing" type="button">PS4 PING</button>
+  <button id="chatHelp" type="button">KOMUTLAR</button>
+ </div>
+ <div class="chat-compose">
+  <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Mesajını yaz... (Enter: gönder, Shift+Enter: satır)"></textarea>
+  <button id="chatSend" type="button">GÖNDER</button>
+ </div>
+ <div class="chat-status" id="chatStatus">GitHub hesabını bağlayarak sohbete başlayabilirsin.</div>
+</section>
 
 <section class="explorer" id="explorer" aria-label="PS4 FTP Explorer">
  <header class="ex-header">
@@ -119,8 +190,127 @@ const settingsOverlay=document.getElementById('settingsOverlay');
 const ftpHostInput=document.getElementById('ftpHostInput');
 const ftpPortInput=document.getElementById('ftpPortInput');
 const ftpEndpoint=document.getElementById('ftpEndpoint');
+const chat=document.getElementById('chat');
+const chatMessages=document.getElementById('chatMessages');
+const chatInput=document.getElementById('chatInput');
+const chatSendButton=document.getElementById('chatSend');
+const chatStatus=document.getElementById('chatStatus');
+const chatSync=document.getElementById('chatSync');
+const chatOlder=document.getElementById('chatOlder');
+let chatItems=[];
+let chatPage=1;
+let chatHasMore=false;
+let chatTimer=null;
+let chatBusy=false;
+let chatSending=false;
+let chatForceBottom=false;
 let busy=false;
 let currentDirectory='/';
+
+function showSettings(){
+ ftpHostInput.value=window.ApexBridge?window.ApexBridge.getFtpHost():'';
+ ftpPortInput.value=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
+ settingsOverlay.classList.add('visible');
+}
+function hideSettings(){settingsOverlay.classList.remove('visible');}
+function updateEndpoint(){
+ const host=window.ApexBridge?window.ApexBridge.getFtpHost():'';
+ const port=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
+ ftpEndpoint.textContent=host+':'+port;
+}
+function chatStatusText(message,type){
+ chatStatus.textContent=message||'';
+ chatStatus.style.color=type==='error'?'#ff7b8b':type==='ok'?'#65d99b':'#777';
+}
+function renderChat(scrollBottom){
+ chatMessages.replaceChildren();
+ if(!chatItems.length){
+  const empty=document.createElement('div');empty.className='chat-empty';
+  empty.textContent='Henüz mesaj yok. İlk mesajı sen gönder 🙂';
+  chatMessages.appendChild(empty);
+ }else{
+  chatItems.forEach(item=>{
+   const row=document.createElement('article');row.className='chat-row '+item.role;
+   const meta=document.createElement('div');meta.className='chat-meta';
+   const label=item.role==='user'?'SEN':item.role==='assistant'?'CHATGPT':item.role==='command'?'PS4 KOMUTU':'APEX BRIDGE';
+   const date=new Date(item.createdAt||'');
+   const time=Number.isNaN(date.getTime())?'':date.toLocaleString('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+   meta.textContent=label+(time?' · '+time:'');
+   const bubble=document.createElement('div');bubble.className='chat-bubble';bubble.textContent=item.content||'';
+   row.append(meta,bubble);chatMessages.appendChild(row);
+  });
+ }
+ chatOlder.hidden=!chatHasMore;
+ if(scrollBottom)chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+function mergeChatMessages(incoming){
+ const byId=new Map(chatItems.map(item=>[String(item.id),item]));
+ (incoming||[]).forEach(item=>byId.set(String(item.id),item));
+ chatItems=Array.from(byId.values()).sort((a,b)=>String(a.createdAt).localeCompare(String(b.createdAt)));
+}
+function refreshChat(forceBottom){
+ if(forceBottom)chatForceBottom=true;
+ if(!window.ApexBridge||!window.ApexBridge.isConnected()){
+  chatSync.textContent='Bağlı değil';chatStatusText('Önce ana ekrandan GitHub hesabını bağla.','error');return;
+ }
+ if(chatBusy)return;
+ chatBusy=true;chatSync.textContent='Senkron...';
+ window.ApexBridge.chatFetch(1);
+}
+window.onChatData=data=>{
+ chatBusy=false;
+ const nearBottom=chatMessages.scrollHeight-chatMessages.scrollTop-chatMessages.clientHeight<100;
+ mergeChatMessages(data.messages||[]);
+ chatPage=Math.max(chatPage,Number(data.page)||1);
+ chatHasMore=!!data.hasMore;
+ chatSync.textContent='Senkronize';
+ chatStatusText('GitHub ile eşitlendi · '+chatItems.length+' mesaj','ok');
+ renderChat(chatForceBottom||nearBottom);
+ chatForceBottom=false;
+};
+window.onChatError=data=>{
+ chatBusy=false;chatSync.textContent='Çevrimdışı';
+ chatStatusText(data.message||'Sohbet yüklenemedi.','error');
+};
+window.onChatSendResult=data=>{
+ chatSending=false;chatSendButton.disabled=false;
+ if(data.success){
+  if(pendingChatText&&chatInput.value.trim()===pendingChatText)chatInput.value='';
+  pendingChatText='';
+  chatStatusText(data.message||'Mesaj gönderildi.','ok');
+  refreshChat(true);
+ }else{
+  pendingChatText='';
+  chatStatusText(data.message||'Mesaj gönderilemedi.','error');
+ }
+};
+let pendingChatText='';
+function sendChatMessage(){
+ const value=chatInput.value.trim();
+ if(!value||chatSending)return;
+ if(!window.ApexBridge||!window.ApexBridge.isConnected()){chatStatusText('Önce GitHub hesabını bağla.','error');return;}
+ chatSending=true;pendingChatText=value;chatSendButton.disabled=true;
+ chatStatusText('Mesaj GitHub’a gönderiliyor...');
+ window.ApexBridge.chatSend(value);
+}
+function sendChatCommand(command){
+ if(chatSending)return;
+ if(!window.ApexBridge||!window.ApexBridge.isConnected()){chatStatusText('Önce GitHub hesabını bağla.','error');return;}
+ if(!window.ApexBridge.isActive()){chatStatusText('PS4 komutları için ana ekranda APEX BRIDGE’i AKTİF ET.','error');return;}
+ chatSending=true;chatSendButton.disabled=true;pendingChatText='';
+ chatStatusText('PS4 komutu gönderiliyor...');
+ window.ApexBridge.chatSendCommand(command);
+}
+function openChat(){
+ chat.classList.add('visible');
+ refreshChat(true);
+ if(chatTimer)clearInterval(chatTimer);
+ chatTimer=setInterval(()=>{if(chat.classList.contains('visible'))refreshChat(false);},10000);
+}
+function closeChat(){
+ chat.classList.remove('visible');
+ if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+}
 
 function render(value){
  const active=!!value;
@@ -227,6 +417,20 @@ function closeExplorer(){
  explorer.classList.remove('visible');
 }
 document.getElementById('openExplorer').addEventListener('click',openExplorer);
+document.getElementById('openChat').addEventListener('click',openChat);
+document.getElementById('closeChat').addEventListener('click',closeChat);
+document.getElementById('chatRefresh').addEventListener('click',()=>refreshChat(true));
+document.getElementById('chatOlder').addEventListener('click',()=>{
+ if(chatBusy||!chatHasMore)return;
+ chatBusy=true;chatSync.textContent='Eski mesajlar...';
+ window.ApexBridge.chatFetch(chatPage+1);
+});
+document.getElementById('chatSend').addEventListener('click',sendChatMessage);
+document.getElementById('chatPing').addEventListener('click',()=>sendChatCommand('!ps4 ping'));
+document.getElementById('chatHelp').addEventListener('click',()=>sendChatCommand('!ps4 help'));
+chatInput.addEventListener('keydown',e=>{
+ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChatMessage();}
+});
 document.getElementById('settingsButton').addEventListener('click',showSettings);
 document.getElementById('cancelSettings').addEventListener('click',hideSettings);
 settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings();});
@@ -262,6 +466,8 @@ document.getElementById('upload').addEventListener('click',()=>{
  window.ApexBridge.ftpChooseUpload(currentDirectory);
 });
 window.handleAndroidBack=()=>{
+ if(chat.classList.contains('visible')){closeChat();return true;}
+ if(settingsOverlay.classList.contains('visible')){hideSettings();return true;}
  if(explorer.classList.contains('visible')){closeExplorer();return true;}
  return false;
 };
@@ -276,6 +482,7 @@ disconnect.addEventListener('click',()=>{
 if(window.ApexBridge){
  render(window.ApexBridge.isActive());
  window.setGithubAccount(window.ApexBridge.getAccountName(),window.ApexBridge.isConnected());
+ updateEndpoint();
 }
 </script>
 </body>
