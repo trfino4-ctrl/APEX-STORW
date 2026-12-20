@@ -2,9 +2,7 @@
 
 #include <SDL.h>
 
-#include <algorithm>
 #include <cstdio>
-#include <cstring>
 #include <new>
 
 namespace apex::platform {
@@ -181,14 +179,16 @@ bool Runtime::poll(InputState& input) noexcept {
                 break;
 
             case SDL_CONTROLLERBUTTONDOWN:
-                switch (event.cbutton.button) {
-                    case SDL_CONTROLLER_BUTTON_A: input.confirm_pressed = true; break;
-                    case SDL_CONTROLLER_BUTTON_B: input.cancel_pressed = true; break;
-                    case SDL_CONTROLLER_BUTTON_DPAD_UP: input.up_pressed = true; break;
-                    case SDL_CONTROLLER_BUTTON_DPAD_DOWN: input.down_pressed = true; break;
-                    case SDL_CONTROLLER_BUTTON_DPAD_LEFT: input.left_pressed = true; break;
-                    case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: input.right_pressed = true; break;
-                    default: break;
+                if (event.cbutton.which == impl_->controller_instance) {
+                    switch (event.cbutton.button) {
+                        case SDL_CONTROLLER_BUTTON_A: input.confirm_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_B: input.cancel_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_DPAD_UP: input.up_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_DPAD_DOWN: input.down_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_DPAD_LEFT: input.left_pressed = true; break;
+                        case SDL_CONTROLLER_BUTTON_DPAD_RIGHT: input.right_pressed = true; break;
+                        default: break;
+                    }
                 }
                 break;
 
@@ -205,8 +205,13 @@ bool Runtime::poll(InputState& input) noexcept {
         const Sint16 raw_y = SDL_GameControllerGetAxis(
             impl_->controller, SDL_CONTROLLER_AXIS_LEFTY
         );
-        input.left_stick_x = std::max(-1.0f, std::min(1.0f, raw_x / 32767.0f));
-        input.left_stick_y = std::max(-1.0f, std::min(1.0f, raw_y / 32767.0f));
+        input.left_stick_x = static_cast<float>(raw_x) / 32767.0f;
+        input.left_stick_y = static_cast<float>(raw_y) / 32767.0f;
+
+        if (input.left_stick_x < -1.0f) input.left_stick_x = -1.0f;
+        if (input.left_stick_x > 1.0f) input.left_stick_x = 1.0f;
+        if (input.left_stick_y < -1.0f) input.left_stick_y = -1.0f;
+        if (input.left_stick_y > 1.0f) input.left_stick_y = 1.0f;
     }
 
     return true;
@@ -235,7 +240,13 @@ void Runtime::present() noexcept {
 }
 
 std::uint64_t Runtime::ticks_ms() const noexcept {
-    return static_cast<std::uint64_t>(SDL_GetTicks());
+    if (!impl_ || impl_->performance_frequency == 0) {
+        return static_cast<std::uint64_t>(SDL_GetTicks());
+    }
+    const std::uint64_t counter = SDL_GetPerformanceCounter();
+    return (counter / impl_->performance_frequency) * 1000ULL
+        + ((counter % impl_->performance_frequency) * 1000ULL)
+            / impl_->performance_frequency;
 }
 
 float Runtime::delta_seconds() const noexcept {
