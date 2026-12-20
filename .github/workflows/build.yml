@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '17 */12 * * *'
 
 permissions:
   contents: write
@@ -113,6 +115,9 @@ jobs:
           set -euo pipefail
           python3 scripts/scrape_superpsx.py
 
+      - name: Validate owner-supplied authorized PKG links
+        run: python3 scripts/validate_authorized_links.py
+
       - name: Prepare HTTPS root certificates
         shell: bash
         run: |
@@ -127,7 +132,7 @@ jobs:
           name: APEX-STORE-CATALOG-REPORT
           path: |
             catalog/games.tsv
-            catalog/download-candidates.tsv
+            catalog/link-validation.tsv
             catalog/downloads.txt
           if-no-files-found: warn
           retention-days: 14
