@@ -3,205 +3,250 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#090909">
 <title>APEX BRIDGE</title>
 <style>
-:root{color-scheme:dark;--red:#ed1732;--white:#f5f5f5;--muted:#929292;--panel:#111;--line:#282828}
+:root{color-scheme:dark;--red:#ed1732;--panel:#151515;--line:#2b2b2b;--muted:#929292;--text:#f4f4f4}
 *{box-sizing:border-box}
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,Helvetica,sans-serif;color:var(--white)}
-body{display:grid;place-items:center;touch-action:manipulation}
-.home{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:#000;padding:20px}
-.account{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;z-index:3;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 32px);padding:9px 11px;border:1px solid #252525;border-radius:16px;background:#101010;color:#ddd;font-size:12px}
-.avatar{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#242424;color:#fff;font-weight:800;font-size:12px}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090909;color:var(--text);font-family:Arial,Helvetica,sans-serif}
+body{display:flex;flex-direction:column;min-height:100dvh;touch-action:pan-y}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #ff5268;outline-offset:2px}
+.topbar{flex-shrink:0;min-height:64px;padding:env(safe-area-inset-top) 15px 0;background:#101010;border-bottom:1px solid #292929;display:flex;align-items:center;gap:12px}
+.brand{font-size:18px;font-weight:900;letter-spacing:1.8px;white-space:nowrap}
+.brand span{color:var(--red)}
+.account{margin-left:auto;max-width:58%;min-width:0;display:flex;align-items:center;gap:8px;padding:7px 9px;border:1px solid #292929;border-radius:13px;background:#171717}
+.avatar{width:26px;height:26px;flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:#292929;color:#fff;font-size:11px;font-weight:900}
 .account-info{min-width:0;display:flex;flex-direction:column;gap:2px}
-.account-name{font-weight:700;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.account-status{font-size:10px;color:#858585}
-.account.connected .account-status{color:#55d68b}
-.disconnect{border:0;background:transparent;color:#aaa;font-size:11px;padding:4px 2px}
-button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#power{width:min(76vw,330px);height:min(76vw,330px);max-height:42vh;max-width:42vh;min-width:245px;min-height:245px;border:1px solid #292929;border-radius:50%;background:radial-gradient(circle at 35% 28%,#242424 0%,#111 48%,#080808 100%);color:var(--white);font-size:clamp(23px,6vw,34px);font-weight:900;letter-spacing:1.4px;text-align:center;padding:25px;line-height:1.15;box-shadow:0 0 0 10px rgba(255,255,255,.018),0 18px 65px rgba(0,0,0,.8),inset 0 2px 10px rgba(255,255,255,.06);transition:background .42s ease,color .35s ease,box-shadow .42s ease,transform .18s ease,border-color .4s ease;outline:none;animation:breathe 3s ease-in-out infinite}
-#power:active{transform:scale(.94)}
-#power.active{background:radial-gradient(circle at 35% 28%,#ff5367 0%,#ed1732 43%,#a9001a 100%);color:#fff;border-color:#ff5266;box-shadow:0 0 0 10px rgba(237,23,50,.07),0 0 55px rgba(237,23,50,.28),0 18px 65px rgba(0,0,0,.65),inset 0 2px 12px rgba(255,255,255,.2)}
-#power.pulse{animation:tapPulse .55s ease}
-#openExplorer{border:1px solid #333;border-radius:13px;background:#111;color:#eee;font-size:14px;font-weight:700;padding:15px 24px;min-width:210px;letter-spacing:.5px}
-#openExplorer:active,.tool:active,.nav-btn:active,#settingsButton:active{transform:scale(.97)}
-#settingsButton{border:1px solid #333;border-radius:12px;background:#0d0d0d;color:#bbb;padding:11px 20px;font-size:12px;font-weight:700}
-.settings-overlay{display:none;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.78);align-items:center;justify-content:center;padding:22px}
-.settings-overlay.visible{display:flex}
-.settings-card{width:100%;max-width:390px;background:#121212;border:1px solid #333;border-radius:18px;padding:21px;box-shadow:0 20px 70px #000}
-.settings-title{font-size:17px;font-weight:900;margin-bottom:8px}
-.settings-note{font-size:12px;line-height:1.5;color:#999;margin-bottom:18px}
-.settings-label{display:block;color:#aaa;font-size:11px;margin:12px 0 7px}
-.settings-input{width:100%;border:1px solid #363636;border-radius:10px;background:#080808;color:#fff;padding:13px;font-size:15px;outline:none}
-.settings-input:focus{border-color:#ed1732}
-.settings-actions{display:flex;gap:9px;margin-top:20px}
-.settings-actions button{flex:1;border:1px solid #383838;border-radius:10px;padding:12px;background:#202020;color:#eee;font-weight:700}
-.settings-actions .save{background:#a90f25;border-color:#d21b35}
-#openChat{border:1px solid #61202b;border-radius:12px;background:#1a0b0e;color:#ffdce1;padding:13px 22px;min-width:210px;font-size:13px;font-weight:800;letter-spacing:.7px}
-.settings-overlay,.chat{backdrop-filter:blur(8px)}
-.chat{display:none;position:fixed;inset:0;z-index:25;flex-direction:column;background:#050505;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);min-height:0}
-.chat.visible{display:flex}
-.chat-header{height:60px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 12px;border-bottom:1px solid #252525;background:#0d0d0d}
+.account-name{font-size:10px;font-weight:800;max-width:115px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-status{font-size:9px;color:#888}
+.account.connected .account-status{color:#61d79a}
+.disconnect{border:0;background:transparent;color:#aaa;font-size:9px;padding:5px 2px}
+.app-main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.page{display:none;width:100%;max-width:760px;min-height:100%;margin:0 auto;padding:20px 15px 24px}
+.page.active{display:block}
+.eyebrow{font-size:10px;font-weight:900;color:#929292;letter-spacing:1.6px}
+h1{font-size:27px;line-height:1.1;margin:7px 0}
+.subtitle{font-size:12px;line-height:1.5;color:var(--muted);margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:13px}
+.hero-card{background:linear-gradient(135deg,#291018 0%,#171012 52%,#111 100%);border-color:#54232e;padding:18px}
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.target-status{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;font-weight:800}
+.dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:#666;flex-shrink:0}
+.dot.online{background:#45d483;box-shadow:0 0 9px #45d483}
+.host-chip{max-width:54%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #523039;border-radius:30px;background:#1a0d11;padding:8px 10px;color:#e3c9ce;font-size:9px}
+.hero-card h2{font-size:22px;margin:20px 0 6px}
+.hero-card p{font-size:11px;line-height:1.5;color:#c5b6b9;margin:0 0 16px}
+.primary{border:1px solid #d21b35;border-radius:10px;background:var(--red);color:#fff;font-size:11px;font-weight:900;letter-spacing:.5px;padding:13px 15px}
+.primary:active{background:#bd1029;transform:scale(.985)}
+#power{width:100%;min-height:47px}
+#power.active{background:#262626;border-color:#494949;color:#fff}
+.section-label{font-size:10px;color:#858585;font-weight:900;letter-spacing:1.4px;margin:24px 0 11px}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{min-height:78px;text-align:left;display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #2a2a2a;border-radius:14px;background:#151515;color:#fff}
+.quick:active{background:#201317}
+.quick-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:#30131b;color:#ff8293;font-size:19px;flex-shrink:0}
+.quick b{display:block;font-size:11px}
+.quick small{display:block;color:#888;font-size:9px;margin-top:5px;line-height:1.3}
+.info-note{font-size:10px;line-height:1.55;color:#aaa;background:#111;border:1px solid #292929;border-radius:12px;padding:13px;margin-top:14px}
+.page-head{display:flex;align-items:center;gap:10px;margin-bottom:17px}
+.page-head-main{flex:1;min-width:0}
+.page-head h1{font-size:23px;margin:0}
+.page-head p{font-size:10px;color:#888;margin:5px 0 0}
+.nav-btn{width:37px;height:37px;border:1px solid #333;border-radius:10px;background:#171717;color:#fff;font-size:20px;flex-shrink:0}
+.card-title{font-size:13px;font-weight:900}
+.tag{font-size:9px;color:#aaa;border:1px solid #444;border-radius:20px;padding:6px 9px}
+label{display:block;color:#aaa;font-size:10px;font-weight:900;margin:15px 0 7px}
+input,textarea{width:100%;min-width:0;background:#090909;color:#fff;border:1px solid #393939;border-radius:10px;padding:13px;font-size:12px;outline:none}
+input:focus,textarea:focus{border-color:var(--red)}
+input::placeholder,textarea::placeholder{color:#666}
+.wide{width:100%;margin-top:12px}
+.url-note,.settings-note{font-size:10px;line-height:1.55;color:#91888a;margin-top:9px}
+.pkg-progress{margin-top:14px}
+.pkg-progress[hidden]{display:none}
+.pkg-progress-track{height:7px;overflow:hidden;border-radius:9px;background:#30272a}
+#pkgProgressBar{height:100%;width:0;background:var(--red);transition:width .18s ease}
+.pkg-progress-meta{display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:#c9bfc1;font-size:9px}
+#pkgProgressLabel{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#pkgProgressPercent{flex-shrink:0;font-weight:900;color:#fff}
+.files-page.active{display:flex;flex-direction:column;min-height:100%;padding-bottom:12px}
+.files-page .page-head{flex-shrink:0}
+.host-line{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #292929;border-radius:11px;background:#111;color:#bbb;font-size:10px;margin-bottom:10px}
+.host-line strong{color:#eee}
+.pathbar{display:flex;align-items:center;gap:8px;margin:10px 0}
+.path-label{font-size:10px;color:#888;flex-shrink:0}
+.path-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #2b2b2b;background:#101010;border-radius:9px;padding:10px 11px;font-size:11px;color:#eee;flex:1}
+.toolbar{display:flex;gap:7px;margin-bottom:12px}
+.tool{flex:1;min-width:0;border:1px solid #303030;border-radius:10px;background:#151515;color:#eee;padding:11px 4px;font-size:9px;font-weight:900}
+.tool.primary{background:#a90f25;border-color:#d21b35}
+.tool:active{transform:scale(.98)}
+.list-head{display:flex;align-items:center;justify-content:space-between;padding:11px 4px;border-top:1px solid #242424;border-bottom:1px solid #242424;color:#858585;font-size:10px;letter-spacing:.5px}
+.file-list{flex:1;min-height:220px;overflow-y:auto;overscroll-behavior:contain;padding:5px 3px 12px}
+.file-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid #1e1e1e;background:transparent;color:#eee;padding:13px 5px;min-height:60px}
+.file-entry:active{background:#171717}
+.file-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border:1px solid #303030;border-radius:10px;background:#151515;font-size:18px}
+.file-meta{min-width:0;flex:1}
+.file-name{font-size:12px;font-weight:800;overflow-wrap:anywhere;line-height:1.3}
+.file-sub{font-size:9px;color:#858585;margin-top:5px}
+.file-action{font-size:18px;color:#777;padding:0 5px}
+.empty{padding:32px 16px;text-align:center;color:#8b8b8b;font-size:12px;line-height:1.6}
+.chat.page.active{display:flex;flex-direction:column;min-height:100%;padding:14px 13px 12px}
+.chat-header{display:flex;align-items:center;gap:10px;flex-shrink:0;margin-bottom:10px}
 .chat-title{min-width:0;flex:1;font-size:15px;font-weight:900;letter-spacing:1px}
-.chat-title small{display:block;color:#888;font-size:9px;letter-spacing:1.2px;margin-top:4px}
-.chat-sync{font-size:10px;color:#65d99b;white-space:nowrap}
-.chat-notice{margin:10px 12px 6px;padding:10px 12px;border:1px solid #33242a;border-radius:12px;background:#120d10;color:#c5b7ba;font-size:11px;line-height:1.5;flex-shrink:0}
+.chat-title small{display:block;color:#888;font-size:9px;letter-spacing:1.1px;margin-top:4px}
+.chat-sync{font-size:9px;color:#65d99b;white-space:nowrap}
+.chat-notice{margin:0 0 8px;padding:10px 11px;border:1px solid #33242a;border-radius:11px;background:#120d10;color:#c5b7ba;font-size:10px;line-height:1.5;flex-shrink:0}
 .chat-notice strong{color:#fff}
 .chat-privacy{color:#ff8b98;font-weight:900;letter-spacing:.3px}
-.chat-history-tools{display:flex;justify-content:center;flex-shrink:0;padding:4px 10px}
-#chatOlder{border:1px solid #303030;border-radius:20px;background:#101010;color:#aaa;padding:7px 14px;font-size:10px}
-.chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 13px 16px;display:flex;flex-direction:column;gap:11px}
-.chat-empty{margin:auto;padding:28px 18px;text-align:center;color:#818181;font-size:12px;line-height:1.7}
+.chat-history-tools{display:flex;justify-content:center;flex-shrink:0;padding:3px 5px}
+#chatOlder{border:1px solid #303030;border-radius:20px;background:#101010;color:#aaa;padding:7px 14px;font-size:9px}
+.chat-messages{flex:1;min-height:160px;overflow-y:auto;overscroll-behavior:contain;padding:8px 3px 12px;display:flex;flex-direction:column;gap:10px}
+.chat-empty{margin:auto;padding:20px 15px;text-align:center;color:#818181;font-size:11px;line-height:1.7}
 .chat-row{width:100%;display:flex;flex-direction:column;max-width:88%;gap:4px}
 .chat-row.user{align-self:flex-end;align-items:flex-end}
 .chat-row.assistant{align-self:flex-start;align-items:flex-start}
 .chat-row.system,.chat-row.command{align-self:center;align-items:center;max-width:96%}
-.chat-meta{display:flex;align-items:center;gap:7px;color:#777;font-size:9px;padding:0 4px}
-.chat-bubble{border:1px solid #2b2b2b;border-radius:15px 15px 15px 4px;background:#151515;padding:11px 12px;color:#eee;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
-.chat-row.user .chat-bubble{background:#301018;border-color:#642230;border-radius:15px 15px 4px 15px}
-.chat-row.system .chat-bubble,.chat-row.command .chat-bubble{background:#101616;border-color:#243536;color:#c8d6d5;text-align:center;font-size:11px}
+.chat-meta{display:flex;align-items:center;gap:7px;color:#777;font-size:8px;padding:0 4px}
+.chat-bubble{border:1px solid #2b2b2b;border-radius:14px 14px 14px 4px;background:#151515;padding:10px 11px;color:#eee;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-row.user .chat-bubble{background:#301018;border-color:#642230;border-radius:14px 14px 4px 14px}
+.chat-row.system .chat-bubble,.chat-row.command .chat-bubble{background:#101616;border-color:#243536;color:#c8d6d5;text-align:center;font-size:10px}
 .chat-row.assistant .chat-bubble{border-color:#343434}
-.chat-commandbar{display:flex;gap:8px;padding:8px 12px 4px;border-top:1px solid #1f1f1f;flex-shrink:0}
-.chat-commandbar button{flex:1;border:1px solid #343434;border-radius:10px;background:#121212;color:#ddd;padding:9px 5px;font-size:10px;font-weight:800}
-.chat-commandbar button:active{background:#2a1016}
-.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:8px 12px 9px;background:#0b0b0b;flex-shrink:0}
-#chatInput{flex:1;min-width:0;max-height:120px;min-height:43px;resize:none;border:1px solid #333;border-radius:13px;background:#151515;color:#fff;padding:12px;font:13px Arial,Helvetica,sans-serif;outline:none}
-#chatInput:focus{border-color:#9c2538}
-#chatSend{height:43px;min-width:78px;border:1px solid #d21b35;border-radius:12px;background:#a90f25;color:#fff;font-size:11px;font-weight:900}
+.chat-commandbar{display:flex;gap:8px;padding:7px 0 3px;flex-shrink:0}
+.chat-commandbar button{flex:1;border:1px solid #343434;border-radius:10px;background:#121212;color:#ddd;padding:9px 5px;font-size:9px;font-weight:900}
+.chat-compose{display:flex;align-items:flex-end;gap:8px;padding:7px 0 5px;flex-shrink:0}
+#chatInput{flex:1;min-width:0;max-height:105px;min-height:42px;resize:none;border:1px solid #333;border-radius:12px;background:#151515;color:#fff;padding:11px;font:12px Arial,Helvetica,sans-serif;outline:none}
+#chatSend{height:42px;min-width:75px;border:1px solid #d21b35;border-radius:11px;background:#a90f25;color:#fff;font-size:10px;font-weight:900}
 #chatSend:disabled{opacity:.45}
-.chat-status{min-height:25px;padding:4px 13px 7px;background:#0b0b0b;color:#777;font-size:10px;flex-shrink:0}
-@media(max-height:650px){.chat-notice{font-size:10px;padding:7px 10px;margin-top:6px}.chat-commandbar{padding-top:4px}.chat-compose{padding-top:5px}}
-@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
-@keyframes tapPulse{0%{transform:scale(1)}45%{transform:scale(1.075)}100%{transform:scale(1)}}
-.explorer{display:none;position:fixed;inset:0;z-index:10;flex-direction:column;background:#070707;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
-.explorer.visible{display:flex}
-.ex-header{height:58px;flex-shrink:0;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line);background:#0d0d0d}
-.ex-title{font-size:15px;font-weight:900;letter-spacing:1.2px;flex:1}
-.nav-btn{width:38px;height:38px;border:1px solid #333;border-radius:10px;background:#171717;color:#fff;font-size:20px}
-.host-line{display:flex;align-items:center;gap:8px;padding:12px 16px 5px;color:#bbb;font-size:12px}
-.dot{width:8px;height:8px;border-radius:50%;background:#666;display:inline-block}
-.dot.online{background:#45d483;box-shadow:0 0 9px #45d483}
-.host-text{font-weight:700;color:#e5e5e5}
-.host-muted{color:#858585;margin-left:auto}
-.pathbar{display:flex;align-items:center;gap:8px;padding:9px 14px 12px}
-.path-label{font-size:11px;color:#888;flex-shrink:0}
-.path-value{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #2b2b2b;background:#101010;border-radius:9px;padding:9px 11px;font-size:12px;color:#eee;flex:1}
-.toolbar{display:flex;gap:8px;padding:0 14px 12px}
-.tool{flex:1;min-width:0;border:1px solid #303030;border-radius:10px;background:#151515;color:#eee;padding:11px 6px;font-size:12px;font-weight:700}
-.tool.primary{background:#a90f25;border-color:#d21b35}
-.tool:disabled{opacity:.5}
-.list-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-top:1px solid #1d1d1d;border-bottom:1px solid #1d1d1d;color:#858585;font-size:11px;letter-spacing:.5px}
-.file-list{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:5px 12px 18px}
-.file-entry{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid #1b1b1b;background:transparent;color:#eee;padding:14px 5px;min-height:62px}
-.file-entry:active{background:#171717}
-.file-icon{width:36px;height:36px;flex-shrink:0;display:grid;place-items:center;border:1px solid #303030;border-radius:10px;background:#151515;font-size:18px}
-.file-meta{min-width:0;flex:1}
-.file-name{font-size:13px;font-weight:700;overflow-wrap:anywhere;line-height:1.3}
-.file-sub{font-size:10px;color:#858585;margin-top:5px}
-.file-action{font-size:18px;color:#777;padding:0 5px}
-.empty{padding:42px 18px;text-align:center;color:#8b8b8b;font-size:13px;line-height:1.6}
-.status{flex-shrink:0;min-height:36px;padding:9px 15px;border-top:1px solid #242424;color:#929292;font-size:11px;background:#0d0d0d}
+.chat-status{min-height:18px;padding:3px 2px 0;color:#777;font-size:9px;flex-shrink:0}
+.settings-card{background:#151515;border:1px solid #2b2b2b;border-radius:16px;padding:17px;margin-top:12px}
+.settings-title{font-size:15px;font-weight:900;margin-bottom:8px}
+.settings-note{margin-bottom:16px}
+.settings-actions{display:flex;gap:9px;margin-top:19px}
+.settings-actions button{flex:1;border:1px solid #383838;border-radius:10px;padding:12px;background:#202020;color:#eee;font-size:10px;font-weight:900}
+.settings-actions .save{background:#a90f25;border-color:#d21b35}
+.status{height:32px;min-height:32px;display:flex;align-items:center;padding:0 14px;border-top:1px solid #242424;background:#0e0e0e;color:#999;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .status.ok{color:#59d891}.status.error{color:#ff7c8c}
-.url-transfer{flex-shrink:0;margin:0 12px 10px;padding:11px;border:1px solid #30272a;border-radius:12px;background:#100d0e}
-.url-label{display:block;color:#e4cdd1;font-size:10px;font-weight:900;letter-spacing:.7px;margin:0 0 7px}
-.url-row{display:flex;gap:7px;min-width:0}
-#pkgUrlInput{flex:1;min-width:0;border:1px solid #383033;border-radius:9px;background:#080808;color:#fff;padding:11px 9px;font-size:11px;outline:none}
-#pkgUrlInput:focus{border-color:#9c2538}
-.pkg-send-button{display:block;width:100%;min-height:43px;margin-top:9px;border:1px solid #d21b35;border-radius:10px;background:#a90f25;color:#fff;padding:11px 12px;font-size:11px;font-weight:900;letter-spacing:.4px}
-.pkg-send-button:active{background:#c01630}
-.pkg-send-button:disabled{opacity:.45}
-.url-note{margin-top:7px;color:#8f8587;font-size:9px;line-height:1.45}
-.pkg-progress{margin-top:10px}
-.pkg-progress[hidden]{display:none}
-.pkg-progress-track{height:7px;overflow:hidden;border-radius:9px;background:#292326}
-#pkgProgressBar{height:100%;width:0;background:#ed1732;transition:width .18s ease}
-.pkg-progress-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#c9bfc1;font-size:9px}
-#pkgProgressLabel{min-width:0;overflow-wrap:anywhere;line-height:1.4}
-#pkgProgressPercent{flex-shrink:0;font-weight:900;color:#fff}
-@media(prefers-reduced-motion:reduce){#power{animation:none;transition:none}}
+nav.bottom-nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);height:68px;padding-bottom:env(safe-area-inset-bottom);background:#101010;border-top:1px solid #292929}
+.tab-button{background:none;border:0;color:#777;font-size:8px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+.tab-button span{font-size:18px;line-height:1}
+.tab-button.active{color:#ff5268}
+@media(min-width:600px){.page{padding-left:22px;padding-right:22px}.quick-grid{grid-template-columns:repeat(4,1fr)}.hero-card{padding:22px}}
+@media(max-height:650px){.chat-notice{font-size:9px;padding:7px 9px}.chat-commandbar{padding-top:4px}.chat-compose{padding-top:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="account" id="account">
- <div class="avatar" id="avatar">?</div>
- <div class="account-info"><span class="account-name" id="accountName">GitHub bağlı değil</span><span class="account-status" id="accountStatus">Bağlantı bekleniyor</span></div>
- <button class="disconnect" id="disconnect" type="button" hidden>Çıkış</button>
-</div>
+<header class="topbar">
+ <div class="brand">APEX <span>BRIDGE</span></div>
+ <div class="account" id="account">
+  <div class="avatar" id="avatar">?</div>
+  <div class="account-info"><span class="account-name" id="accountName">GitHub bağlı değil</span><span class="account-status" id="accountStatus">Bağlantı bekleniyor</span></div>
+  <button class="disconnect" id="disconnect" type="button" hidden>Çıkış</button>
+ </div>
+</header>
 
-<main class="home" id="home">
- <button id="power" type="button" aria-pressed="false">AKTİF ET</button>
- <button id="openExplorer" type="button">📁 &nbsp; PS4 DOSYA YÖNETİCİSİ</button>
- <button id="settingsButton" type="button">⚙ FTP BAĞLANTI AYARLARI</button>
- <button id="openChat" type="button">✦ &nbsp; APEX CHAT</button>
+<main class="app-main">
+ <section class="page active" id="home">
+  <div class="eyebrow">KONTROL MERKEZİ</div>
+  <h1>Hoş geldin.</h1>
+  <p class="subtitle">PS4 bağlantını, dosyalarını ve aktarımlarını tek yerden yönet.</p>
+  <div class="card hero-card">
+   <div class="hero-top">
+    <div><div class="eyebrow">PS4 GOLDHEN BAĞLANTISI</div><div class="target-status"><span class="dot" id="ftpDot"></span><strong id="ftpState">Bağlantı bekleniyor</strong></div></div>
+    <div class="host-chip" id="ftpEndpoint">192.168.1.186:2121</div>
+   </div>
+   <h2>PS4'ünü yönet.</h2>
+   <p>APEX Bridge köprüsünü etkinleştir; FTP ve sohbet özelliklerini kullan.</p>
+   <button id="power" class="primary" type="button" aria-pressed="false">APEX'İ AKTİF ET</button>
+  </div>
+  <div class="section-label">HIZLI ERİŞİM</div>
+  <div class="quick-grid">
+   <button class="quick" id="openExplorer" type="button"><span class="quick-icon">▣</span><span><b>Dosya Yöneticisi</b><small>PS4 klasörlerine göz at</small></span></button>
+   <button class="quick" type="button" data-page="pkg"><span class="quick-icon">⇧</span><span><b>PKG Yöneticisi</b><small>Linkten doğrudan aktar</small></span></button>
+   <button class="quick" id="openChat" type="button"><span class="quick-icon">✦</span><span><b>APEX CHAT</b><small>GitHub üzerinden mesajlaş</small></span></button>
+   <button class="quick" id="settingsButton" type="button"><span class="quick-icon">⚙</span><span><b>Ayarlar</b><small>PS4 IP ve FTP portu</small></span></button>
+  </div>
+  <div class="info-note">Telefon ile PS4 aynı yerel ağda olmalı. Diğer PS4'e geçmek için Ayarlar bölümünden onun IP adresini ve FTP portunu kaydedebilirsin.</div>
+ </section>
+
+ <section class="page" id="pkg">
+  <div class="page-head"><div class="page-head-main"><div class="eyebrow">AKTARIM MERKEZİ</div><h1>PKG Yöneticisi</h1><p>HTTPS bağlantısından doğrudan PS4'e aktar.</p></div><span class="tag">PKG</span></div>
+  <div class="card">
+   <div class="hero-top"><b class="card-title">Bağlantıdan PKG yükle</b><span class="tag">HTTPS</span></div>
+   <label for="pkgUrlInput">PKG İNDİRME BAĞLANTISI</label>
+   <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sunucu/dosya.pkg">
+   <button class="pkg-send-button" id="pkgUrlSend" type="button">PKG'Yİ PS4'E AKTAR</button>
+   <div class="url-note">Dosya önce telefona indirilmez; doğrudan seçili PS4'ün /data/pkg/ klasörüne gönderilir. Doğrudan HTTPS ve .pkg bağlantısı gerekir.</div>
+   <div class="pkg-progress" id="pkgProgress" hidden>
+    <div class="pkg-progress-track"><div id="pkgProgressBar"></div></div>
+    <div class="pkg-progress-meta"><span id="pkgProgressLabel">Hazır</span><span id="pkgProgressPercent">0%</span></div>
+   </div>
+  </div>
+  <div class="card"><div class="card-title">Aktarım hedefi</div><div class="target-path">/data/pkg/</div><p class="url-note">Hedef konsol: Ayarlar bölümünde kayıtlı PS4.</p></div>
+ </section>
+
+ <section class="page files-page" id="explorer" aria-label="PS4 FTP dosya yöneticisi">
+  <div class="page-head">
+   <button class="nav-btn" id="closeExplorer" type="button" aria-label="Ana sayfaya dön">‹</button>
+   <div class="page-head-main"><div class="eyebrow">FTP DOSYA SİSTEMİ</div><h1>Dosyalar</h1><p>Seçili PS4'ün klasörlerini görüntüle.</p></div>
+   <button class="nav-btn" id="refresh" type="button" aria-label="Yenile">↻</button>
+  </div>
+  <div class="host-line"><span class="dot" id="fileDot"></span><strong>PS4 GoldHEN</strong><span>·</span><span>Aktif FTP hedefi</span></div>
+  <div class="pathbar"><span class="path-label">YOL</span><div class="path-value" id="currentPath">/</div></div>
+  <div class="toolbar">
+   <button class="tool" id="upFolder" type="button">↑ ÜST KLASÖR</button>
+   <button class="tool" id="testFtp" type="button">BAĞLANTI TESTİ</button>
+   <button class="tool primary" id="upload" type="button">＋ YÜKLE</button>
+  </div>
+  <div class="list-head"><span>DOSYALAR VE KLASÖRLER</span><span id="itemCount">0 ÖĞE</span></div>
+  <div class="file-list" id="fileList"><div class="empty">PS4 FTP klasörleri yükleniyor...</div></div>
+ </section>
+
+ <section class="page chat" id="chat" aria-label="APEX Chat">
+  <div class="chat-header">
+   <button class="nav-btn" id="closeChat" type="button" aria-label="Ana sayfaya dön">‹</button>
+   <div class="chat-title">APEX CHAT<small>GITHUB RELAY · ISSUE #1</small></div>
+   <span class="chat-sync" id="chatSync">Hazır</span>
+   <button class="nav-btn" id="chatRefresh" type="button" aria-label="Sohbeti yenile">↻</button>
+  </div>
+  <div class="chat-notice"><span class="chat-privacy">GİZLİLİK UYARISI:</span> APEX-STORW herkese açık. Mesajların GitHub Issue #1 yorumlarında saklanır ve herkes tarafından görülebilir. Şifre veya özel bilgi gönderme.<br><strong>ChatGPT:</strong> Mesaj gönderince bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. ChatGPT otomatik uyanmaz.</div>
+  <div class="chat-history-tools"><button id="chatOlder" type="button" hidden>↑ DAHA ESKİ MESAJLAR</button></div>
+  <div class="chat-messages" id="chatMessages"><div class="chat-empty">Sohbet geçmişi yükleniyor...</div></div>
+  <div class="chat-commandbar"><button id="chatPing" type="button">PS4 PING</button><button id="chatHelp" type="button">KOMUTLAR</button></div>
+  <div class="chat-compose">
+   <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Mesajını yaz... (Enter: gönder, Shift+Enter: satır)"></textarea>
+   <button id="chatSend" type="button">GÖNDER</button>
+  </div>
+  <div class="chat-status" id="chatStatus">GitHub hesabını bağlayarak sohbete başlayabilirsin.</div>
+ </section>
+
+ <section class="page" id="settingsOverlay" aria-label="Bağlantı ayarları">
+  <div class="page-head"><div class="page-head-main"><div class="eyebrow">KONSOL AYARLARI</div><h1>Ayarlar</h1><p>Bağlanacağın PS4'ü burada seç.</p></div><span class="tag">FTP</span></div>
+  <div class="settings-card">
+   <div class="settings-title">FTP bağlantısı</div>
+   <div class="settings-note">Yeni bir PS4'e geçmek için o konsolun yerel IP adresini ve GoldHEN FTP portunu gir. Ayarlar bu telefonda saklanır ve tüm FTP işlemlerinde kullanılır.</div>
+   <label class="settings-label" for="ftpHostInput">PS4 IP / HOST</label>
+   <input class="settings-input" id="ftpHostInput" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.100" maxlength="253">
+   <label class="settings-label" for="ftpPortInput">FTP PORTU</label>
+   <input class="settings-input" id="ftpPortInput" type="number" inputmode="numeric" min="1" max="65535" placeholder="2121">
+   <div class="settings-actions"><button id="cancelSettings" type="button">GERİ</button><button class="save" id="saveSettings" type="button">KAYDET VE TEST ET</button></div>
+  </div>
+  <div class="info-note">Bağlantının başarılı olması için seçili PS4'te GoldHEN ve FTP sunucusu açık olmalı. Telefon ve konsol aynı yerel ağda olmalı.</div>
+ </section>
 </main>
 
-<div class="settings-overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-label="FTP bağlantı ayarları">
- <div class="settings-card">
-  <div class="settings-title">FTP BAĞLANTI AYARLARI</div>
-  <div class="settings-note">Her kullanıcı kendi PS4 GoldHEN IP adresini ve FTP portunu girebilir. Bu bilgiler yalnızca bu telefonda saklanır.</div>
-  <label class="settings-label" for="ftpHostInput">PS4 IP / HOST</label>
-  <input class="settings-input" id="ftpHostInput" type="text" inputmode="url" autocomplete="off" placeholder="192.168.1.100" maxlength="253">
-  <label class="settings-label" for="ftpPortInput">FTP PORTU</label>
-  <input class="settings-input" id="ftpPortInput" type="number" inputmode="numeric" min="1" max="65535" placeholder="2121">
-  <div class="settings-actions">
-   <button id="cancelSettings" type="button">İPTAL</button>
-   <button class="save" id="saveSettings" type="button">KAYDET</button>
-  </div>
- </div>
-</div>
-
-<section class="chat" id="chat" aria-label="APEX Chat">
- <header class="chat-header">
-  <button class="nav-btn" id="closeChat" type="button" aria-label="Sohbeti kapat">‹</button>
-  <div class="chat-title">APEX CHAT<small>GITHUB RELAY · PUBLIC ISSUE #1</small></div>
-  <span class="chat-sync" id="chatSync">Hazır</span>
-  <button class="nav-btn" id="chatRefresh" type="button" aria-label="Sohbeti yenile">↻</button>
- </header>
- <div class="chat-notice"><span class="chat-privacy">GİZLİLİK UYARISI:</span> APEX-STORW şu anda herkese açık. Mesajların GitHub Issue #1 yorumlarında saklanır ve herkes tarafından görülebilir. Şifre veya özel bilgi gönderme.<br><strong>ChatGPT:</strong> Mesaj gönderince bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. ChatGPT otomatik uyanmaz; verdiği yanıt bu ekranda görünür.</div>
- <div class="chat-history-tools"><button id="chatOlder" type="button" hidden>↑ DAHA ESKİ MESAJLAR</button></div>
- <div class="chat-messages" id="chatMessages"><div class="chat-empty">Sohbet geçmişi yükleniyor...</div></div>
- <div class="chat-commandbar">
-  <button id="chatPing" type="button">PS4 PING</button>
-  <button id="chatHelp" type="button">KOMUTLAR</button>
- </div>
- <div class="chat-compose">
-  <textarea id="chatInput" rows="1" maxlength="4000" placeholder="Mesajını yaz... (Enter: gönder, Shift+Enter: satır)"></textarea>
-  <button id="chatSend" type="button">GÖNDER</button>
- </div>
- <div class="chat-status" id="chatStatus">GitHub hesabını bağlayarak sohbete başlayabilirsin.</div>
-</section>
-
-<section class="explorer" id="explorer" aria-label="PS4 FTP Explorer">
- <header class="ex-header">
-  <button class="nav-btn" id="closeExplorer" aria-label="Geri">‹</button>
-  <div class="ex-title">APEX FTP EXPLORER</div>
-  <button class="nav-btn" id="refresh" aria-label="Yenile">↻</button>
- </header>
- <div class="host-line"><span class="dot" id="ftpDot"></span><span class="host-text">PS4 GoldHEN</span><span id="ftpEndpoint">192.168.1.186:2121</span><span class="host-muted" id="ftpState">Bağlantı bekleniyor</span></div>
- <div class="pathbar"><span class="path-label">YOL</span><div class="path-value" id="currentPath">/</div></div>
- <div class="toolbar">
-  <button class="tool" id="upFolder">↑ ÜST KLASÖR</button>
-  <button class="tool" id="testFtp">BAĞLANTI TESTİ</button>
-  <button class="tool primary" id="upload">＋ YÜKLE</button>
- </div>
- <div class="url-transfer">
-  <label class="url-label" for="pkgUrlInput">DOĞRUDAN LİNK İLE PKG GÖNDER</label>
-  <div class="url-row">
-   <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sunucu/dosya.pkg">
-  </div>
-  <button class="pkg-send-button" id="pkgUrlSend" type="button">PKG'Yİ PS4'E YÜKLE</button>
-  <div class="url-note">PKG telefona kaydedilmeden doğrudan PS4 /data/pkg/ klasörüne aktarılır. HTTPS ve .pkg uzantılı doğrudan dosya bağlantısı gerekir.</div>
-  <div class="pkg-progress" id="pkgProgress" hidden>
-   <div class="pkg-progress-track"><div id="pkgProgressBar"></div></div>
-   <div class="pkg-progress-meta"><span id="pkgProgressLabel">Hazır</span><span id="pkgProgressPercent">0%</span></div>
-  </div>
- </div>
- <div class="list-head"><span>İSİM</span><span id="itemCount">0 ÖĞE</span></div>
- <div class="file-list" id="fileList"><div class="empty">PS4 FTP klasörleri yükleniyor...</div></div>
- <div class="status" id="ftpStatus">FTP bağlantısı hazırlanıyor.</div>
-</section>
-
+<div class="status" id="ftpStatus">FTP bağlantısı hazırlanıyor.</div>
+<nav class="bottom-nav" aria-label="Ana gezinme">
+ <button class="tab-button active" type="button" data-page="home"><span>⌂</span>Ana Sayfa</button>
+ <button class="tab-button" type="button" data-page="pkg"><span>⇧</span>PKG</button>
+ <button class="tab-button" type="button" data-page="explorer"><span>▣</span>Dosyalar</button>
+ <button class="tab-button" type="button" data-page="chat"><span>✦</span>Chat</button>
+ <button class="tab-button" type="button" data-page="settingsOverlay"><span>⚙</span>Ayarlar</button>
+</nav>
+</body>
 <script>
+
 const power=document.getElementById('power');
 const account=document.getElementById('account');
 const accountName=document.getElementById('accountName');
@@ -241,13 +286,24 @@ let chatSending=false;
 let chatForceBottom=false;
 let busy=false;
 let currentDirectory='/';
+let activePage='home';
 
+function showPage(pageId){
+ const target=document.getElementById(pageId);
+ if(!target)return;
+ document.querySelectorAll('.page').forEach(page=>page.classList.toggle('active',page.id===pageId));
+ document.querySelectorAll('.tab-button').forEach(button=>button.classList.toggle('active',button.dataset.page===pageId));
+ activePage=pageId;
+ if(pageId!=='chat'&&chatTimer){clearInterval(chatTimer);chatTimer=null;}
+ const main=document.querySelector('.app-main');
+ if(main)main.scrollTop=0;
+}
 function showSettings(){
  ftpHostInput.value=window.ApexBridge?window.ApexBridge.getFtpHost():'';
  ftpPortInput.value=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
- settingsOverlay.classList.add('visible');
+ showPage('settingsOverlay');
 }
-function hideSettings(){settingsOverlay.classList.remove('visible');}
+function hideSettings(){showPage('home');}
 function updateEndpoint(){
  const host=window.ApexBridge?window.ApexBridge.getFtpHost():'';
  const port=window.ApexBridge?window.ApexBridge.getFtpPort():2121;
@@ -337,14 +393,14 @@ function sendChatCommand(command){
  window.ApexBridge.chatSendCommand(command);
 }
 function openChat(){
- chat.classList.add('visible');
+ showPage('chat');
  refreshChat(true);
  if(chatTimer)clearInterval(chatTimer);
- chatTimer=setInterval(()=>{if(chat.classList.contains('visible'))refreshChat(false);},10000);
+ chatTimer=setInterval(()=>{if(activePage==='chat')refreshChat(false);},10000);
 }
 function closeChat(){
- chat.classList.remove('visible');
  if(chatTimer){clearInterval(chatTimer);chatTimer=null;}
+ showPage('home');
 }
 
 function render(value){
@@ -481,11 +537,11 @@ window.onFtpUrlTransfer=data=>{
  }
 };
 function openExplorer(){
- explorer.classList.add('visible');
- loadDirectory('/');
+ showPage('explorer');
+ loadDirectory(currentDirectory||'/');
 }
 function closeExplorer(){
- explorer.classList.remove('visible');
+ showPage('home');
 }
 document.getElementById('openExplorer').addEventListener('click',openExplorer);
 document.getElementById('openChat').addEventListener('click',openChat);
@@ -504,7 +560,6 @@ chatInput.addEventListener('keydown',e=>{
 });
 document.getElementById('settingsButton').addEventListener('click',showSettings);
 document.getElementById('cancelSettings').addEventListener('click',hideSettings);
-settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings();});
 document.getElementById('saveSettings').addEventListener('click',()=>{
  const host=ftpHostInput.value.trim();
  const port=Number(ftpPortInput.value);
@@ -563,15 +618,22 @@ pkgUrlInput.addEventListener('keydown',event=>{
  if(event.key==='Enter'){event.preventDefault();pkgUrlSend.click();}
 });
 window.handleAndroidBack=()=>{
- if(chat.classList.contains('visible')){closeChat();return true;}
- if(settingsOverlay.classList.contains('visible')){hideSettings();return true;}
- if(explorer.classList.contains('visible')){closeExplorer();return true;}
+ if(activePage!=='home'){showPage('home');return true;}
  return false;
 };
 power.addEventListener('click',()=>{
  if(busy)return;
  power.classList.remove('pulse');void power.offsetWidth;power.classList.add('pulse');
  if(window.ApexBridge){busy=true;window.ApexBridge.toggle();setTimeout(()=>busy=false,900);}
+});
+document.querySelectorAll('.tab-button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const page=button.dataset.page;
+  if(page==='explorer')openExplorer();
+  else if(page==='chat')openChat();
+  else if(page==='settingsOverlay')showSettings();
+  else showPage(page);
+ });
 });
 disconnect.addEventListener('click',()=>{
  if(window.ApexBridge)window.ApexBridge.disconnect();
@@ -581,6 +643,6 @@ if(window.ApexBridge){
  window.setGithubAccount(window.ApexBridge.getAccountName(),window.ApexBridge.isConnected());
  updateEndpoint();
 }
+
 </script>
-</body>
 </html>
