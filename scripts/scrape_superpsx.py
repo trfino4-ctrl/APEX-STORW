@@ -135,40 +135,40 @@ def main():
         "/category/ps4/",
         "/category/ps4/ps4-games-free/",
     ]
-    games = []
-    used_links = set()
+    best_games = []
     pages_checked = 0
 
+    # Compare both known PS4 category paths and keep the one with the largest
+    # actual game listing. Continue paging until the category runs out of posts.
     for category in categories:
-        current_had_games = False
+        category_games = []
+        used_links = set()
         for page in range(1, MAX_PAGES + 1):
             page_url = BASE + category if page == 1 else BASE + category.rstrip("/") + f"/page/{page}/"
             try:
                 html = fetch(page_url)
-                page_games, has_next = parse_page(html, page_url)
+                page_games, _has_next = parse_page(html, page_url)
                 pages_checked += 1
             except Exception as exc:
                 print(f"Page {page} unavailable ({page_url}): {exc}", file=sys.stderr)
-                if page == 1 and not games:
-                    break
                 break
 
             new_count = 0
             for game in page_games:
                 if game["link"] not in used_links:
                     used_links.add(game["link"])
-                    games.append(game)
+                    category_games.append(game)
                     new_count += 1
             if new_count:
-                current_had_games = True
-                print(f"Page {page}: +{new_count} games (total {len(games)})")
-
-            if not page_games or new_count == 0 or not has_next:
+                print(f"{category} page {page}: +{new_count} games (total {len(category_games)})")
+            if not page_games or new_count == 0:
                 break
-        if games:
-            break
+            time.sleep(0.12)
 
-    if not games:
+        if len(category_games) > len(best_games):
+            best_games = category_games
+
+    if not best_games:
         fallback_catalog()
         return 0
 
@@ -185,7 +185,7 @@ def main():
     rows = []
     used_ids = set()
     downloaded = 0
-    for game in games:
+    for game in best_games:
         base_id = slugify(game["title"])
         game_id = base_id
         suffix = 2
