@@ -4,6 +4,9 @@
 #include <orbis/Ssl.h>
 #include <orbis/Sysmodule.h>
 #include <cstdio>
+#include <cstdlib>
+#include <cerrno>
+#include <sys/stat.h>
 #include <string>
 #include <unistd.h>
 
@@ -40,10 +43,16 @@ struct HttpSession {
 };
 }
 
-DownloadResult Downloader::downloadHttps(const std::string& url, const std::string& destination) {
+DownloadResult Downloader::downloadHttps(const std::string& url, const std::string& destination,
+                                         const ProgressCallback& progress) {
     DownloadResult result;
     if (url.compare(0, 8, "https://") != 0 || destination.empty()) {
         result.error = "HTTPS URL and destination are required";
+        return result;
+    }
+
+    if (::mkdir("/data/pkg", 0777) != 0 && errno != EEXIST) {
+        result.error = "Could not create /data/pkg";
         return result;
     }
 
@@ -91,8 +100,15 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
     FILE* file = std::fopen(temporary.c_str(), "wb");
     if (!file) { result.error = "Could not create destination file"; return result; }
 
-    char* buffer = new char[kChunkSize];
+    char* buffer = static_cast<char*>(std::malloc(kChunkSize));
+    if (!buffer) {
+        std::fclose(file);
+        std::remove(temporary.c_str());
+        result.error = "Not enough memory for download buffer";
+        return result;
+    }
     bool writeOk = true;
+    bool cancelled = false;
     for (;;) {
         const int received = sceHttpReadData(s.request, buffer, kChunkSize);
         if (received < 0) { result.error = "Network read failed"; writeOk = false; break; }
@@ -104,8 +120,14 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
             writeOk = false;
             break;
         }
+        if (progress && !progress(result.bytesWritten, hasLength ? contentLength : 0)) {
+            result.error = "Download cancelled";
+            writeOk = false;
+            cancelled = true;
+            break;
+        }
     }
-    delete[] buffer;
+    std::free(buffer);
     if (std::fflush(file) != 0) { result.error = "Could not flush downloaded data"; writeOk = false; }
     if (std::fclose(file) != 0) { result.error = "Could not close downloaded file"; writeOk = false; }
 
