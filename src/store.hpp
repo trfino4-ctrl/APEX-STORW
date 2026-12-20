@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <unordered_map>
 
 namespace apex {
 
@@ -17,9 +18,11 @@ class Store {
 public:
     bool loadCatalog(const std::string& path);
     const std::vector<Game>& games() const;
+    std::string downloadUrl(const std::string& gameId) const;
 
 private:
     std::vector<Game> games_;
+    std::unordered_map<std::string, std::string> downloadUrls_;
 };
 
 } // namespace apex
