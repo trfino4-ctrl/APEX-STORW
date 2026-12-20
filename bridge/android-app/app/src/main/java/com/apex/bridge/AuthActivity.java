@@ -21,7 +21,7 @@ public class AuthActivity extends Activity {
                 c.setRequestMethod("POST"); c.setDoOutput(true);
                 c.setRequestProperty("Accept","application/json");
                 c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
-                String body = "client_id=" + BuildConfig.GITHUB_CLIENT_ID + "&scope=repo";
+                String body = "client_id=" + BuildConfig.GITHUB_CLIENT_ID + "&scope=public_repo";
                 c.getOutputStream().write(body.getBytes("UTF-8"));
                 JSONObject j = new JSONObject(new String(c.getInputStream().readAllBytes(),"UTF-8"));
                 String code=j.getString("user_code"), device=j.getString("device_code");
@@ -41,7 +41,7 @@ public class AuthActivity extends Activity {
                     p.getOutputStream().write(q.getBytes("UTF-8"));
                     JSONObject r=new JSONObject(new String((p.getResponseCode()<400?p.getInputStream():p.getErrorStream()).readAllBytes(),"UTF-8"));
                     if(r.has("access_token")) {
-                        getSharedPreferences("secure",MODE_PRIVATE).edit().putString("token",r.getString("access_token")).apply();
+                        TokenStore.save(this,r.getString("access_token"));
                         startForegroundService(new Intent(this,BridgeService.class));
                         finish(); return;
                     }
