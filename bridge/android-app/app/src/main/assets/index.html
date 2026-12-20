@@ -11,7 +11,14 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;font-family:Arial,Helvetica,sans-serif}
 body{display:grid;place-items:center;touch-action:manipulation}
 main{width:100%;height:100%;display:grid;place-items:center;background:#000}
-button{
+.account{position:fixed;top:max(16px,env(safe-area-inset-top));right:16px;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 32px);padding:9px 11px;border:1px solid #252525;border-radius:16px;background:#101010;color:#ddd;font-size:12px}
+.avatar{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:#242424;color:#fff;font-weight:800;font-size:12px}
+.account-info{min-width:0;display:flex;flex-direction:column;gap:2px}
+.account-name{font-weight:700;max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-status{font-size:10px;color:#858585}
+.account.connected .account-status{color:#55d68b}
+.disconnect{border:0;background:transparent;color:#aaa;font-size:11px;padding:4px 2px}
+button#power{
  width:min(76vw,330px);height:min(76vw,330px);max-height:42vh;max-width:42vh;
  min-width:245px;min-height:245px;border:1px solid #292929;border-radius:50%;
  background:radial-gradient(circle at 35% 28%,#242424 0%,#111 48%,#080808 100%);
@@ -19,39 +26,61 @@ button{
  letter-spacing:1.4px;text-align:center;padding:25px;line-height:1.15;
  box-shadow:0 0 0 10px rgba(255,255,255,.018),0 18px 65px rgba(0,0,0,.8),inset 0 2px 10px rgba(255,255,255,.06);
  transition:background .42s ease,color .35s ease,box-shadow .42s ease,transform .18s ease,border-color .4s ease;
- -webkit-tap-highlight-color:transparent;outline:none;cursor:pointer;
- animation:breathe 3s ease-in-out infinite;
+ -webkit-tap-highlight-color:transparent;outline:none;cursor:pointer;animation:breathe 3s ease-in-out infinite;
 }
-button:active{transform:scale(.94)}
-button.active{
+button#power:active{transform:scale(.94)}
+button#power.active{
  background:radial-gradient(circle at 35% 28%,#ff5367 0%,#ed1732 43%,#a9001a 100%);
  color:#fff;border-color:#ff5266;
  box-shadow:0 0 0 10px rgba(237,23,50,.07),0 0 55px rgba(237,23,50,.28),0 18px 65px rgba(0,0,0,.65),inset 0 2px 12px rgba(255,255,255,.2);
 }
-button.pulse{animation:tapPulse .55s ease}
+button#power.pulse{animation:tapPulse .55s ease}
 @keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.13)}}
 @keyframes tapPulse{0%{transform:scale(1)}45%{transform:scale(1.075)}100%{transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){button{animation:none;transition:none}}
+@media(prefers-reduced-motion:reduce){button#power{animation:none;transition:none}}
 </style>
 </head>
 <body>
+<div class="account" id="account">
+ <div class="avatar" id="avatar">?</div>
+ <div class="account-info"><span class="account-name" id="accountName">GitHub bağlı değil</span><span class="account-status" id="accountStatus">Bağlantı bekleniyor</span></div>
+ <button class="disconnect" id="disconnect" type="button" hidden>Çıkış</button>
+</div>
 <main><button id="power" type="button" aria-pressed="false">AKTİF ET</button></main>
 <script>
 const power=document.getElementById('power');
-let active=false, busy=false;
+const account=document.getElementById('account');
+const accountName=document.getElementById('accountName');
+const accountStatus=document.getElementById('accountStatus');
+const avatar=document.getElementById('avatar');
+const disconnect=document.getElementById('disconnect');
+let busy=false;
 function render(value){
- active=!!value;
+ const active=!!value;
  power.classList.toggle('active',active);
  power.textContent=active?'DEVRE DIŞI BIRAK':'AKTİF ET';
  power.setAttribute('aria-pressed',String(active));
 }
+window.setBridgeActive=render;
+window.setGithubAccount=(login,connected)=>{
+ account.classList.toggle('connected',!!connected);
+ accountName.textContent=connected?'@'+login:'GitHub bağlı değil';
+ accountStatus.textContent=connected?'Hesap doğrulandı':'Bağlantı bekleniyor';
+ avatar.textContent=connected?(login||'?').slice(0,1).toUpperCase():'?';
+ disconnect.hidden=!connected;
+};
 power.addEventListener('click',()=>{
  if(busy)return;
- power.classList.remove('pulse'); void power.offsetWidth; power.classList.add('pulse');
+ power.classList.remove('pulse');void power.offsetWidth;power.classList.add('pulse');
  if(window.ApexBridge){busy=true;window.ApexBridge.toggle();setTimeout(()=>busy=false,900);}
 });
-window.setBridgeActive=render;
-if(window.ApexBridge){render(window.ApexBridge.isActive());}
+disconnect.addEventListener('click',()=>{
+ if(window.ApexBridge)window.ApexBridge.disconnect();
+});
+if(window.ApexBridge){
+ render(window.ApexBridge.isActive());
+ window.setGithubAccount(window.ApexBridge.getAccountName(),window.ApexBridge.isConnected());
+}
 </script>
 </body>
 </html>
