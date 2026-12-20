@@ -939,17 +939,33 @@ window.onPhoneFolderSelected=data=>{
  }
 };
 function finishSetup(){
- localStorage.setItem('apex_setup_complete','1');
- localStorage.setItem('apex_profile_language',selectedLanguage);
- localStorage.setItem('apex_profile_nickname',setupNickname.value.trim());
+ const button=document.getElementById('setupLaunch');
+ if(button){button.disabled=true;button.textContent='AÇILIYOR...';}
+ const nick=(setupNickname&&setupNickname.value?setupNickname.value.trim():'');
+ // Persist best-effort; the UI must still open even if Android storage throws.
+ try{
+  localStorage.setItem('apex_setup_complete','1');
+  localStorage.setItem('apex_profile_language',selectedLanguage||'tr');
+  localStorage.setItem('apex_profile_nickname',nick);
+ }catch(storageError){
+  console.warn('APEX setup preferences could not be saved:',storageError);
+ }
+ // Reveal the main application before optional language formatting.
  hideSetupWizard();
- applyAppLanguage();
  showPage('home');
+ const greeting=document.querySelector('#home h1');
+ if(greeting&&nick)greeting.textContent=(selectedLanguage==='de'?'Willkommen, ':selectedLanguage==='en'?'Welcome, ':'Hoş geldin, ')+nick+'.';
+ try{applyAppLanguage();}catch(languageError){console.warn('APEX language rendering failed:',languageError);}
+ if(button){button.disabled=false;button.textContent='ANA MENÜYE GİT';}
 }
 document.getElementById('setupContinueToFinish').addEventListener('click',()=>setSetupScreen(3));
 document.getElementById('setupFinishWithoutFolder').addEventListener('click',()=>setSetupScreen(3));
 document.getElementById('setupLaunch').addEventListener('click',finishSetup);
-document.getElementById('setupToStorage').addEventListener('dblclick',()=>{});
+// Fallback delegation keeps the final action reachable if the button node is re-rendered.
+setupWizard.addEventListener('click',event=>{
+ const target=event.target&&event.target.closest?event.target.closest('#setupLaunch'):null;
+ if(target&&setupWizard.contains(target))finishSetup();
+});
 
 window.handleAndroidBack=()=>{
  if(activePage!=='home'){showPage('home');return true;}
