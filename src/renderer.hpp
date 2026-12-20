@@ -1,5 +1,6 @@
 #pragma once
 #include "controller.hpp"
+#include "download_manager.hpp"
 #include "store.hpp"
 #include <SDL.h>
 #include <string>
@@ -10,8 +11,8 @@ class Renderer {
 public:
     bool initialize();
     void showHome(const Store& store);
-    bool handle(InputAction action, Store& store);
-    void present();
+    bool handle(InputAction action, Store& store, DownloadManager& downloads);
+    void present(const DownloadSnapshot& download);
     void shutdown();
 
 private:
