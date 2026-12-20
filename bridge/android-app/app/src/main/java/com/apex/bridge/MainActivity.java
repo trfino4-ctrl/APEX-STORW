@@ -55,6 +55,8 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(0xFF000000);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
+        // The setup wizard and app preferences use localStorage. WebView disables DOM storage by default.
+        settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         web.addJavascriptInterface(new BridgeUi(), "ApexBridge");
