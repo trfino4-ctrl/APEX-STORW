@@ -22,7 +22,9 @@ OBJECTS := $(patsubst src/%.cpp,$(BUILD_DIR)/%.o,$(SOURCES))
 MODULES := sce_module/libc.prx sce_module/libSceFios2.prx
 ARTWORK := sce_sys/apex_hero.bmp sce_sys/apex_action.bmp sce_sys/apex_adventure.bmp sce_sys/apex_sandbox.bmp sce_sys/apex_racing.bmp sce_sys/apex_font.bmp
 GAME_ART := $(addsuffix .bmp,$(addprefix sce_sys/game_,gta rdr2 gow spiderman cyberpunk gt7 eldenring hogwarts lastofus forza re4 ghost))
-PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_sys/downloads.txt sce_sys/cacert.pem $(MODULES) $(ARTWORK) $(GAME_ART)
+GAME_COVER_SRC := $(wildcard assets/covers/*.bmp)
+GAME_COVERS := $(patsubst assets/covers/%,sce_sys/covers/%,$(GAME_COVER_SRC))
+PACKAGE_FILES := eboot.bin sce_sys/about/right.sprx sce_sys/param.sfo sce_sys/icon0.png sce_sys/games.tsv sce_sys/downloads.txt sce_sys/cacert.pem $(MODULES) $(ARTWORK) $(GAME_ART) $(GAME_COVERS)
 
 LIBS := -lc -lkernel -lc++ -lpthread -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSceNet -lSceSsl -lSceHttp -lSDL2
 CFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot $(TOOLCHAIN) -isystem $(TOOLCHAIN)/include
@@ -57,6 +59,14 @@ sce_module/libc.prx:
 sce_module/libSceFios2.prx:
 	mkdir -p sce_module
 	cp $(TOOLCHAIN)/samples/SDL2/sce_module/libSceFios2.prx $@
+
+sce_sys/games.tsv: catalog/games.tsv
+	mkdir -p sce_sys
+	cp $< $@
+
+sce_sys/covers/%.bmp: assets/covers/%.bmp
+	mkdir -p sce_sys/covers
+	cp $< $@
 
 sce_sys/downloads.txt: catalog/downloads.txt
 	mkdir -p sce_sys
@@ -162,4 +172,4 @@ $(CONTENT_ID).pkg: pkg.gp4
 	$(PKGTOOL) pkg_build $< .
 
 clean:
-	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/downloads.txt sce_sys/cacert.pem sce_sys/about/right.sprx sce_module $(ARTWORK) $(GAME_ART)
+	rm -rf $(BUILD_DIR) eboot.bin pkg.gp4 $(CONTENT_ID).pkg sce_sys/param.sfo sce_sys/icon0.png sce_sys/games.tsv sce_sys/downloads.txt sce_sys/covers sce_sys/cacert.pem sce_sys/about/right.sprx sce_module $(ARTWORK) $(GAME_ART)
