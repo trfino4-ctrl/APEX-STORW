@@ -51,32 +51,58 @@ def slugify(value):
 def extract_image(img):
     if not img:
         return None
-    for attr in ("data-lazy-src", "data-src", "data-original", "src"):
+    for attr in ("data-lazy-src", "data-lazyload-src", "data-src", "data-original",
+                 "data-original-src", "data-thumb", "src"):
         value = img.get(attr)
         if value and not value.startswith("data:"):
             return value
-    srcset = img.get("srcset") or img.get("data-srcset")
+    srcset = (img.get("srcset") or img.get("data-srcset") or
+              img.get("data-lazy-srcset") or img.get("data-lazyload-srcset"))
     if srcset:
         return srcset.split(",")[0].strip().split(" ")[0]
+    return None
+
+def extract_cover(article, page_url):
+    image = extract_image(article.select_one("img, picture source"))
+    if image:
+        return urljoin(page_url, image)
+    # Some WordPress themes store the thumbnail as a CSS background image.
+    for element in [article] + article.select("[style]"):
+        style = element.get("style", "")
+        match = re.search(r"url\\((?:['\"])?([^'\")]+)", style, re.I)
+        if match:
+            return urljoin(page_url, match.group(1).strip())
+    # A linked image may be provided through the anchor URL rather than an IMG tag.
+    for anchor in article.select("a[href]"):
+        href = urljoin(page_url, anchor.get("href", ""))
+        if re.search(r"\\.(jpe?g|png|webp)(?:[?#].*)?$", href, re.I):
+            return href
     return None
 
 def parse_page(html, page_url):
     soup = BeautifulSoup(html, "html.parser")
     results = []
     seen = set()
-    for article in soup.select("article, .post-item, .item, .penci-post-item"):
+    articles = soup.select("article, .post-item, .item, .penci-post-item")
+    if page_url.endswith("/category/ps4/") or page_url.endswith("/ps4-games-free/"):
+        print(f"Scrape diagnostics: HTML={len(html)} bytes, cards={len(articles)}, all_images={len(soup.find_all('img'))}")
+        if articles:
+            print("First card classes:", articles[0].get("class"))
+            print("First card image attributes:", [img.attrs for img in articles[0].find_all("img")[:3]])
+            print("First card HTML sample:", str(articles[0])[:1400])
+    for article in articles:
         heading = article.select_one("h2, h3, .post-title, .entry-title, .penci-post-title a")
-        link_el = article.select_one("a[href]")
+        title_anchor = heading.find_parent("a", href=True) if heading else None
+        if not title_anchor and heading and heading.name == "a" and heading.get("href"):
+            title_anchor = heading
+        link_el = title_anchor or article.select_one("a[href]")
         if not heading or not link_el:
             continue
         title = heading.get_text(" ", strip=True)
         link = urljoin(page_url, link_el.get("href", ""))
         if not title or not link.startswith(BASE):
             continue
-        img = article.select_one("img")
-        image = extract_image(img)
-        if image:
-            image = urljoin(page_url, image)
+        image = extract_cover(article, page_url)
         excerpt_el = article.select_one(".excerpt, .post-excerpt, p")
         excerpt = excerpt_el.get_text(" ", strip=True) if excerpt_el else ""
         key = link.split("#", 1)[0].rstrip("/")
