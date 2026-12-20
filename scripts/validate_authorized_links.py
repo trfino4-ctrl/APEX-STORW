@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
-"""Verify owner-supplied authorized direct PS4 PKG URLs.
-
-Input: catalog/authorized-links.txt
-Format: game_id|https://host/path/package.pkg
-Output: catalog/downloads.txt and catalog/link-validation.tsv
-"""
+"""Verify owner-supplied authorized direct PS4 PKG URLs."""
 import os
 import re
 import sys
 import urllib.request
-import urllib.error
 from urllib.parse import urlparse
 
 INPUT = "catalog/authorized-links.txt"
@@ -21,11 +15,10 @@ def verify(url):
     parsed = urlparse(url)
     if parsed.scheme != "https" or not parsed.hostname:
         return False, "URL must be HTTPS"
-    request = urllib.request.Request(url, headers=HEADERS)
     try:
+        request = urllib.request.Request(url, headers=HEADERS)
         with urllib.request.urlopen(request, timeout=25) as response:
-            magic = response.read(4)
-            if magic == b"\\x7fCNT":
+            if response.read(4) == b"\x7fCNT":
                 return True, "Direct PS4 PKG header verified"
             return False, "Response is not a raw PS4 PKG (header mismatch)"
     except Exception as exc:
@@ -51,27 +44,24 @@ def main():
     else:
         open(INPUT, "a", encoding="utf-8").close()
 
-    verified = []
-    report = ["game_id\\turl\\tstatus\\tnote"]
-    seen = set()
+    verified, report, seen = [], ["game_id\turl\tstatus\tnote"], set()
     for game_id, url in entries:
-        key = (game_id, url)
-        if key in seen:
+        if (game_id, url) in seen:
             continue
-        seen.add(key)
+        seen.add((game_id, url))
         ok, note = verify(url)
         status = "VERIFIED" if ok else "REJECTED"
-        report.append("\\t".join((game_id, url.replace("\\t", " "), status, note.replace("\\t", " "))))
+        report.append("\t".join((game_id, url.replace("\t", " "), status, note.replace("\t", " "))))
         if ok:
             verified.append((game_id, url))
         print(f"{game_id}: {status} — {note}")
 
     with open(OUTPUT, "w", encoding="utf-8") as stream:
-        stream.write("# Direct PS4 PKG URLs verified from catalog/authorized-links.txt\\n")
+        stream.write("# Direct PS4 PKG URLs verified from catalog/authorized-links.txt\n")
         for game_id, url in verified:
-            stream.write(f"{game_id}|{url}\\n")
+            stream.write(f"{game_id}|{url}\n")
     with open(REPORT, "w", encoding="utf-8") as stream:
-        stream.write("\\n".join(report) + "\\n")
+        stream.write("\n".join(report) + "\n")
     print(f"Validation complete: {len(verified)}/{len(seen)} direct PKG links verified.")
     return 0
 
