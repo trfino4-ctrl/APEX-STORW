@@ -7,8 +7,8 @@ android {
         applicationId = "com.apex.bridge"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.9"
+        versionCode = 11
+        versionName = "2.0"
         buildConfigField("String", "GITHUB_CLIENT_ID", "\"Ov23limeHAjVr7F2hHRF\"")
         buildConfigField("String", "GITHUB_OWNER", "\"trfino4-ctrl\"")
         buildConfigField("String", "GITHUB_REPO", "\"APEX-STORW\"")
