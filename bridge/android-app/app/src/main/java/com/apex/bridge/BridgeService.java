@@ -85,8 +85,8 @@ public class BridgeService extends Service {
     private String execute(String command) {
         if ("!ps4 ping".equals(command)) {
             try (Socket socket = new Socket()) {
-                socket.connect(new InetSocketAddress(BuildConfig.PS4_HOST, BuildConfig.PS4_PORT), 3000);
-                return "PS4 FTP bağlantısı açık (" + BuildConfig.PS4_HOST + ":" + BuildConfig.PS4_PORT + ").";
+                socket.connect(new InetSocketAddress(FtpClientHelper.host(this), FtpClientHelper.port(this)), 3000);
+                return "PS4 FTP bağlantısı açık (" + FtpClientHelper.host(this) + ":" + FtpClientHelper.port(this) + ").";
             } catch (Exception e) {
                 return "PS4 FTP bağlantısı başarısız: " + e.getMessage();
             }
@@ -97,7 +97,7 @@ public class BridgeService extends Service {
                 ? command.substring("!ps4 list ".length()).trim()
                 : command.substring("!ps4 ls ".length()).trim();
             try {
-                JSONObject listing = FtpClientHelper.list(path);
+                JSONObject listing = FtpClientHelper.list(this, path);
                 JSONArray items = listing.getJSONArray("items");
                 StringBuilder result = new StringBuilder("FTP klasörü: ").append(listing.optString("path"))
                     .append("\nÖğe sayısı: ").append(items.length()).append("\n");
