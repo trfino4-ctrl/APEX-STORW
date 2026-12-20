@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 #include <string>
 #include <unistd.h>
+#include <vector>
 
 // OpenOrbis currently declares these exports without their full ABI.
 extern "C" int32_t lib_ssl_term(int32_t id) __asm__("sceSslTerm");
@@ -19,11 +20,13 @@ extern "C" int32_t lib_http_set_header_max(int32_t id, size_t size) __asm__("sce
 
 namespace apex {
 namespace {
-constexpr int kNetPoolSize = 512 * 1024;
-constexpr size_t kSslPoolSize = SSL_POOLSIZE;
-constexpr size_t kHttpPoolSize = LIBHTTP_POOLSIZE;
+constexpr int kNetPoolSize = 16 * 1024 * 1024;
+constexpr size_t kSslPoolSize = 8 * 1024 * 1024;
+constexpr size_t kHttpPoolSize = 16 * 1024 * 1024;
 constexpr uint32_t kChunkSize = 256 * 1024;
 constexpr int kMaxRedirects = 6;
+
+struct PemData { const char* data; size_t size; };
 
 struct HttpSession {
     int pool = -1;
@@ -35,6 +38,48 @@ struct HttpSession {
     bool netReady = false;
     bool sslReady = false;
     bool httpReady = false;
+    std::vector<std::string> caPem;
+    std::vector<PemData> caRecords;
+    std::vector<PemData*> caList;
+
+    bool loadTrustStore() {
+        FILE* file = std::fopen("/app0/sce_sys/cacert.pem", "rb");
+        if (!file) return false;
+        if (std::fseek(file, 0, SEEK_END) != 0) { std::fclose(file); return false; }
+        const long fileSize = std::ftell(file);
+        if (fileSize <= 0 || fileSize > 2 * 1024 * 1024 ||
+            std::fseek(file, 0, SEEK_SET) != 0) {
+            std::fclose(file);
+            return false;
+        }
+        std::string bundle(static_cast<size_t>(fileSize), '\\0');
+        const size_t read = std::fread(&bundle[0], 1, bundle.size(), file);
+        std::fclose(file);
+        if (read != bundle.size()) return false;
+
+        const std::string beginMarker = "-----BEGIN CERTIFICATE-----";
+        const std::string endMarker = "-----END CERTIFICATE-----";
+        size_t cursor = 0;
+        while ((cursor = bundle.find(beginMarker, cursor)) != std::string::npos) {
+            const size_t end = bundle.find(endMarker, cursor);
+            if (end == std::string::npos) break;
+            size_t after = end + endMarker.size();
+            while (after < bundle.size() && (bundle[after] == '\\r' || bundle[after] == '\\n'))
+                ++after;
+            caPem.emplace_back(bundle.substr(cursor, after - cursor));
+            cursor = after;
+        }
+        if (caPem.empty()) return false;
+
+        caRecords.reserve(caPem.size());
+        for (const std::string& cert : caPem)
+            caRecords.push_back({cert.c_str(), cert.size() + 1});
+        caList.reserve(caRecords.size());
+        for (PemData& cert : caRecords) caList.push_back(&cert);
+
+        return sceHttpsLoadCert(http, static_cast<int32_t>(caList.size()),
+                                caList.data(), nullptr, nullptr) >= 0;
+    }
 
     void close() {
         if (request >= 0) sceHttpDeleteRequest(request);
@@ -129,6 +174,10 @@ DownloadResult Downloader::downloadHttps(const std::string& url, const std::stri
     s.http = sceHttpInit(s.pool, s.ssl, kHttpPoolSize);
     if (s.http < 0) { result.error = "HTTP initialization failed"; return result; }
     s.httpReady = true;
+    if (!s.loadTrustStore()) {
+        result.error = "Could not load the bundled HTTPS certificate store";
+        return result;
+    }
 
     s.templ = sceHttpCreateTemplate(s.http, "APEX STORE/1.1", ORBIS_HTTP_VERSION_1_1, 0);
     if (s.templ < 0) { result.error = "HTTP template creation failed"; return result; }
