@@ -39,7 +39,7 @@ jobs:
             | sort -V | tail -n 1)"
           test -n "$version"
           echo "Using libssl1.1 package version: $version"
-          curl -fsSL "\${base}\${version}" -o "$RUNNER_TEMP/libssl1.1.deb"
+          curl -fsSL "${base}libssl1.1_${version}_amd64.deb" -o "$RUNNER_TEMP/libssl1.1.deb"
           sudo apt-get install -y "$RUNNER_TEMP/libssl1.1.deb"
 
       - name: Download and verify OpenOrbis toolchain v0.5.4
@@ -50,7 +50,7 @@ jobs:
           curl -fL "https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz" -o "$RUNNER_TEMP/openorbis.tar.gz"
           echo "3c7cd5bb593ca74fa1c13fd59f3938dc0fc07985167f7275063019e63abe4526  $RUNNER_TEMP/openorbis.tar.gz" | sha256sum --check
           tar -xzf "$RUNNER_TEMP/openorbis.tar.gz" -C "$RUNNER_TEMP/openorbis"
-          TOOLCHAIN="$(find "$RUNNER_TEMP/openorbis" -name link.x -printf '%h\\n' | head -n 1)"
+          TOOLCHAIN="$(find "$RUNNER_TEMP/openorbis" -name link.x -printf '%h\n' | head -n 1)"
           test -n "$TOOLCHAIN"
           test -x "$TOOLCHAIN/bin/linux/PkgTool.Core"
           test -x "$TOOLCHAIN/bin/linux/create-fself"
