@@ -46,6 +46,8 @@ public class PkgTransferJobService extends JobService {
         if (prefs.getBoolean("active", false)) {
             throw new IOException("Zaten devam eden veya bağlantı bekleyen bir PKG aktarımı var.");
         }
+        // A previous cancelled job must not poison a newly started transfer.
+        prefs.edit().putBoolean("cancelled", false).apply();
 
         PersistableBundle extras = new PersistableBundle();
         extras.putString("source_url", url);
