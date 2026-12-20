@@ -6,10 +6,13 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.graphics.Color;
+import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.webkit.WebSettings;
 import android.webkit.WebViewClient;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -17,7 +20,7 @@ import org.json.JSONObject;
 
 public class AuthActivity extends Activity {
     private volatile boolean cancelled=false;
-    private AlertDialog loginDialog;
+    private WebView browser;
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
@@ -28,35 +31,48 @@ public class AuthActivity extends Activity {
     }
 
     private void showGitHubInsideApp(){
-        WebView browser=new WebView(this);
-        browser.setBackgroundColor(0xFFFFFFFF);
-        WebSettings settings=browser.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setSupportZoom(true);
-        settings.setBuiltInZoomControls(true);
-        settings.setDisplayZoomControls(false);
-        browser.setWebViewClient(new WebViewClient());
-        browser.loadUrl("https://github.com/login/device");
+        runOnUiThread(()->{
+            try {
+                LinearLayout page=new LinearLayout(this);
+                page.setOrientation(LinearLayout.VERTICAL);
+                page.setBackgroundColor(Color.WHITE);
 
-        LinearLayout layout=new LinearLayout(this);
-        layout.setOrientation(LinearLayout.VERTICAL);
-        layout.addView(browser,new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,0,1f));
-        int height=(int)(getResources().getDisplayMetrics().density*560);
-        browser.setLayoutParams(new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,height));
+                TextView header=new TextView(this);
+                header.setText("  ‹  APEX BRIDGE     GitHub girişi");
+                header.setTextColor(Color.WHITE);
+                header.setTextSize(16);
+                header.setBackgroundColor(Color.rgb(20,20,20));
+                header.setPadding(12,18,12,18);
+                header.setOnClickListener(v->showCodeHelp());
 
-        loginDialog=new AlertDialog.Builder(this)
-            .setTitle("GitHub — uygulama içi giriş")
-            .setView(browser)
-            .setPositiveButton("Giriş ekranını kapat", (d,w)->{})
-            .setOnCancelListener(d->{})
-            .create();
-        loginDialog.show();
-        loginDialog.getWindow().setLayout(
-            (int)(getResources().getDisplayMetrics().widthPixels*0.96),
-            (int)(getResources().getDisplayMetrics().heightPixels*0.86));
+                browser=new WebView(getApplicationContext());
+                browser.setBackgroundColor(Color.WHITE);
+                browser.setLayerType(WebView.LAYER_TYPE_HARDWARE,null);
+                WebSettings settings=browser.getSettings();
+                settings.setJavaScriptEnabled(true);
+                settings.setDomStorageEnabled(true);
+                settings.setSupportZoom(true);
+                settings.setBuiltInZoomControls(true);
+                settings.setDisplayZoomControls(false);
+                settings.setLoadWithOverviewMode(true);
+                settings.setUseWideViewPort(true);
+                browser.setWebViewClient(new WebViewClient());
+                page.addView(header,new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
+                page.addView(browser,new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,0,1f));
+                setContentView(page);
+                browser.loadUrl("https://github.com/login/device");
+            } catch(Exception e) {
+                Toast.makeText(this,"GitHub ekranı açılamadı: "+e.getMessage(),Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void showCodeHelp(){
+        new AlertDialog.Builder(this).setTitle("GitHub doğrulama")
+            .setMessage("Doğrulama kodu panoya kopyalandı. GitHub sayfasındaki alana yapıştır.")
+            .setPositiveButton("Tamam",null).show();
     }
 
     private void authenticate(){
@@ -74,10 +90,10 @@ public class AuthActivity extends Activity {
             runOnUiThread(()->{
                 ClipboardManager cb=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
                 cb.setPrimaryClip(ClipData.newPlainText("GitHub doğrulama kodu",code));
-                Toast.makeText(this,"Kod panoya kopyalandı. Giriş bu uygulamanın içinde açılacak.",Toast.LENGTH_LONG).show();
+                Toast.makeText(this,"Kod panoya kopyalandı.",Toast.LENGTH_LONG).show();
                 new AlertDialog.Builder(this).setTitle("GitHub bağlantısı")
-                    .setMessage("Kod otomatik panoya kopyalandı:\n\n"+code+"\n\nGitHub girişini uygulama içinde aç.")
-                    .setPositiveButton("Uygulama içinde aç",(d,w)->showGitHubInsideApp())
+                    .setMessage("Doğrulama kodu:\n\n"+code+"\n\nKod panoya kopyalandı.")
+                    .setPositiveButton("GitHub'ı uygulama içinde aç",(d,w)->showGitHubInsideApp())
                     .setNegativeButton("İptal",(d,w)->{cancelled=true;finish();})
                     .setOnCancelListener(d->{cancelled=true;finish();}).show();
             });
@@ -99,7 +115,7 @@ public class AuthActivity extends Activity {
                     if(login.isEmpty())throw new Exception("GitHub hesabı doğrulanamadı.");
                     TokenStore.save(this,token,login);
                     runOnUiThread(()->{
-                        if(loginDialog!=null&&loginDialog.isShowing())loginDialog.dismiss();
+                        if(browser!=null){browser.stopLoading();browser.destroy();browser=null;}
                         Toast.makeText(this,"@"+login+" hesabı bağlandı.",Toast.LENGTH_LONG).show();
                         startForegroundService(new Intent(this,BridgeService.class));finish();
                     });
@@ -133,7 +149,7 @@ public class AuthActivity extends Activity {
 
     @Override protected void onDestroy(){
         cancelled=true;
-        if(loginDialog!=null&&loginDialog.isShowing())loginDialog.dismiss();
+        if(browser!=null){browser.stopLoading();browser.destroy();browser=null;}
         super.onDestroy();
     }
 }
