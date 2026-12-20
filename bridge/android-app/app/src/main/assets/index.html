@@ -107,8 +107,9 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .url-row{display:flex;gap:7px;min-width:0}
 #pkgUrlInput{flex:1;min-width:0;border:1px solid #383033;border-radius:9px;background:#080808;color:#fff;padding:11px 9px;font-size:11px;outline:none}
 #pkgUrlInput:focus{border-color:#9c2538}
-#pkgUrlSend{flex-shrink:0;border:1px solid #d21b35;border-radius:9px;background:#a90f25;color:#fff;padding:0 12px;font-size:10px;font-weight:900}
-#pkgUrlSend:disabled{opacity:.45}
+.pkg-send-button{display:block;width:100%;min-height:43px;margin-top:9px;border:1px solid #d21b35;border-radius:10px;background:#a90f25;color:#fff;padding:11px 12px;font-size:11px;font-weight:900;letter-spacing:.4px}
+.pkg-send-button:active{background:#c01630}
+.pkg-send-button:disabled{opacity:.45}
 .url-note{margin-top:7px;color:#8f8587;font-size:9px;line-height:1.45}
 .pkg-progress{margin-top:10px}
 .pkg-progress[hidden]{display:none}
@@ -187,8 +188,8 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   <label class="url-label" for="pkgUrlInput">DOĞRUDAN LİNK İLE PKG GÖNDER</label>
   <div class="url-row">
    <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sunucu/dosya.pkg">
-   <button id="pkgUrlSend" type="button">PS4'E GÖNDER</button>
   </div>
+  <button class="pkg-send-button" id="pkgUrlSend" type="button">PKG'Yİ PS4'E YÜKLE</button>
   <div class="url-note">PKG telefona kaydedilmeden doğrudan PS4 /data/pkg/ klasörüne aktarılır. HTTPS ve .pkg uzantılı doğrudan dosya bağlantısı gerekir.</div>
   <div class="pkg-progress" id="pkgProgress" hidden>
    <div class="pkg-progress-track"><div id="pkgProgressBar"></div></div>
