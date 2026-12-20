@@ -13,6 +13,7 @@ import urllib.error
 from urllib.parse import urljoin, urlparse
 from bs4 import BeautifulSoup
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 BASE = "https://www.superpsx.com"
 MAX_PAGES = 120
@@ -213,9 +214,8 @@ def main():
     else:
         os.makedirs(cover_dir)
 
-    rows = []
+    prepared = []
     used_ids = set()
-    downloaded = 0
     for game in best_games:
         base_id = slugify(game["title"])
         game_id = base_id
@@ -225,18 +225,32 @@ def main():
             suffix += 1
         used_ids.add(game_id)
 
-        title = re.sub(r"[\t\r\n]+", " ", game["title"]).strip()
+        title = re.sub(r"[\\t\\r\\n]+", " ", game["title"]).strip()
         category = "PS4"
-        description = re.sub(r"[\t\r\n]+", " ", game["excerpt"]).strip()
+        description = re.sub(r"[\\t\\r\\n]+", " ", game["excerpt"]).strip()
         if len(description) > 170:
             description = description[:167].rsplit(" ", 1)[0] + "..."
-        image_ok = download_cover(game.get("image"), f"{cover_dir}/{game_id}.bmp")
-        if not image_ok:
-            print(f"No usable cover for: {title}", file=sys.stderr)
-            continue
-        downloaded += 1
-        clean = lambda v: v.replace("\t", " ").replace("\r", " ").replace("\n", " ").strip()
-        rows.append("\t".join((game_id, clean(title), category, clean(description))))
+        prepared.append((game_id, title, category, description, game.get("image")))
+
+    def download_record(record):
+        game_id, title, category, description, image_url = record
+        ok = download_cover(image_url, f"{cover_dir}/{game_id}.bmp")
+        if not ok:
+            return None, title
+        clean = lambda v: v.replace("\\t", " ").replace("\\r", " ").replace("\\n", " ").strip()
+        row = "\\t".join((game_id, clean(title), category, clean(description)))
+        return row, title
+
+    rows = []
+    downloaded = 0
+    # Keep page order while downloading covers in parallel to reduce build time.
+    with ThreadPoolExecutor(max_workers=8) as executor:
+        for row, title in executor.map(download_record, prepared):
+            if row:
+                rows.append(row)
+                downloaded += 1
+            else:
+                print(f"No usable cover for: {title}", file=sys.stderr)
 
     if not rows:
         print("SuperPSX pages were found, but no usable cover images were retrieved.", file=sys.stderr)
