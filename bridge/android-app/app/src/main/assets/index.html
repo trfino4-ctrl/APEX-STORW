@@ -47,6 +47,7 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .chat-sync{font-size:10px;color:#65d99b;white-space:nowrap}
 .chat-notice{margin:10px 12px 6px;padding:10px 12px;border:1px solid #33242a;border-radius:12px;background:#120d10;color:#c5b7ba;font-size:11px;line-height:1.5;flex-shrink:0}
 .chat-notice strong{color:#fff}
+.chat-privacy{color:#ff8b98;font-weight:900;letter-spacing:.3px}
 .chat-history-tools{display:flex;justify-content:center;flex-shrink:0;padding:4px 10px}
 #chatOlder{border:1px solid #303030;border-radius:20px;background:#101010;color:#aaa;padding:7px 14px;font-size:10px}
 .chat-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 13px 16px;display:flex;flex-direction:column;gap:11px}
@@ -136,11 +137,11 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 <section class="chat" id="chat" aria-label="APEX Chat">
  <header class="chat-header">
   <button class="nav-btn" id="closeChat" type="button" aria-label="Sohbeti kapat">‹</button>
-  <div class="chat-title">APEX CHAT<small>GITHUB RELAY · PRIVATE THREAD</small></div>
+  <div class="chat-title">APEX CHAT<small>GITHUB RELAY · PUBLIC ISSUE #1</small></div>
   <span class="chat-sync" id="chatSync">Hazır</span>
   <button class="nav-btn" id="chatRefresh" type="button" aria-label="Sohbeti yenile">↻</button>
  </header>
- <div class="chat-notice"><strong>ChatGPT bağlantısı:</strong> Mesajların GitHub üzerinden bu sohbet iş parçacığına gider. ChatGPT otomatik uyanmaz; yanıt almak için bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. Gelen yanıt burada görünür.</div>
+ <div class="chat-notice"><span class="chat-privacy">GİZLİLİK UYARISI:</span> APEX-STORW şu anda herkese açık. Mesajların GitHub Issue #1 yorumlarında saklanır ve herkes tarafından görülebilir. Şifre veya özel bilgi gönderme.<br><strong>ChatGPT:</strong> Mesaj gönderince bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. ChatGPT otomatik uyanmaz; verdiği yanıt bu ekranda görünür.</div>
  <div class="chat-history-tools"><button id="chatOlder" type="button" hidden>↑ DAHA ESKİ MESAJLAR</button></div>
  <div class="chat-messages" id="chatMessages"><div class="chat-empty">Sohbet geçmişi yükleniyor...</div></div>
  <div class="chat-commandbar">
