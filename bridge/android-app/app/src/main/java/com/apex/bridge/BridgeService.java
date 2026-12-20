@@ -86,7 +86,7 @@ public class BridgeService extends Service {
                             if (command != null) {
                                 String output = execute(command);
                                 if (output != null) {
-                                    comment(token, "<!-- APEX_SYSTEM:v1 -->\\nAPEX Bridge: " + output);
+                                    comment(token, "<!-- APEX_SYSTEM:v1 -->\nAPEX Bridge: " + output);
                                 }
                             }
                         }
