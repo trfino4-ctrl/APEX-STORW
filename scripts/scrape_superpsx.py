@@ -39,8 +39,7 @@ SEED_ART = {
 
 def fetch(url, timeout=25):
     parsed = urlsplit(url)
-    encoded_path = quote(parsed.path, safe="/%:@!def fetch(url, timeout=25):
-    request = urllib.request.Request(url, headers=HEADERS)'()*+,;=-._~")
+    encoded_path = quote(parsed.path, safe="/%:@!$&()*+,;=-._~")
     encoded_query = quote(parsed.query, safe="=&?/:;+,%@-._~")
     url = urlunsplit((parsed.scheme, parsed.netloc, encoded_path, encoded_query, parsed.fragment))
     request = urllib.request.Request(url, headers=HEADERS)
