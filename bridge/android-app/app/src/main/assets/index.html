@@ -518,8 +518,9 @@ document.getElementById('saveSettings').addEventListener('click',()=>{
  }
  updateEndpoint();
  setFtpConnected(false);
- setFtpStatus('FTP adresi kaydedildi: '+host+':'+port);
+ setFtpStatus('Yeni PS4 bağlantısı test ediliyor: '+host+':'+port);
  hideSettings();
+ window.ApexBridge.ftpTest();
 });
 document.getElementById('closeExplorer').addEventListener('click',closeExplorer);
 document.getElementById('refresh').addEventListener('click',()=>loadDirectory(currentDirectory));
