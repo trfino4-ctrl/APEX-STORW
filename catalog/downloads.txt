@@ -1,7 +1,4 @@
 # APEX STORE package sources
-# Direct package URLs are downloaded by APEX and checked for the PS4 PKG header.
+# Game metadata and cover art are imported separately.
+# Download URLs will be configured in a later step.
 # game_id|https://direct-host/package.pkg
-#
-# GTA V test source previously supplied for this project. The server may show
-# an HTML/anti-bot page rather than raw PKG bytes; APEX rejects non-PKG content.
-gta5|https://vikingfile.com/d/Dl5gMVeWe2/%5BSuperPSX%5D-Grand.Theft.Auto.V%E2%80%8B-CUSA00419-USA-Game-PS4-CyB1K.pkg.pkg
