@@ -15,7 +15,7 @@ int main() {
         return 2;
     }
 
-    store.loadCatalog("/app0/catalog/downloads.txt");
+    store.loadCatalog("/app0/sce_sys/downloads.txt");
     installer.initialize();
     apex::DownloadManager downloads(installer);
 
