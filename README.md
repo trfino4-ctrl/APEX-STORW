@@ -19,7 +19,7 @@ game_id|https://host.example/path/to/package.pkg
 
 Supported IDs are `gta5`, `rdr2`, `gowr`, `spiderman2`, `cyberpunk2077`, `gt7`, `eldenring`, `hogwartslegacy`, `tlou1`, `forzahorizon5`, `resident4`, and `ghosttsushima`.
 
-The URL must return the raw PKG file. A web page, share page, or redirect that the PS4 HTTP client cannot follow is not a direct package link. The repository ships with an empty source list; it does not bundle commercial games or copyrighted package files.
+The URL must return the raw PKG file. HTTPS redirects are followed (up to six hops), but the final response must be the PKG bytes, not a web page. The build workflow bundles its trusted CA root store and TLS certificate verification remains enabled. The repository ships with an empty source list; it does not bundle commercial games or copyrighted package files.
 
 ## Download and install flow
 
