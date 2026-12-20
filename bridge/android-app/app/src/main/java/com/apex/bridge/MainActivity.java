@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
             }
         });
     }
+    @Override protected void onResume() { super.onResume(); active = getSharedPreferences("secure",MODE_PRIVATE).getBoolean("active",false); render(); }
     public void setActive(boolean value) { active = value; runOnUiThread(this::render); }
     private void render() {
         toggle.setText(active ? "DEVRE DIŞI BIRAK" : "AKTİF ET");
