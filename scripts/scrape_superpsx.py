@@ -10,7 +10,7 @@ import sys
 import time
 import urllib.request
 import urllib.error
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin, urlparse, urlsplit, urlunsplit, quote
 from bs4 import BeautifulSoup
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
@@ -38,6 +38,11 @@ SEED_ART = {
 }
 
 def fetch(url, timeout=25):
+    parsed = urlsplit(url)
+    encoded_path = quote(parsed.path, safe="/%:@!def fetch(url, timeout=25):
+    request = urllib.request.Request(url, headers=HEADERS)'()*+,;=-._~")
+    encoded_query = quote(parsed.query, safe="=&?/:;+,%@-._~")
+    url = urlunsplit((parsed.scheme, parsed.netloc, encoded_path, encoded_query, parsed.fragment))
     request = urllib.request.Request(url, headers=HEADERS)
     with urllib.request.urlopen(request, timeout=timeout) as response:
         if response.status != 200:
@@ -119,6 +124,22 @@ def parse_page(html, page_url):
         results.append({"title": title, "link": key, "image": image, "excerpt": excerpt})
     next_link = soup.select_one(".next, a[rel='next'], .pagenavi-item.next a, a[class*='next']")
     return results, bool(next_link)
+
+def discover_detail_cover(game):
+    """Fallback to the game's public article metadata when its category card has no thumbnail."""
+    try:
+        html = fetch(game["link"], timeout=20)
+        soup = BeautifulSoup(html, "html.parser")
+        for selector in ("meta[property='og:image']", "meta[name='twitter:image']"):
+            meta = soup.select_one(selector)
+            if meta and meta.get("content"):
+                return urljoin(game["link"], meta["content"])
+        image = soup.select_one(".post-content img, .entry-content img, article img")
+        value = extract_image(image)
+        return urljoin(game["link"], value) if value else None
+    except Exception as exc:
+        print(f"Detail artwork lookup skipped for {game['title']}: {exc}", file=sys.stderr)
+        return None
 
 def download_cover(url, destination):
     if not url:
@@ -217,6 +238,8 @@ def main():
     prepared = []
     used_ids = set()
     for game in best_games:
+        if not game.get("image"):
+            game["image"] = discover_detail_cover(game)
         base_id = slugify(game["title"])
         game_id = base_id
         suffix = 2
