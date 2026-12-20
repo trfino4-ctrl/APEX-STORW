@@ -165,7 +165,6 @@ def fallback_catalog():
 def main():
     categories = [
         "/category/ps4/",
-        "/category/ps4/ps4-games-free/",
     ]
     best_games = []
     pages_checked = 0
