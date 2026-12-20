@@ -17,6 +17,9 @@ import org.json.JSONObject;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -26,6 +29,7 @@ public class MainActivity extends Activity {
 
     private WebView web;
     private final ExecutorService ftpExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService chatExecutor = Executors.newSingleThreadExecutor();
     private String pendingUploadDirectory = "/";
     private String pendingDownloadPath = "";
 
@@ -101,6 +105,139 @@ public class MainActivity extends Activity {
         try { data.put("message", message == null ? "Bilinmeyen FTP hatası." : message); }
         catch (Exception ignored) {}
         sendFtpEvent("onFtpError", data);
+    }
+
+    private void sendChatEvent(String functionName, JSONObject payload) {
+        if (web == null) return;
+        String script = "window." + functionName + "(" + payload.toString() + ");";
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(script, null);
+        });
+    }
+
+    private String githubApiRequest(String method, String endpoint, JSONObject body) throws Exception {
+        String token = TokenStore.load(this);
+        if (token.isEmpty()) throw new IOException("GitHub hesabı bağlı değil. Önce giriş yap.");
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) new URL(endpoint).openConnection();
+            connection.setRequestMethod(method);
+            connection.setRequestProperty("Authorization", "Bearer " + token);
+            connection.setRequestProperty("Accept", "application/vnd.github+json");
+            connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+            connection.setRequestProperty("User-Agent", "APEX-Bridge-Android");
+            connection.setConnectTimeout(15000);
+            connection.setReadTimeout(20000);
+            if (body != null) {
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(body.toString().getBytes("UTF-8"));
+                }
+            }
+            int status = connection.getResponseCode();
+            InputStream stream = status >= 200 && status < 400
+                ? connection.getInputStream() : connection.getErrorStream();
+            String response = stream == null ? "" : new String(stream.readAllBytes(), "UTF-8");
+            if (stream != null) stream.close();
+            if (status < 200 || status >= 300) {
+                String detail = "HTTP " + status;
+                try { detail = new JSONObject(response).optString("message", detail); }
+                catch (Exception ignored) {}
+                throw new IOException("GitHub: " + detail);
+            }
+            return response;
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
+    private String issueCommentsEndpoint(int page) {
+        return "https://api.github.com/repos/" + BuildConfig.GITHUB_OWNER + "/" +
+            BuildConfig.GITHUB_REPO + "/issues/" + BuildConfig.GITHUB_ISSUE +
+            "/comments?per_page=100&sort=created&direction=desc&page=" + page;
+    }
+
+    private boolean isTrustedChatComment(JSONObject item) {
+        JSONObject user = item.optJSONObject("user");
+        if (user != null && BuildConfig.GITHUB_OWNER.equals(user.optString("login"))) return true;
+        JSONObject app = item.optJSONObject("performed_via_github_app");
+        return app != null
+            && app.optInt("id", -1) == BuildConfig.GITHUB_ALLOWED_APP_ID
+            && BuildConfig.GITHUB_ALLOWED_APP_SLUG.equals(app.optString("slug"));
+    }
+
+    private void fetchChatPageOnWorker(int page) {
+        try {
+            JSONArray comments = new JSONArray(githubApiRequest("GET", issueCommentsEndpoint(page), null));
+            JSONArray messages = new JSONArray();
+            for (int i = 0; i < comments.length(); i++) {
+                JSONObject item = comments.getJSONObject(i);
+                if (!isTrustedChatComment(item)) continue;
+                String body = item.optString("body", "");
+                String role = null;
+                String content = body;
+                if (body.startsWith("<!-- APEX_CHAT:v1:USER -->")) {
+                    role = "user";
+                    content = body.substring("<!-- APEX_CHAT:v1:USER -->".length()).trim();
+                } else if (body.startsWith("<!-- APEX_CHAT:v1:ASSISTANT -->")) {
+                    role = "assistant";
+                    content = body.substring("<!-- APEX_CHAT:v1:ASSISTANT -->".length()).trim();
+                } else if (body.startsWith("<!-- APEX_COMMAND:v1 -->")) {
+                    role = "command";
+                    content = body.substring("<!-- APEX_COMMAND:v1 -->".length()).trim();
+                } else if (body.startsWith("<!-- APEX_SYSTEM:v1 -->")) {
+                    role = "system";
+                    content = body.substring("<!-- APEX_SYSTEM:v1 -->".length()).trim();
+                }
+                if (role == null || content.isEmpty()) continue;
+                JSONObject message = new JSONObject();
+                message.put("id", item.optLong("id"));
+                message.put("role", role);
+                message.put("content", content);
+                message.put("createdAt", item.optString("created_at", ""));
+                messages.put(message);
+            }
+            JSONObject result = new JSONObject();
+            result.put("page", page);
+            result.put("hasMore", comments.length() >= 100);
+            result.put("messages", messages);
+            sendChatEvent("onChatData", result);
+        } catch (Exception e) {
+            sendChatError(e.getMessage());
+        }
+    }
+
+    private void sendChatError(String message) {
+        JSONObject result = new JSONObject();
+        try { result.put("message", message == null ? "Sohbet bağlantısı kurulamadı." : message); }
+        catch (Exception ignored) {}
+        sendChatEvent("onChatError", result);
+    }
+
+    private void sendChatCommentOnWorker(String marker, String content) {
+        try {
+            JSONObject body = new JSONObject();
+            body.put("body", marker + "\\n" + content);
+            String response = githubApiRequest("POST",
+                "https://api.github.com/repos/" + BuildConfig.GITHUB_OWNER + "/" +
+                BuildConfig.GITHUB_REPO + "/issues/" + BuildConfig.GITHUB_ISSUE + "/comments",
+                body);
+            JSONObject created = new JSONObject(response);
+            JSONObject result = new JSONObject();
+            result.put("success", true);
+            result.put("commentId", created.optLong("id"));
+            result.put("message", "Mesaj GitHub'a gönderildi.");
+            sendChatEvent("onChatSendResult", result);
+            fetchChatPageOnWorker(1);
+        } catch (Exception e) {
+            JSONObject result = new JSONObject();
+            try {
+                result.put("success", false);
+                result.put("message", e.getMessage() == null ? "Mesaj gönderilemedi." : e.getMessage());
+            } catch (Exception ignored) {}
+            sendChatEvent("onChatSendResult", result);
+        }
     }
 
     private String displayName(Uri uri) {
@@ -243,6 +380,36 @@ public class MainActivity extends Activity {
                 .putString("host", value).putInt("port", port).commit();
         }
 
+        @JavascriptInterface public void chatFetch(int page) {
+            if (page < 1 || page > 1000) {
+                sendChatError("Geçersiz sohbet sayfası.");
+                return;
+            }
+            chatExecutor.execute(() -> fetchChatPageOnWorker(page));
+        }
+
+        @JavascriptInterface public void chatSend(String message) {
+            String value = message == null ? "" : message.trim();
+            if (value.isEmpty()) { sendChatError("Mesaj boş olamaz."); return; }
+            if (value.length() > 4000) { sendChatError("Mesaj en fazla 4000 karakter olabilir."); return; }
+            chatExecutor.execute(() -> sendChatCommentOnWorker("<!-- APEX_CHAT:v1:USER -->", value));
+        }
+
+        @JavascriptInterface public void chatSendCommand(String command) {
+            String value = command == null ? "" : command.trim();
+            boolean valid = "!ps4 ping".equals(value) || "!ps4 help".equals(value);
+            if (value.startsWith("!ps4 list ") || value.startsWith("!ps4 ls ")) {
+                try {
+                    String prefix = value.startsWith("!ps4 list ") ? "!ps4 list " : "!ps4 ls ";
+                    String safe = FtpClientHelper.safePath(value.substring(prefix.length()).trim());
+                    value = prefix + safe;
+                    valid = true;
+                } catch (Exception ignored) {}
+            }
+            if (!valid) { sendChatError("Bu PS4 komutuna izin verilmiyor."); return; }
+            chatExecutor.execute(() -> sendChatCommentOnWorker("<!-- APEX_COMMAND:v1 -->", value));
+        }
+
         @JavascriptInterface public void ftpTest() {
             ftpExecutor.execute(() -> {
                 FTPClient client = null;
@@ -307,6 +474,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         ftpExecutor.shutdownNow();
+        chatExecutor.shutdownNow();
         if (web != null) {
             web.stopLoading();
             web.destroy();
