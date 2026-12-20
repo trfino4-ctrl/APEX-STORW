@@ -1,0 +1,9 @@
+# APEX STORE package sources
+# Add one entry for each title using: game_id|https://DIRECT-HOST/PACKAGE.pkg
+# The address must serve the raw PKG file (not an HTML page or a download landing page).
+# Supported game IDs:
+# gta5, rdr2, gowr, spiderman2, cyberpunk2077, gt7, eldenring,
+# hogwartslegacy, tlou1, forzahorizon5, resident4, ghosttsushima
+#
+# Example (replace with your own direct HTTPS package URL):
+# gta5|https://example.org/packages/example.pkg
