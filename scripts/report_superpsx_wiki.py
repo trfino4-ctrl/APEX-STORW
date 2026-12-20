@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index Wiki/source-page buttons for SuperPSX entries without collecting file-host download URLs."""
+"""Index Viki/source-page buttons for SuperPSX entries without collecting file-host download URLs."""
 import csv
 import re
 import sys
@@ -66,7 +66,7 @@ def main():
                     label = clean(a.get_text(" ", strip=True))
                     href = urljoin(detail_url, a.get("href", ""))
                     target = (label + " " + href).lower()
-                    if re.search(r"\\bwiki\\b", target):
+                    if re.search(r"\\bviki\\b", target):
                         if href not in wiki:
                             wiki.append(href)
                 # Record only the Wiki destination and presence flag; never extract or save
@@ -81,9 +81,9 @@ def main():
 
     with open("catalog/superpsx-wiki-index.tsv", "w", encoding="utf-8", newline="") as output:
         writer = csv.writer(output, delimiter="\\t", lineterminator="\\n")
-        writer.writerow(["title", "superpsx_detail_page", "wiki_destination", "wiki_status", "wiki_button_count"])
+        writer.writerow(["title", "superpsx_detail_page", "viki_destination", "viki_status", "viki_button_count"])
         writer.writerows(rows)
-    print(f"Wiki index complete: {len(rows)} game pages; {sum(1 for row in rows if row[3] == 'FOUND')} Wiki buttons found.")
+    print(f"Viki index complete: {len(rows)} game pages; {sum(1 for row in rows if row[3] == 'FOUND')} Viki buttons found.")
 
 if __name__ == "__main__":
     main()
