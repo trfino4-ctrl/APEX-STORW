@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <new>
 
 namespace apex::platform {
 
@@ -234,7 +235,7 @@ void Runtime::present() noexcept {
 }
 
 std::uint64_t Runtime::ticks_ms() const noexcept {
-    return static_cast<std::uint64_t>(SDL_GetTicks64());
+    return static_cast<std::uint64_t>(SDL_GetTicks());
 }
 
 float Runtime::delta_seconds() const noexcept {
