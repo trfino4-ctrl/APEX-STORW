@@ -3,7 +3,7 @@
 
 int main(int, char**) {
     if (SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMECONTROLLER) != 0) {
-        std::fprintf(stderr, "SDL_Init failed: %s\\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_Init failed: %s\n", SDL_GetError());
         return 1;
     }
 
@@ -21,7 +21,7 @@ int main(int, char**) {
         1280, 720, SDL_WINDOW_FULLSCREEN
     );
     if (!window) {
-        std::fprintf(stderr, "SDL_CreateWindow failed: %s\\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_CreateWindow failed: %s\n", SDL_GetError());
         if (controller) SDL_GameControllerClose(controller);
         SDL_Quit();
         return 2;
@@ -31,7 +31,7 @@ int main(int, char**) {
         window, -1, SDL_RENDERER_ACCELERATED
     );
     if (!renderer) {
-        std::fprintf(stderr, "SDL_CreateRenderer failed: %s\\n", SDL_GetError());
+        std::fprintf(stderr, "SDL_CreateRenderer failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(window);
         if (controller) SDL_GameControllerClose(controller);
         SDL_Quit();
