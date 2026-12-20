@@ -218,7 +218,7 @@ public class MainActivity extends Activity {
     private void sendChatCommentOnWorker(String marker, String content) {
         try {
             JSONObject body = new JSONObject();
-            body.put("body", marker + "\\n" + content);
+            body.put("body", marker + "\n" + content);
             String response = githubApiRequest("POST",
                 "https://api.github.com/repos/" + BuildConfig.GITHUB_OWNER + "/" +
                 BuildConfig.GITHUB_REPO + "/issues/" + BuildConfig.GITHUB_ISSUE + "/comments",
