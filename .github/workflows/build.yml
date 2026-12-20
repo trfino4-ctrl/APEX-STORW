@@ -118,6 +118,9 @@ jobs:
       - name: Validate owner-supplied authorized PKG links
         run: python3 scripts/validate_authorized_links.py
 
+      - name: Index SuperPSX Wiki destinations
+        run: python3 scripts/report_superpsx_wiki.py
+
       - name: Prepare HTTPS root certificates
         shell: bash
         run: |
@@ -134,6 +137,7 @@ jobs:
             catalog/games.tsv
             catalog/link-validation.tsv
             catalog/downloads.txt
+            catalog/superpsx-wiki-index.tsv
           if-no-files-found: warn
           retention-days: 14
 
