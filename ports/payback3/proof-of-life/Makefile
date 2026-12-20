@@ -1,4 +1,4 @@
-TITLE := APEX PS4 Runtime Test (not Payback 3)
+TITLE := APEX PS4 Platform Foundation Test (not Payback 3)
 VERSION := 01.00
 TITLE_ID := PB3TEST01
 CONTENT_ID := IV0000-PB3TEST01_00-APEXPB3PORTTEST1
@@ -20,17 +20,20 @@ CXXFLAGS := --target=x86_64-pc-freebsd12-elf -fPIC -funwind-tables -c -isysroot 
 LIBS := -lc -lkernel -lc++ -lSceUserService -lSceVideoOut -lSceAudioOut -lScePad -lSceSysmodule -lSceFreeType -lSDL2
 LDFLAGS := -m elf_x86_64 -pie --script $(TOOLCHAIN)/link.x --eh-frame-hdr -L$(TOOLCHAIN)/lib $(LIBS) $(TOOLCHAIN)/lib/crt1.o
 
+SOURCES := main.cpp sdl_runtime.cpp
+OBJECTS := $(addprefix $(BUILD_DIR)/,$(SOURCES:.cpp=.o))
+
 .PHONY: all clean validate
 all: $(CONTENT_ID).pkg
 
 $(BUILD_DIR):
 	mkdir -p $@
 
-$(BUILD_DIR)/main.o: main.cpp | $(BUILD_DIR)
+$(BUILD_DIR)/%.o: %.cpp platform.hpp | $(BUILD_DIR)
 	$(CCX) $(CXXFLAGS) -o $@ $<
 
-eboot.bin: $(BUILD_DIR)/main.o
-	$(LD) -o $(BUILD_DIR)/apex_ps4_runtime_test.elf $< $(LDFLAGS)
+eboot.bin: $(OBJECTS)
+	$(LD) -o $(BUILD_DIR)/apex_ps4_runtime_test.elf $^ $(LDFLAGS)
 	$(CREATE_FSELF) -in=$(BUILD_DIR)/apex_ps4_runtime_test.elf -out=$(BUILD_DIR)/apex_ps4_runtime_test.oelf --eboot eboot.bin --paid 0x3800000000000011
 
 sce_sys/param.sfo: Makefile
