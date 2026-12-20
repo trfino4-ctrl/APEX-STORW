@@ -29,6 +29,7 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
     private static final int PICK_UPLOAD = 2101;
     private static final int PICK_DOWNLOAD = 2102;
+    private static final int PICK_PHONE_FOLDER = 2103;
 
     private WebView web;
     private final ExecutorService ftpExecutor = Executors.newSingleThreadExecutor();
@@ -415,6 +416,30 @@ public class MainActivity extends Activity {
                 getSharedPreferences("secure", MODE_PRIVATE).edit().putBoolean("active", false).apply();
                 syncState();
             });
+        }
+
+        @JavascriptInterface public void choosePhoneFolder() {
+            runOnUiThread(() -> {
+                try {
+                    Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION |
+                        Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+                    startActivityForResult(intent, PICK_PHONE_FOLDER);
+                } catch (Exception e) {
+                    JSONObject result = new JSONObject();
+                    try { result.put("success", false); result.put("message", e.getMessage()); } catch (Exception ignored) {}
+                    sendFtpEvent("onPhoneFolderSelected", result);
+                }
+            });
+        }
+
+        @JavascriptInterface public boolean hasPhoneFolderPermission() {
+            String uri = getSharedPreferences("phone_access", MODE_PRIVATE).getString("tree_uri", "");
+            if (uri.isEmpty()) return false;
+            for (android.content.UriPermission permission : getContentResolver().getPersistedUriPermissions()) {
+                if (permission.getUri().toString().equals(uri) && permission.isReadPermission()) return true;
+            }
+            return false;
         }
 
         @JavascriptInterface public String getFtpHost() {
