@@ -6,7 +6,10 @@ import android.os.Bundle;
 import android.content.Intent;
 import android.content.ClipData;
 import android.content.ClipboardManager;
-import android.net.Uri;
+import android.webkit.WebView;
+import android.webkit.WebSettings;
+import android.webkit.WebViewClient;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -14,6 +17,8 @@ import org.json.JSONObject;
 
 public class AuthActivity extends Activity {
     private volatile boolean cancelled=false;
+    private AlertDialog loginDialog;
+
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         if(!TokenStore.load(this).isEmpty()&&!TokenStore.login(this).isEmpty()){
@@ -21,12 +26,46 @@ public class AuthActivity extends Activity {
         }
         new Thread(()->authenticate()).start();
     }
+
+    private void showGitHubInsideApp(){
+        WebView browser=new WebView(this);
+        browser.setBackgroundColor(0xFFFFFFFF);
+        WebSettings settings=browser.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setSupportZoom(true);
+        settings.setBuiltInZoomControls(true);
+        settings.setDisplayZoomControls(false);
+        browser.setWebViewClient(new WebViewClient());
+        browser.loadUrl("https://github.com/login/device");
+
+        LinearLayout layout=new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.addView(browser,new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,0,1f));
+        int height=(int)(getResources().getDisplayMetrics().density*560);
+        browser.setLayoutParams(new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,height));
+
+        loginDialog=new AlertDialog.Builder(this)
+            .setTitle("GitHub — uygulama içi giriş")
+            .setView(browser)
+            .setPositiveButton("Giriş ekranını kapat", (d,w)->{})
+            .setOnCancelListener(d->{})
+            .create();
+        loginDialog.show();
+        loginDialog.getWindow().setLayout(
+            (int)(getResources().getDisplayMetrics().widthPixels*0.96),
+            (int)(getResources().getDisplayMetrics().heightPixels*0.86));
+    }
+
     private void authenticate(){
         try{
             HttpURLConnection c=(HttpURLConnection)new URL("https://github.com/login/device/code").openConnection();
             c.setRequestMethod("POST");c.setDoOutput(true);
             c.setRequestProperty("Accept","application/json");
             c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
+            c.setConnectTimeout(15000);c.setReadTimeout(15000);
             c.getOutputStream().write(("client_id="+BuildConfig.GITHUB_CLIENT_ID+"&scope=public_repo").getBytes("UTF-8"));
             JSONObject j=new JSONObject(new String(c.getInputStream().readAllBytes(),"UTF-8"));c.disconnect();
             String code=j.getString("user_code"),device=j.getString("device_code");
@@ -35,11 +74,12 @@ public class AuthActivity extends Activity {
             runOnUiThread(()->{
                 ClipboardManager cb=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
                 cb.setPrimaryClip(ClipData.newPlainText("GitHub doğrulama kodu",code));
-                Toast.makeText(this,"GitHub kodu panoya kopyalandı.",Toast.LENGTH_SHORT).show();
-                new AlertDialog.Builder(this).setTitle("GitHub ile bağlantı")
-                    .setMessage("GitHub sayfasında bu kodu gir:\n\n"+code)
-                    .setPositiveButton("GitHub'ı aç",(d,w)->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/login/device"))))
-                    .setNegativeButton("İptal",(d,w)->{cancelled=true;finish();}).setOnCancelListener(d->{cancelled=true;finish();}).show();
+                Toast.makeText(this,"Kod panoya kopyalandı. Giriş bu uygulamanın içinde açılacak.",Toast.LENGTH_LONG).show();
+                new AlertDialog.Builder(this).setTitle("GitHub bağlantısı")
+                    .setMessage("Kod otomatik panoya kopyalandı:\n\n"+code+"\n\nGitHub girişini uygulama içinde aç.")
+                    .setPositiveButton("Uygulama içinde aç",(d,w)->showGitHubInsideApp())
+                    .setNegativeButton("İptal",(d,w)->{cancelled=true;finish();})
+                    .setOnCancelListener(d->{cancelled=true;finish();}).show();
             });
             while(System.currentTimeMillis()<expires&&!cancelled){
                 Thread.sleep(interval*1000L);
@@ -47,9 +87,11 @@ public class AuthActivity extends Activity {
                 p.setRequestMethod("POST");p.setDoOutput(true);
                 p.setRequestProperty("Accept","application/json");
                 p.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
+                p.setConnectTimeout(15000);p.setReadTimeout(15000);
                 String q="client_id="+BuildConfig.GITHUB_CLIENT_ID+"&device_code="+device+"&grant_type=urn:ietf:params:oauth:grant-type:device_code";
                 p.getOutputStream().write(q.getBytes("UTF-8"));
-                JSONObject r=new JSONObject(new String((p.getResponseCode()<400?p.getInputStream():p.getErrorStream()).readAllBytes(),"UTF-8"));
+                int status=p.getResponseCode();
+                JSONObject r=new JSONObject(new String((status<400?p.getInputStream():p.getErrorStream()).readAllBytes(),"UTF-8"));
                 p.disconnect();
                 if(r.has("access_token")){
                     String token=r.getString("access_token");
@@ -57,6 +99,7 @@ public class AuthActivity extends Activity {
                     if(login.isEmpty())throw new Exception("GitHub hesabı doğrulanamadı.");
                     TokenStore.save(this,token,login);
                     runOnUiThread(()->{
+                        if(loginDialog!=null&&loginDialog.isShowing())loginDialog.dismiss();
                         Toast.makeText(this,"@"+login+" hesabı bağlandı.",Toast.LENGTH_LONG).show();
                         startForegroundService(new Intent(this,BridgeService.class));finish();
                     });
@@ -66,17 +109,31 @@ public class AuthActivity extends Activity {
                 if("slow_down".equals(error))interval+=5;
                 else if(!"authorization_pending".equals(error))throw new Exception("GitHub giriş hatası: "+error);
             }
-            if(!cancelled)runOnUiThread(()->{Toast.makeText(this,"GitHub bağlantısı tamamlanmadı. Tekrar deneyebilirsin.",Toast.LENGTH_LONG).show();finish();});
-        }catch(Exception e){if(!cancelled)runOnUiThread(()->{Toast.makeText(this,"Bağlantı hatası: "+e.getMessage(),Toast.LENGTH_LONG).show();finish();});}
+            if(!cancelled)runOnUiThread(()->{
+                Toast.makeText(this,"GitHub onayı zaman aşımına uğradı. Yeniden dene.",Toast.LENGTH_LONG).show();
+                finish();
+            });
+        }catch(Exception e){
+            if(!cancelled)runOnUiThread(()->{
+                Toast.makeText(this,"Bağlantı hatası: "+e.getMessage(),Toast.LENGTH_LONG).show();
+                finish();
+            });
+        }
     }
+
     private String verifyToken(String token)throws Exception{
         HttpURLConnection c=(HttpURLConnection)new URL("https://api.github.com/user").openConnection();
         c.setRequestProperty("Authorization","Bearer "+token);
         c.setRequestProperty("Accept","application/vnd.github+json");
-        c.setConnectTimeout(10000);c.setReadTimeout(10000);
+        c.setConnectTimeout(15000);c.setReadTimeout(15000);
         if(c.getResponseCode()!=200){c.disconnect();return "";}
         JSONObject user=new JSONObject(new String(c.getInputStream().readAllBytes(),"UTF-8"));
         c.disconnect();return user.optString("login","");
     }
-    @Override protected void onDestroy(){cancelled=true;super.onDestroy();}
+
+    @Override protected void onDestroy(){
+        cancelled=true;
+        if(loginDialog!=null&&loginDialog.isShowing())loginDialog.dismiss();
+        super.onDestroy();
+    }
 }
