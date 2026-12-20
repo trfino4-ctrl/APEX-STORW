@@ -102,6 +102,21 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
 .empty{padding:42px 18px;text-align:center;color:#8b8b8b;font-size:13px;line-height:1.6}
 .status{flex-shrink:0;min-height:36px;padding:9px 15px;border-top:1px solid #242424;color:#929292;font-size:11px;background:#0d0d0d}
 .status.ok{color:#59d891}.status.error{color:#ff7c8c}
+.url-transfer{flex-shrink:0;margin:0 12px 10px;padding:11px;border:1px solid #30272a;border-radius:12px;background:#100d0e}
+.url-label{display:block;color:#e4cdd1;font-size:10px;font-weight:900;letter-spacing:.7px;margin:0 0 7px}
+.url-row{display:flex;gap:7px;min-width:0}
+#pkgUrlInput{flex:1;min-width:0;border:1px solid #383033;border-radius:9px;background:#080808;color:#fff;padding:11px 9px;font-size:11px;outline:none}
+#pkgUrlInput:focus{border-color:#9c2538}
+#pkgUrlSend{flex-shrink:0;border:1px solid #d21b35;border-radius:9px;background:#a90f25;color:#fff;padding:0 12px;font-size:10px;font-weight:900}
+#pkgUrlSend:disabled{opacity:.45}
+.url-note{margin-top:7px;color:#8f8587;font-size:9px;line-height:1.45}
+.pkg-progress{margin-top:10px}
+.pkg-progress[hidden]{display:none}
+.pkg-progress-track{height:7px;overflow:hidden;border-radius:9px;background:#292326}
+#pkgProgressBar{height:100%;width:0;background:#ed1732;transition:width .18s ease}
+.pkg-progress-meta{display:flex;justify-content:space-between;gap:8px;margin-top:6px;color:#c9bfc1;font-size:9px}
+#pkgProgressLabel{min-width:0;overflow-wrap:anywhere;line-height:1.4}
+#pkgProgressPercent{flex-shrink:0;font-weight:900;color:#fff}
 @media(prefers-reduced-motion:reduce){#power{animation:none;transition:none}}
 </style>
 </head>
@@ -168,6 +183,18 @@ button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparen
   <button class="tool" id="testFtp">BAĞLANTI TESTİ</button>
   <button class="tool primary" id="upload">＋ YÜKLE</button>
  </div>
+ <div class="url-transfer">
+  <label class="url-label" for="pkgUrlInput">DOĞRUDAN LİNK İLE PKG GÖNDER</label>
+  <div class="url-row">
+   <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sunucu/dosya.pkg">
+   <button id="pkgUrlSend" type="button">PS4'E GÖNDER</button>
+  </div>
+  <div class="url-note">PKG telefona kaydedilmeden doğrudan PS4 /data/pkg/ klasörüne aktarılır. HTTPS ve .pkg uzantılı doğrudan dosya bağlantısı gerekir.</div>
+  <div class="pkg-progress" id="pkgProgress" hidden>
+   <div class="pkg-progress-track"><div id="pkgProgressBar"></div></div>
+   <div class="pkg-progress-meta"><span id="pkgProgressLabel">Hazır</span><span id="pkgProgressPercent">0%</span></div>
+  </div>
+ </div>
  <div class="list-head"><span>İSİM</span><span id="itemCount">0 ÖĞE</span></div>
  <div class="file-list" id="fileList"><div class="empty">PS4 FTP klasörleri yükleniyor...</div></div>
  <div class="status" id="ftpStatus">FTP bağlantısı hazırlanıyor.</div>
@@ -191,6 +218,12 @@ const settingsOverlay=document.getElementById('settingsOverlay');
 const ftpHostInput=document.getElementById('ftpHostInput');
 const ftpPortInput=document.getElementById('ftpPortInput');
 const ftpEndpoint=document.getElementById('ftpEndpoint');
+const pkgUrlInput=document.getElementById('pkgUrlInput');
+const pkgUrlSend=document.getElementById('pkgUrlSend');
+const pkgProgress=document.getElementById('pkgProgress');
+const pkgProgressBar=document.getElementById('pkgProgressBar');
+const pkgProgressLabel=document.getElementById('pkgProgressLabel');
+const pkgProgressPercent=document.getElementById('pkgProgressPercent');
 const chat=document.getElementById('chat');
 const chatMessages=document.getElementById('chatMessages');
 const chatInput=document.getElementById('chatInput');
@@ -410,6 +443,42 @@ window.onFtpTransfer=data=>{
   setFtpStatus(data.message,'');
  }
 };
+
+window.onFtpUrlTransfer=data=>{
+ pkgProgress.hidden=false;
+ const moved=Number(data.transferredBytes)||0;
+ const total=Number(data.totalBytes)||-1;
+ const percent=Number(data.percent);
+ if(data.success){
+  pkgProgressBar.style.width='100%';
+  pkgProgressPercent.textContent='100%';
+  pkgProgressLabel.textContent=data.message||'PKG PS4’e aktarıldı.';
+  setFtpStatus(data.message||'PKG aktarımı tamamlandı.','ok');
+  setFtpConnected(true);
+ }else{
+  if(percent>=0){
+   pkgProgressBar.style.width=Math.max(0,Math.min(100,percent))+'%';
+   pkgProgressPercent.textContent=percent+'%';
+  }else{
+   pkgProgressPercent.textContent=total>0?Math.round(moved/total*100)+'%':formatSize(moved);
+  }
+  pkgProgressLabel.textContent=(data.message||'PKG aktarılıyor...')+
+   (total>0?' · '+formatSize(moved)+' / '+formatSize(total):' · '+formatSize(moved));
+  setFtpStatus(data.message||'PKG aktarılıyor...');
+ }
+ if(data.finished){
+  pkgUrlSend.disabled=false;
+  if(!data.success){
+   pkgProgressLabel.textContent=data.message||'PKG aktarımı başarısız.';
+   pkgProgressPercent.textContent='HATA';
+   setFtpStatus(data.message||'PKG aktarımı başarısız.','error');
+  }else{
+   pkgUrlInput.value='';
+   currentDirectory='/data/pkg';
+   currentPath.textContent=currentDirectory;
+  }
+ }
+};
 function openExplorer(){
  explorer.classList.add('visible');
  loadDirectory('/');
@@ -465,6 +534,31 @@ document.getElementById('testFtp').addEventListener('click',()=>{
 document.getElementById('upload').addEventListener('click',()=>{
  setFtpStatus('Yüklenecek dosyayı seç...');
  window.ApexBridge.ftpChooseUpload(currentDirectory);
+});
+
+pkgUrlSend.addEventListener('click',()=>{
+ const source=pkgUrlInput.value.trim();
+ if(!source){
+  setFtpStatus('Önce doğrudan PKG indirme bağlantısını gir.','error');
+  pkgUrlInput.focus();return;
+ }
+ if(!/^https:\/\//i.test(source)){
+  setFtpStatus('Güvenlik için yalnızca HTTPS bağlantıları kabul edilir.','error');
+  pkgUrlInput.focus();return;
+ }
+ if(!window.ApexBridge){
+  setFtpStatus('Android FTP köprüsü bulunamadı.','error');return;
+ }
+ pkgUrlSend.disabled=true;
+ pkgProgress.hidden=false;
+ pkgProgressBar.style.width='0%';
+ pkgProgressPercent.textContent='...';
+ pkgProgressLabel.textContent='Bağlantı kontrol ediliyor...';
+ setFtpStatus('PKG bağlantısı açılıyor...');
+ window.ApexBridge.ftpUploadPkgFromUrl(source);
+});
+pkgUrlInput.addEventListener('keydown',event=>{
+ if(event.key==='Enter'){event.preventDefault();pkgUrlSend.click();}
 });
 window.handleAndroidBack=()=>{
  if(chat.classList.contains('visible')){closeChat();return true;}
