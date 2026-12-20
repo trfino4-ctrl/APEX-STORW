@@ -1,4 +1,4 @@
-name: Payback 3 native PS4 proof of life
+name: Payback 3 PS4 platform foundation diagnostic (not the game)
 
 on:
   push:
@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/payback3-proof.yml"
       - "ports/payback3/proof-of-life/**"
+      - "ports/payback3/real-port/**"
   workflow_dispatch:
 
 permissions:
@@ -90,7 +91,7 @@ jobs:
           echo "OO_PS4_TOOLCHAIN=$TOOLCHAIN" >> "$GITHUB_ENV"
           echo "$TOOLCHAIN/bin/linux" >> "$GITHUB_PATH"
 
-      - name: Build native diagnostic PKG
+      - name: Build native PS4 platform foundation diagnostic PKG (not Payback 3)
         shell: bash
         run: |
           set -euo pipefail
@@ -105,10 +106,10 @@ jobs:
           sha256sum "IV0000-PB3TEST01_00-APEXPB3PORTTEST1.pkg" eboot.bin > build-manifest.txt
           cat build-manifest.txt
 
-      - name: Upload validated diagnostic package
+      - name: Upload validated diagnostic package (not the game)
         uses: actions/upload-artifact@v4
         with:
-          name: PAYBACK3-PS4-PROOF-OF-LIFE-TEST-ONLY
+          name: APEX-PS4-PLATFORM-FOUNDATION-DIAGNOSTIC-NOT-PAYBACK3
           path: |
             ports/payback3/proof-of-life/IV0000-PB3TEST01_00-APEXPB3PORTTEST1.pkg
             ports/payback3/proof-of-life/eboot.bin
