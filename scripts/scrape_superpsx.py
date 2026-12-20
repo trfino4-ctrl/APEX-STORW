@@ -84,7 +84,7 @@ def parse_page(html, page_url):
             continue
         seen.add(key)
         results.append({"title": title, "link": key, "image": image, "excerpt": excerpt})
-    next_link = soup.select_one("a.next, a[rel='next'], .pagenavi-item.next a, a[class*='next']")
+    next_link = soup.select_one(".next, a[rel='next'], .pagenavi-item.next a, a[class*='next']")
     return results, bool(next_link)
 
 def download_cover(url, destination):
