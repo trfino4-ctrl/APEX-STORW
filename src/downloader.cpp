@@ -52,7 +52,7 @@ struct HttpSession {
             std::fclose(file);
             return false;
         }
-        std::string bundle(static_cast<size_t>(fileSize), '\\0');
+        std::string bundle(static_cast<size_t>(fileSize), '\0');
         const size_t read = std::fread(&bundle[0], 1, bundle.size(), file);
         std::fclose(file);
         if (read != bundle.size()) return false;
@@ -64,7 +64,7 @@ struct HttpSession {
             const size_t end = bundle.find(endMarker, cursor);
             if (end == std::string::npos) break;
             size_t after = end + endMarker.size();
-            while (after < bundle.size() && (bundle[after] == '\\r' || bundle[after] == '\\n'))
+            while (after < bundle.size() && (bundle[after] == '\r' || bundle[after] == '\n'))
                 ++after;
             caPem.emplace_back(bundle.substr(cursor, after - cursor));
             cursor = after;
