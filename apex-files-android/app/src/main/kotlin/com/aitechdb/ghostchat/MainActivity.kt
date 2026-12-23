@@ -25,7 +25,6 @@ class MainActivity : Activity() {
     private external fun quick_tunnel_start(port: Int): Long
     private external fun quick_tunnel_url(ctx: Long): String?
     private external fun quick_tunnel_stop(ctx: Long)
-    private external fun initRustlsPlatformVerifier(context: Context)
 
     private var tunnel: Long = 0L
     private lateinit var status: TextView
@@ -44,7 +43,6 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(8, 9, 13)
         System.loadLibrary("qttunnel")
         System.loadLibrary("qttunnel_jni")
-        initRustlsPlatformVerifier(this)
         buildInterface()
     }
 
