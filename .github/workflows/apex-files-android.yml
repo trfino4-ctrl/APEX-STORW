@@ -63,7 +63,7 @@ jobs:
             cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" "$GITHUB_WORKSPACE/apex-files-android/THIRD_PARTY_NOTICES.md"
           fi
           file "$DEST/libqttunnel.so"
-- uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.13"
       - name: Build APK
