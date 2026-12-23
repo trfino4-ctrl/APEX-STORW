@@ -540,6 +540,24 @@ public class MainActivity extends Activity {
                 sendPkgUrlTransferEvent(0, -1, false, true, "Doğrudan HTTPS .pkg indirme bağlantısı gir.");
                 return;
             }
+            boolean githubArtifact = value.matches("(?i)^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/[0-9]+/artifacts/[0-9]+/?(?:\\?.*)?$");
+            if (githubArtifact) {
+                ftpExecutor.execute(() -> {
+                    try {
+                        sendPkgUrlTransferEvent(0, -1, false, false, "GitHub Actions artifact doğrulanıyor ve ZIP içindeki PKG aranıyor...");
+                        String remotePath = GithubArtifactHelper.uploadArtifactPkg(
+                            MainActivity.this, value,
+                            (transferred, total) -> sendPkgUrlTransferEvent(
+                                transferred, total, false, false, "GitHub artifact içindeki PKG PS4'e aktarılıyor..."));
+                        sendPkgUrlTransferEvent(-1, -1, true, true, "Tamamlandı: " + remotePath);
+                        ftpListOnWorker("/data/pkg");
+                    } catch (Exception e) {
+                        sendPkgUrlTransferEvent(0, -1, false, true,
+                            e.getMessage() == null ? "GitHub artifact aktarımı başarısız." : e.getMessage());
+                    }
+                });
+                return;
+            }
             if (Build.VERSION.SDK_INT >= 34) {
                 try {
                     PkgTransferJobService.schedule(MainActivity.this, value);
