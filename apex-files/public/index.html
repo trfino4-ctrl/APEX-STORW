@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX FILES</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08090d;color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+header{height:75px;border-bottom:1px solid #20212a;display:flex;align-items:center;justify-content:space-between;padding:0 7%}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}.logo span{color:#a855f7}.status{color:#aaa;font-size:12px}
+main{max-width:1050px;margin:55px auto;padding:0 22px}.hero{text-align:center;margin-bottom:35px}
+.hero h1{font-size:42px;margin:0 0 12px}.hero h1 span{color:#a855f7}.hero p,.hint{color:#888;font-size:14px}
+.upload{border:1px dashed #7136a0;background:#12101a;border-radius:20px;padding:48px 20px;text-align:center;transition:.2s}
+.upload:hover,.upload.drag{background:#1b1426;border-color:#c084fc}.upload-icon{font-size:48px;margin-bottom:15px}
+.upload h2{font-size:20px}.upload p{color:#888;font-size:13px}.btn{background:#a855f7;color:white;border:0;border-radius:10px;padding:13px 22px;font-weight:bold;cursor:pointer}
+.btn:hover{background:#9333ea}.btn:disabled{opacity:.55;cursor:wait}input[type=file]{display:none}
+.panel{margin-top:30px;background:#111218;border:1px solid #252631;border-radius:17px;padding:22px}
+.panel-head{display:flex;justify-content:space-between;align-items:center}.panel h3{margin:0;font-size:17px}.count{color:#aaa;font-size:12px}
+.file{display:flex;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #252631}.file:last-child{border:0}
+.file-icon{width:43px;height:43px;background:#21172d;border-radius:11px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.file-info{flex:1;min-width:0}.file-name{font-size:14px;overflow-wrap:anywhere}.file-size{color:#777;font-size:11px;margin-top:5px}
+.small{border:1px solid #34313e;background:#191820;color:white;border-radius:8px;padding:9px;cursor:pointer}.small:hover{border-color:#a855f7}
+.empty{text-align:center;padding:35px;color:#777;font-size:13px}.share{margin-top:25px;padding:22px;border-radius:15px;background:linear-gradient(120deg,#21142f,#11121a);border:1px solid #51316c}
+.share h3{margin:0 0 8px}.share p{color:#999;font-size:12px}.share-row{display:flex;gap:9px;margin-top:15px}
+.share input{flex:1;min-width:0;background:#090a0f;border:1px solid #33313c;color:white;border-radius:9px;padding:12px}
+#message{min-height:16px}footer{text-align:center;color:#555;font-size:11px;padding:40px}
+@media(max-width:600px){.hero h1{font-size:31px}header{padding:0 20px}main{margin-top:35px}.upload{padding:35px 12px}.share-row{flex-direction:column}}
+</style></head>
+<body>
+<header><div class="logo">APEX <span>FILES</span></div><div class="status" id="status">● BAĞLANIYOR</div></header>
+<main>
+<div class="hero"><h1>Dosyalarını <span>Paylaş.</span></h1><p>Yükle, bağlantını paylaş ve herkesin dosya eklemesine izin ver.</p></div>
+<div class="upload" id="drop"><div class="upload-icon">☁️</div><h2>Dosyalarını buraya bırak</h2><p>Birden fazla dosya seçebilirsin. Yüklemeler sunucuya kaydedilir.</p>
+<button class="btn" id="choose">+ Dosya Seç</button><input type="file" id="fileInput" multiple></div>
+<div class="panel"><div class="panel-head"><h3>Ortak dosyalar</h3><span class="count" id="count">YÜKLENİYOR</span></div><div id="files"><div class="empty">Dosyalar alınıyor…</div></div></div>
+<div class="share"><h3>🔗 Ortak paylaşım bağlantısı</h3><p>Bu adresi paylaş. Bağlantıyı açan herkes dosyaları görebilir, indirebilir ve yeni dosya yükleyebilir.</p>
+<div class="share-row"><input id="shareUrl" readonly><button class="btn" id="copy">Bağlantıyı Kopyala</button></div><p id="message" role="status"></p></div>
+</main><footer>APEX FILES © 2026 — YOUR FILES, YOUR SPACE.</footer>
+<script>
+const input=document.getElementById('fileInput'),drop=document.getElementById('drop'),message=document.getElementById('message');
+document.getElementById('shareUrl').value=location.origin+location.pathname;
+document.getElementById('choose').onclick=()=>input.click();
+document.getElementById('copy').onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById('shareUrl').value);message.textContent='Bağlantı kopyalandı.'}catch{message.textContent='Bağlantı: '+document.getElementById('shareUrl').value}};
+function formatSize(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';if(n<1073741824)return(n/1048576).toFixed(1)+' MB';return(n/1073741824).toFixed(2)+' GB'}
+function el(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node}
+async function refresh(){try{const r=await fetch('/api/files');if(!r.ok)throw Error('Sunucu yanıt vermedi');const data=await r.json();const box=document.getElementById('files');box.replaceChildren();document.getElementById('count').textContent=data.files.length+' DOSYA';if(!data.files.length)box.append(el('div','empty','Henüz dosya eklenmedi.'));for(const f of data.files){const row=el('div','file'),ico=el('div','file-icon','📄'),info=el('div','file-info'),name=el('div','file-name',f.name),size=el('div','file-size',formatSize(f.size)),a=el('a','small','↓ İndir');a.href=f.downloadUrl;a.download=f.name;info.append(name,size);row.append(ico,info,a);box.append(row)}document.getElementById('status').textContent='● SUNUCU BAĞLI'}catch(e){document.getElementById('status').textContent='● SUNUCU BEKLENİYOR';document.getElementById('count').textContent='BAĞLANTI YOK';document.getElementById('files').replaceChildren(el('div','empty','Sunucu henüz başlatılmadı veya bağlantı kurulamadı.'))}}
+async function sendFile(file){const body=new FormData();body.append('file',file);const r=await fetch('/api/files',{method:'POST',body});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||'Yükleme başarısız');}
+async function upload(list){const files=[...list];if(!files.length)return;const btn=document.getElementById('choose');btn.disabled=true;let done=0;try{for(const file of files){message.textContent='Yükleniyor: '+file.name;await sendFile(file);done++}message.textContent=done+' dosya sunucuya yüklendi.';await refresh()}catch(e){message.textContent='Hata: '+e.message+' ('+done+'/'+files.length+' tamamlandı)';await refresh()}finally{btn.disabled=false;input.value=''}}
+input.onchange=e=>upload(e.target.files);drop.ondragover=e=>{e.preventDefault();drop.classList.add('drag')};drop.ondragleave=()=>drop.classList.remove('drag');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('drag');upload(e.dataTransfer.files)};
+refresh();setInterval(refresh,15000);
+</script></body></html>
