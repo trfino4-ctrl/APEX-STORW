@@ -126,7 +126,7 @@ class MainActivity : Activity() {
         link = label("Sunucuyu başlattığında bağlantı burada görünür", 12f, Color.rgb(190, 174, 245), false).apply {
             setPadding(dp(11), dp(13), dp(11), dp(13))
             background = rounded(intArrayOf(Color.rgb(23, 25, 35)), 10)
-            textIsSelectable = true
+            setTextIsSelectable(true)
         }
         urlCard.addView(link, LinearLayout.LayoutParams(-1, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(12) })
         val copy = TextView(this).apply {
