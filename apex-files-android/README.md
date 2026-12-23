@@ -13,3 +13,8 @@ GitHub Actions workflow: **APEX FILES Android APK**. It builds arm64-v8a only, u
 - Public uploads are open to anyone who has the link. Do not share sensitive files. There is no public-user quota/authentication in this first build.
 - Cloudflare Quick Tunnels are best-effort development tunnels, not guaranteed permanent hosting.
 - The tunnel implementation is GPL-3.0; see LICENSE. The embedded Rust client has its own MIT/Apache notices in NOTICE.
+
+
+## Launch interface
+
+The Android launcher uses the native APEX FILES interface. Its start and stop controls call the foreground `ServerService` (NanoHTTPD on port 8765) and the bundled Quick Tunnel JNI library. The public URL is displayed only after the tunnel library returns a URL; this is not a simulated HTML-only toggle.
