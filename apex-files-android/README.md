@@ -17,4 +17,4 @@ GitHub Actions workflow: **APEX FILES Android APK**. It builds arm64-v8a only, u
 
 ## Launch interface
 
-The Android launcher uses the native APEX FILES interface. Its start and stop controls call the foreground `ServerService` (NanoHTTPD on port 8765) and the bundled Quick Tunnel JNI library. The public URL is displayed only after the tunnel library returns a URL; this is not a simulated HTML-only toggle.
+The Android launcher uses the native APEX FILES interface. The launcher link label uses the Android TextView selection API. Its start and stop controls call the foreground `ServerService` (NanoHTTPD on port 8765) and the bundled Quick Tunnel JNI library. The public URL is displayed only after the tunnel library returns a URL; this is not a simulated HTML-only toggle.
