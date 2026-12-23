@@ -1,0 +1,46 @@
+name: APEX FILES Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "apex-files-android/**"
+      - ".github/workflows/apex-files-android.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v3
+      - name: Install Android NDK and CMake
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+      - name: Build Android Quick Tunnel native library
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_SDK_ROOT }}/ndk/27.2.12479018
+        run: |
+          git clone --depth 1 https://github.com/ai-tech-db/cloudflare-quick-tunnel-android.git "$RUNNER_TEMP/qtt"
+          mkdir -p apex-files-android/app/src/main/jniLibs/arm64-v8a
+          cargo ndk -t arm64-v8a -o apex-files-android/app/src/main/jniLibs build --manifest-path "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/Cargo.toml" --release
+          cp "$RUNNER_TEMP/qtt/LICENSE" apex-files-android/LICENSE
+          cp "$RUNNER_TEMP/qtt/NOTICE" apex-files-android/NOTICE
+          cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" apex-files-android/THIRD_PARTY_NOTICES.md
+          cp apex-files-android/app/src/main/jniLibs/libdl_cloudflare_quick_tunnel_v2.so apex-files-android/app/src/main/jniLibs/arm64-v8a/libqttunnel.so
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build APK
+        working-directory: apex-files-android
+        run: gradle --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: APEX-FILES-SERVER-APK
+          path: apex-files-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
