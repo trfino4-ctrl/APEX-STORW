@@ -1,12 +1,15 @@
-name: Build APEX LINK APK
+name: Build APEX FILES APK
+
 on:
   workflow_dispatch:
   push:
     paths:
       - 'bridge/android-app/**'
       - '.github/workflows/android-bridge.yml'
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,17 +21,49 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
         with:
-          # The old "tools" SDK package was removed from current Android SDK repositories.
-          # Install only the packages needed by this project.
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - name: Install Android NDK and CMake
+        run: sdkmanager "ndk;27.2.12479018" "cmake;3.22.1"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+      - name: Build Cloudflare Quick Tunnel library
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
+        run: |
+          set -euxo pipefail
+          git init "$RUNNER_TEMP/qtt"
+          git -C "$RUNNER_TEMP/qtt" remote add origin https://github.com/ai-tech-db/cloudflare-quick-tunnel-android.git
+          git -C "$RUNNER_TEMP/qtt" fetch --depth 1 origin 485e881417e96dad8675ad51cedc880c371d9fd7
+          git -C "$RUNNER_TEMP/qtt" checkout --detach FETCH_HEAD
+          cd "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2"
+          test -f Cargo.toml
+          NDK_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
+          test -x "$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
+          export ANDROID_NDK_HOME
+          export CC_aarch64_linux_android="$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
+          export AR_aarch64_linux_android="$NDK_TOOLCHAIN/llvm-ar"
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
+          cargo build --target aarch64-linux-android --release
+          TARGET_DIR="$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/target/aarch64-linux-android/release"
+          SO="$TARGET_DIR/libdl_cloudflare_quick_tunnel_v2.so"
+          if [ ! -s "$SO" ]; then
+            SO="$(find "$TARGET_DIR" -maxdepth 3 -type f -name '*.so' -print -quit)"
+          fi
+          test -n "$SO" && test -s "$SO"
+          DEST="$GITHUB_WORKSPACE/bridge/android-app/app/src/main/jniLibs/arm64-v8a"
+          mkdir -p "$DEST"
+          install -m 0644 "$SO" "$DEST/libqttunnel.so"
+          file "$DEST/libqttunnel.so"
       - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
       - name: Build debug APK
         working-directory: bridge/android-app
-        run: |
-          gradle --no-daemon assembleDebug
+        run: gradle --no-daemon :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: APEX-LINK-APK
+          name: APEX-FILES-APK
           path: bridge/android-app/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

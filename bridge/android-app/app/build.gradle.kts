@@ -3,24 +3,28 @@ plugins { id("com.android.application") }
 android {
     namespace = "com.apex.bridge"
     compileSdk = 35
+    ndkVersion = "27.2.12479018"
+
     defaultConfig {
         applicationId = "com.apex.bridge"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "3.0"
-        buildConfigField("String", "GITHUB_CLIENT_ID", "\"Ov23limeHAjVr7F2hHRF\"")
-        buildConfigField("String", "GITHUB_OWNER", "\"trfino4-ctrl\"")
-        buildConfigField("String", "GITHUB_REPO", "\"APEX-STORW\"")
-        buildConfigField("int", "GITHUB_ISSUE", "1")
-        buildConfigField("int", "GITHUB_ALLOWED_APP_ID", "1144995")
-        buildConfigField("String", "GITHUB_ALLOWED_APP_SLUG", "\"chatgpt-codex-connector\"")
-        buildConfigField("String", "PS4_HOST", "\"192.168.1.186\"")
-        buildConfigField("int", "PS4_PORT", "2121")
+        versionCode = 16
+        versionName = "4.0.0"
+        ndk { abiFilters += listOf("arm64-v8a") }
     }
-    buildFeatures { buildConfig = true }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
 }
 dependencies {
-    implementation("androidx.security:security-crypto:1.1.0-alpha06")
-    implementation("commons-net:commons-net:3.13.0")
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
 }

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>APEX FILES · Paylaşılan Dosyalar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:24px 16px 40px;background:radial-gradient(ellipse at 50% 0,#2b1d48,#090711 65%);color:#f5f0ff;font:15px system-ui,Arial,sans-serif}.wrap{max-width:760px;margin:auto}header{display:flex;align-items:center;gap:12px;margin:8px 0 28px}.mark{width:42px;height:42px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(145deg,#b79aff,#6338c8);font-size:22px;font-weight:900}.brand{font-weight:950;letter-spacing:2px}.brand small{display:block;color:#988eae;font-size:9px;letter-spacing:1.5px;margin-top:3px}.intro{color:#aaa1bb;font-size:13px;line-height:1.6}.panel{background:#14111e;border:1px solid #332846;border-radius:17px;padding:18px;margin:16px 0}.panel h2{margin:0 0 14px;font-size:15px}.pick{display:inline-block;background:linear-gradient(100deg,#8154df,#5733a6);padding:12px 16px;border-radius:11px;color:#fff;font-size:12px;font-weight:800;cursor:pointer}input{display:none}.muted{color:#938aa3;font-size:12px;line-height:1.5}button{border:1px solid #6f50b5;background:#7045c4;color:white;border-radius:10px;padding:10px 13px;font-weight:800}.file{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid #292337;overflow-wrap:anywhere}.file:last-child{border:0}.name{font-size:13px;font-weight:700;min-width:0}.size{font-size:10px;color:#8d849d;margin-top:4px}.file a{color:#c4afff;text-decoration:none;font-size:11px;font-weight:800;white-space:nowrap}.message{min-height:19px;margin-top:12px;color:#c6b5ed;font-size:11px}.notice{font-size:10px;color:#8c8499;line-height:1.55;margin-top:17px}
+</style>
+</head>
+<body><div class="wrap">
+<header><div class="mark">A</div><div class="brand">APEX FILES<small>PRIVATE FILE SERVER</small></div></header>
+<p class="intro">Bu sayfa telefonunda çalışan APEX FILES sunucusuna bağlı. Dosya yükleyebilir ve paylaşılan dosyaları indirebilirsin.</p>
+<section class="panel">
+<h2>Dosya yükle</h2>
+<label class="pick" for="files">DOSYA SEÇ</label><input id="files" type="file" multiple>
+<div id="message" class="message">Bir veya daha fazla dosya seç.</div>
+</section>
+<section class="panel">
+<h2>Paylaşılan dosyalar</h2>
+<div id="list" class="muted">Dosyalar yükleniyor…</div>
+<p class="notice">Bu bağlantıya sahip kişiler dosyaları görüntüleyebilir, indirebilir ve yeni dosya yükleyebilir. Özel veya hassas dosyaları paylaşma.</p>
+</section></div>
+<script>
+const list=document.getElementById('list'),message=document.getElementById('message'),picker=document.getElementById('files');
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function sizeText(n){return n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
+async function refresh(){try{const response=await fetch('/api/files',{cache:'no-store'});if(!response.ok)throw new Error('Liste alınamadı');const data=await response.json();list.innerHTML=data.files.length?data.files.map(f=>'<div class="file"><div class="name">'+escapeHtml(f.name)+'<div class="size">'+sizeText(f.size)+'</div></div><a href="/download/'+encodeURIComponent(f.name)+'">İNDİR ↓</a></div>').join(''):'Henüz dosya yok.';}catch(e){list.textContent='Dosya listesi alınamadı.';}}
+picker.addEventListener('change',async()=>{for(const file of picker.files){message.textContent='Yükleniyor: '+file.name;try{const response=await fetch('/api/upload',{method:'POST',headers:{'X-File-Name':encodeURIComponent(file.name)},body:file});const result=await response.json();if(!response.ok||!result.ok)throw new Error(result.error||'Yükleme başarısız');message.textContent='Yüklendi: '+file.name;}catch(e){message.textContent='Hata: '+e.message;}}picker.value='';refresh();});
+refresh();setInterval(refresh,15000);
+</script>
+</body></html>
