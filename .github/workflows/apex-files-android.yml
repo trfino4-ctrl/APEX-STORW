@@ -36,6 +36,9 @@ jobs:
           test -f Cargo.toml
           NDK_TOOLCHAIN="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
           test -x "$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
+          export ANDROID_NDK_HOME
+          export CC_aarch64_linux_android="$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
+          export AR_aarch64_linux_android="$NDK_TOOLCHAIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
           cargo build --target aarch64-linux-android --release
           SO="$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/target/aarch64-linux-android/release/libdl_cloudflare_quick_tunnel_v2.so"
