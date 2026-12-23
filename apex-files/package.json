@@ -1,12 +1,14 @@
 {
   "name": "apex-files",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "APEX FILES self-hosted public file sharing server",
+  "description": "APEX FILES public file sharing service with Node.js and Cloudflare Worker/R2 deployment targets",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js"
+    "check": "node --check server.js && node --check worker.js",
+    "check:worker": "node --check worker.js",
+    "deploy:cloudflare": "npx wrangler@4 deploy"
   },
   "engines": { "node": ">=20" },
   "dependencies": {
