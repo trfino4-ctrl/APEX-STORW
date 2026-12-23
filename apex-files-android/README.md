@@ -3,7 +3,7 @@
 Android APK that stores shared files in the app's private storage and exposes the web UI through an anonymous Cloudflare Quick Tunnel. The phone supplies the compute, storage and network connection.
 
 ## Build
-GitHub Actions workflow: **APEX FILES Android APK**. It builds arm64-v8a only, uses Gradle 8.13 with Android Gradle Plugin 8.9.2, and pins the Cloudflare Quick Tunnel source to commit `485e881417e96dad8675ad51cedc880c371d9fd7`. The workflow checks the native library is AArch64 before Gradle packaging. Download the APK from the successful workflow artifact.
+GitHub Actions workflow: **APEX FILES Android APK**. It builds arm64-v8a only, uses Gradle 8.13 with Android Gradle Plugin 8.9.2, and pins the Cloudflare Quick Tunnel source to commit `485e881417e96dad8675ad51cedc880c371d9fd7`. The workflow builds the Android native library directly with the NDK linker (without cargo-ndk's failing copy stage), then checks the output is AArch64 before Gradle packaging. Download the APK from the successful workflow artifact.
 
 ## Important
 - This is a user-started server. Keep the app running and disable battery optimization for reliability.
