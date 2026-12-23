@@ -28,6 +28,7 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
         run: |
+          set -euxo pipefail
           git init "$RUNNER_TEMP/qtt"
           git -C "$RUNNER_TEMP/qtt" remote add origin https://github.com/ai-tech-db/cloudflare-quick-tunnel-android.git
           git -C "$RUNNER_TEMP/qtt" fetch --depth 1 origin 485e881417e96dad8675ad51cedc880c371d9fd7
@@ -41,14 +42,26 @@ jobs:
           export AR_aarch64_linux_android="$NDK_TOOLCHAIN/llvm-ar"
           export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$NDK_TOOLCHAIN/aarch64-linux-android26-clang"
           cargo build --target aarch64-linux-android --release
-          SO="$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/target/aarch64-linux-android/release/libdl_cloudflare_quick_tunnel_v2.so"
+          TARGET_DIR="$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/target/aarch64-linux-android/release"
+          echo "Native library outputs:"
+          find "$TARGET_DIR" -maxdepth 3 -type f -name '*.so' -print
+          SO="$TARGET_DIR/libdl_cloudflare_quick_tunnel_v2.so"
+          if [ ! -s "$SO" ]; then
+            SO="$(find "$TARGET_DIR" -maxdepth 3 -type f -name '*.so' -print -quit)"
+          fi
+          test -n "$SO"
           test -s "$SO"
           DEST="$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs/arm64-v8a"
           mkdir -p "$DEST"
           install -m 0644 "$SO" "$DEST/libqttunnel.so"
-          cp "$RUNNER_TEMP/qtt/LICENSE" "$GITHUB_WORKSPACE/apex-files-android/LICENSE"
-          cp "$RUNNER_TEMP/qtt/NOTICE" "$GITHUB_WORKSPACE/apex-files-android/NOTICE"
-          cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" "$GITHUB_WORKSPACE/apex-files-android/THIRD_PARTY_NOTICES.md"
+          for f in LICENSE NOTICE; do
+            if [ -f "$RUNNER_TEMP/qtt/$f" ]; then
+              cp "$RUNNER_TEMP/qtt/$f" "$GITHUB_WORKSPACE/apex-files-android/$f"
+            fi
+          done
+          if [ -f "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" ]; then
+            cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" "$GITHUB_WORKSPACE/apex-files-android/THIRD_PARTY_NOTICES.md"
+          fi
           "$NDK_TOOLCHAIN/llvm-readelf" -h "$DEST/libqttunnel.so" | grep -q "Machine: AArch64"
       - uses: gradle/actions/setup-gradle@v4
         with:
