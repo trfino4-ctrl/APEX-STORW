@@ -74,3 +74,5 @@ jobs:
           name: APEX-FILES-SERVER-APK
           path: apex-files-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+# Build trigger: latest AArch64 ELF verification fix.
