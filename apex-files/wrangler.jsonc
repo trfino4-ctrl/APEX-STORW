@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "apex-files",
+  "main": "./worker.js",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/health"]
+  },
+  "r2_buckets": [
+    {
+      "binding": "APEX_FILES_BUCKET",
+      "bucket_name": "apex-files-data"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
