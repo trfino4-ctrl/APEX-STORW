@@ -39,13 +39,17 @@ class ServerService:Service() {
                 val name=URLDecoder.decode(raw,"UTF-8").substringAfterLast('/').substringAfterLast('\\').take(180).ifBlank{"upload.bin"}
                 val free=dir.usableSpace
                 val out=File(dir, "${System.currentTimeMillis()}_${name}")
+                val temp=HashMap<String,String>()
                 return try {
-                    s.inputStream.use { input -> out.outputStream().use { output ->
+                    s.parseBody(temp)
+                    val tempPath=temp["postData"] ?: throw IllegalStateException("Yükleme verisi alınamadı")
+                    File(tempPath).inputStream().use { input -> out.outputStream().use { output ->
                         val buf=ByteArray(65536); var total=0L; var n:Int
                         while(input.read(buf).also{n=it}!=-1){ total+=n; if(total>free-1048576) throw IllegalStateException("Telefonda yeterli boş alan yok"); output.write(buf,0,n) }
                     } }
                     json("""{"ok":true,"name":${JSONObject.quote(out.name)},"size":${out.length()}}""")
                 } catch(e:Exception) { out.delete(); json("""{"error":${JSONObject.quote(e.message ?: "Yükleme başarısız")}}""",Response.Status.INTERNAL_ERROR) }
+                finally { temp["postData"]?.let { File(it).delete() } }
             }
             if(s.method==Method.GET && path.startsWith("/download/")) {
                 val name=URLDecoder.decode(path.removePrefix("/download/"),"UTF-8")
