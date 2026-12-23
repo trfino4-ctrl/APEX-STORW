@@ -185,6 +185,8 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     tunnel = context
                     busy.set(false)
+                    start.isEnabled = true
+                    start.alpha = 1f
                     if (!publicUrl.isNullOrBlank()) {
                         link.text = publicUrl
                         status.text = "Sunucu çalışıyor · Herkese açık"
@@ -194,6 +196,8 @@ class MainActivity : Activity() {
                         start.text = "DURDUR\nSUNUCUYU DEVRE DIŞI BIRAK"
                         start.background = rounded(intArrayOf(Color.rgb(112, 35, 55), Color.rgb(35, 14, 24)), 100)
                     } else {
+                        if (context != 0L) quick_tunnel_stop(context)
+                        tunnel = 0L
                         stopService(Intent(this, ServerService::class.java))
                         setUiError("Tünel açılamadı. Tekrar deneyebilirsin.")
                     }
