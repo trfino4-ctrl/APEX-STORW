@@ -60,7 +60,16 @@ jobs:
           gradle-version: '8.13'
       - name: Build debug APK
         working-directory: bridge/android-app
-        run: gradle --no-daemon :app:assembleDebug
+        run: |
+          set -euxo pipefail
+          test -s app/src/main/jniLibs/arm64-v8a/libqttunnel.so
+          gradle --no-daemon :app:assembleDebug
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          unzip -l "$APK" | grep -E "lib/arm64-v8a/libqttunnel(_jni)?\\.so"
+          unzip -p "$APK" lib/arm64-v8a/libqttunnel.so > "$RUNNER_TEMP/libqttunnel.so"
+          test -s "$RUNNER_TEMP/libqttunnel.so"
+          unzip -p "$APK" lib/arm64-v8a/libqttunnel_jni.so > "$RUNNER_TEMP/libqttunnel_jni.so"
+          test -s "$RUNNER_TEMP/libqttunnel_jni.so"
       - uses: actions/upload-artifact@v4
         with:
           name: APEX-FILES-APK
