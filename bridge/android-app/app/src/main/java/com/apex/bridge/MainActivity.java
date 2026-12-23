@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
             connection.setRequestProperty("Authorization", "Bearer " + token);
             connection.setRequestProperty("Accept", "application/vnd.github+json");
             connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-            connection.setRequestProperty("User-Agent", "APEX-Bridge-Android");
+            connection.setRequestProperty("User-Agent", "APEX-Link-Android");
             connection.setConnectTimeout(15000);
             connection.setReadTimeout(20000);
             if (body != null) {

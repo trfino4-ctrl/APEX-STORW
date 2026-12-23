@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090909">
-<title>APEX BRIDGE</title>
+<title>APEX LINK</title>
 <style>
 :root{color-scheme:dark;--red:#ed1732;--panel:#151515;--line:#2b2b2b;--muted:#929292;--text:#f4f4f4}
 *{box-sizing:border-box}
@@ -140,7 +140,7 @@ nav.bottom-nav{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);he
 @media(max-height:650px){.chat-notice{font-size:9px;padding:7px 9px}.chat-commandbar{padding-top:4px}.chat-compose{padding-top:4px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-/* APEX Bridge 2.0 monochrome system */
+/* APEX LINK 2.0 monochrome system */
 :root{--red:#fff;--panel:#151515;--line:#303030;--muted:#a0a0a0;--text:#fff}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .brand span{color:#fff}
@@ -194,11 +194,129 @@ input:focus,textarea:focus{border-color:#fff}
 .setup-success{width:72px;height:72px;display:grid;place-items:center;margin:15px 0 20px;border:1px solid #555;border-radius:50%;font-size:34px}
 @media(min-width:600px){#setupWizard{padding:30px}.setup-card{padding:30px 28px}}
 
+
+/* APEX LINK — complete interface refresh */
+:root{color-scheme:dark;--red:#ff3b4e;--panel:#151923;--line:#283041;--muted:#9ba6b8;--text:#f4f7fb}
+html,body{background:#080b12;color:var(--text);font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% -18%,#28202a 0%,#101521 40%,#080b12 78%)}
+.topbar{min-height:72px;padding:env(safe-area-inset-top) 18px 0;background:rgba(10,14,23,.94);border-bottom:1px solid #252c3b;box-shadow:0 10px 30px #0005;backdrop-filter:blur(16px);gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:1.5px}
+.brand-mark,.setup-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#ff5263,#b90e2c);color:#fff;font-size:19px;font-weight:1000;box-shadow:0 6px 20px #ff334433}
+.brand-name{color:#f7f8fb}.brand-name b{color:#ff5263}
+.account{max-width:57%;padding:7px 10px;border:1px solid #30394a;border-radius:14px;background:#151b28}
+.avatar{background:#283347;color:#ff8793}
+.account-name{font-size:10px}.account-status{font-size:9px}
+.app-main{scrollbar-color:#394254 transparent}
+.page{max-width:820px;padding:23px 17px 26px}
+.eyebrow{color:#ff6978;letter-spacing:1.8px;font-size:9px}
+h1{font-size:29px;letter-spacing:-.7px;font-weight:850}
+.subtitle{font-size:12px;color:#a6b0c1;margin-bottom:22px}
+.card{background:linear-gradient(145deg,#171e2b,#111722);border:1px solid #2b3547;border-radius:20px;padding:17px;margin-bottom:14px;box-shadow:0 14px 34px #0002}
+.hero-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0%,#52202b 0%,#24202b 36%,#151b27 75%);border:1px solid #6b3542;padding:20px}
+.hero-card:after{content:"";position:absolute;right:-46px;top:56px;width:150px;height:150px;border:1px solid #ff7b8b33;border-radius:50%;box-shadow:0 0 0 22px #ff7b8b0b,0 0 0 46px #ff7b8b08;pointer-events:none}
+.hero-top{position:relative;z-index:1}
+.target-status{font-size:11px;color:#f5e9ec}
+.dot{width:9px;height:9px;background:#687487}
+.dot.online{background:#4de29a;box-shadow:0 0 12px #4de29a}
+.host-chip{max-width:58%;border:1px solid #75404b;background:#2b1821;color:#ffe0e4;border-radius:9px;font-size:10px}
+.hero-card h2{position:relative;z-index:1;max-width:280px;font-size:25px;line-height:1.12;letter-spacing:-.6px;margin:26px 0 8px}
+.hero-card p{position:relative;z-index:1;max-width:310px;color:#d0c0c5;font-size:11px}
+.primary,.pkg-send-button{position:relative;z-index:1;min-height:48px;border:1px solid #ff5366;border-radius:13px;background:linear-gradient(110deg,#ff4056,#d71b3c);color:#fff;font-size:10px;letter-spacing:.7px;box-shadow:0 8px 20px #ec244333}
+.primary:active,.pkg-send-button:active{background:#c91c36}
+#power{width:100%;margin-top:3px}
+#power.active{background:linear-gradient(110deg,#242d3b,#161c28);border-color:#49566a;color:#fff;box-shadow:none}
+.section-label{color:#a5afc0;font-size:9px;letter-spacing:1.8px;margin:25px 0 12px}
+.quick-grid{gap:10px}
+.quick{min-height:88px;padding:13px;border:1px solid #2b3546;border-radius:16px;background:linear-gradient(145deg,#192131,#111722);box-shadow:0 8px 20px #0002;transition:transform .15s,border-color .15s}
+.quick:active{background:#222536;transform:scale(.98)}
+.quick-icon{width:39px;height:39px;border-radius:13px;background:#3a202d;color:#ff7788;font-size:18px}
+.quick b{font-size:11px}.quick small{color:#9aa5b7}
+.info-note{background:#111824;border:1px solid #293447;border-radius:14px;color:#aab5c5;padding:14px;font-size:10px}
+.page-head{margin-bottom:18px}
+.page-head h1{font-size:24px}
+.page-head p{font-size:10px;color:#9aa6b8}
+.nav-btn{width:40px;height:40px;border:1px solid #303a4d;border-radius:13px;background:#171e2b;color:#f5f7fb}
+.card-title{font-size:13px}
+.tag{border-color:#414c60;background:#1a2230;color:#d5dbea}
+label{color:#aeb8c8;font-size:9px;letter-spacing:.5px}
+input,textarea{background:#0b1019;border:1px solid #344056;border-radius:12px;color:#fff;padding:14px;font-size:12px}
+input:focus,textarea:focus{border-color:#ff5267;box-shadow:0 0 0 3px #ff52671c}
+input::placeholder,textarea::placeholder{color:#667287}
+.url-note,.settings-note{color:#a0aabc}
+.pkg-send-button{padding:14px 10px}
+#pkgCancel{border:1px solid #75404b;border-radius:12px;background:#2b1821;color:#ff9aa7}
+.pkg-progress-track{height:8px;background:#2d3544;border-radius:20px}
+#pkgProgressBar{background:linear-gradient(90deg,#ff5267,#ff9b72);border-radius:20px}
+.files-page.active{padding-bottom:14px}
+.host-line{border:1px solid #2e394c;border-radius:12px;background:#111925;color:#9eabbd}
+.host-line strong{color:#f1f4f9}
+.path-value{border:1px solid #303b4e;background:#0e1420;border-radius:11px}
+.toolbar{gap:8px}
+.tool{border:1px solid #303b4e;border-radius:12px;background:#182131;color:#dce3ee;padding:12px 4px}
+.tool.primary{background:linear-gradient(110deg,#ff4056,#d71b3c);border-color:#ff5267;color:#fff}
+.list-head{border-color:#293447;color:#9aa6b8}
+.file-list{padding-top:7px}
+.file-entry{border-bottom:1px solid #222d3e;border-radius:10px;padding:12px 7px}
+.file-entry:active{background:#1b2433}
+.file-icon{border:1px solid #354258;border-radius:12px;background:#1a2332}
+.file-name{font-size:12px;color:#edf1f8}
+.file-sub{color:#8996aa}
+.file-action{color:#ff7584}
+.empty{color:#9aa6b8}
+.chat.page.active{padding:16px 14px}
+.chat-title{font-size:15px;letter-spacing:1.2px}
+.chat-title small{color:#98a4b7}
+.chat-sync{color:#63dda1}
+.chat-notice{border:1px solid #3b3541;border-radius:13px;background:#171a24;color:#c0c8d5}
+.chat-privacy{color:#ff7685}
+.chat-messages{gap:12px}
+.chat-bubble{border:1px solid #30394a;border-radius:15px 15px 15px 5px;background:#192130;color:#eef2f8;padding:11px 13px}
+.chat-row.user .chat-bubble{background:linear-gradient(140deg,#51212e,#321b29);border-color:#794050}
+.chat-row.system .chat-bubble,.chat-row.command .chat-bubble{background:#132326;border-color:#285052;color:#c9e6e2}
+.chat-commandbar button{border:1px solid #344054;border-radius:11px;background:#182131;color:#dce4ef}
+#chatInput{background:#141c29;border:1px solid #354156;border-radius:13px}
+#chatSend{height:44px;border:1px solid #ff5267;border-radius:12px;background:linear-gradient(110deg,#ff4056,#d71b3c);color:#fff}
+.settings-card{background:linear-gradient(145deg,#171e2b,#111722);border:1px solid #2b3547;border-radius:18px;padding:18px}
+.settings-title{font-size:15px}
+.settings-actions button{border:1px solid #364155;border-radius:12px;background:#202a3a;color:#e8edf5}
+.settings-actions .save{background:linear-gradient(110deg,#ff4056,#d71b3c);border-color:#ff5267;color:#fff}
+.status{height:35px;background:#0d121c;border-top:1px solid #283244;color:#a4afc0;font-size:9px}
+.status.ok{color:#6be0a4}.status.error{color:#ff8290}
+nav.bottom-nav{height:70px;background:rgba(12,17,26,.97);border-top:1px solid #283244;box-shadow:0 -10px 28px #0003}
+.tab-button{color:#8290a5;font-size:8px;gap:5px}
+.tab-button span{font-size:19px}
+.tab-button.active{color:#ff6475}
+#setupWizard{background:radial-gradient(ellipse at 50% 0%,#2b1c2a 0%,#101521 52%,#070a10 100%);backdrop-filter:blur(18px)}
+.setup-card{background:linear-gradient(145deg,#192131,#101722);border:1px solid #344055;border-radius:24px;box-shadow:0 28px 90px #0009;padding:25px 21px}
+.setup-brand{display:flex;align-items:center;gap:10px;font-size:14px;letter-spacing:1.8px;margin-bottom:26px}
+.setup-brand b{color:#ff6879}
+.setup-mark{width:32px;height:32px;font-size:17px}
+.setup-progress{background:#30394a;border-radius:10px}
+.setup-progress span{background:linear-gradient(90deg,#ff4056,#ff9b72)}
+.setup-kicker{color:#ff7584}
+.setup-title{font-size:28px;letter-spacing:-.6px}
+.setup-copy{color:#aab5c5}
+.setup-input{background:#0b1019;border:1px solid #364156;border-radius:12px}
+.setup-action{border:1px solid #ff5267;border-radius:13px;background:linear-gradient(110deg,#ff4056,#d71b3c);color:#fff}
+.setup-secondary{border:1px solid #364156;border-radius:13px;background:#1a2332;color:#e7edf5}
+.setup-language{border:1px solid #364156;border-radius:12px;background:#0b1019}
+.setup-hint{color:#9aa6b8}
+.setup-message{color:#b4bdcb}
+.setup-choice{border:1px solid #344055;background:#141d2a;border-radius:12px}
+.language-sheet{background:#050812ed}
+.language-panel{background:#151d2a;border:1px solid #354156;border-radius:22px}
+.language-option{border-color:#2a3547;color:#eef2f8}
+.language-option.selected{background:#253044}
+.setup-success{border-color:#ff6578;color:#ff7584}
+@media(min-width:600px){.page{padding-left:24px;padding-right:24px}.hero-card{padding:25px}.quick-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:650px){.hero-card h2{margin-top:15px}.chat-notice{font-size:9px;padding:8px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
 <header class="topbar">
- <div class="brand">APEX <span>BRIDGE</span></div>
+ <div class="brand"><span class="brand-mark">A</span><span class="brand-name">APEX <b>LINK</b></span></div>
  <div class="account" id="account">
   <div class="avatar" id="avatar">?</div>
   <div class="account-info"><span class="account-name" id="accountName">GitHub bağlı değil</span><span class="account-status" id="accountStatus">Bağlantı bekleniyor</span></div>
@@ -208,7 +326,7 @@ input:focus,textarea:focus{border-color:#fff}
 
 <main class="app-main">
  <section class="page active" id="home">
-  <div class="eyebrow">KONTROL MERKEZİ</div>
+  <div class="eyebrow">APEX LINK / KONTROL MERKEZİ</div>
   <h1>Hoş geldin.</h1>
   <p class="subtitle">PS4 bağlantını, dosyalarını ve aktarımlarını tek yerden yönet.</p>
   <div class="card hero-card">
@@ -216,15 +334,15 @@ input:focus,textarea:focus{border-color:#fff}
     <div><div class="eyebrow">PS4 GOLDHEN BAĞLANTISI</div><div class="target-status"><span class="dot" id="ftpDot"></span><strong id="ftpState">Bağlantı bekleniyor</strong></div></div>
     <div class="host-chip" id="ftpEndpoint">192.168.1.186:2121</div>
    </div>
-   <h2>PS4'ünü yönet.</h2>
-   <p>APEX Bridge köprüsünü etkinleştir; FTP ve sohbet özelliklerini kullan.</p>
-   <button id="power" class="primary" type="button" aria-pressed="false">APEX'İ AKTİF ET</button>
+   <h2>Konsolun. Dosyaların. Kontrol sende.</h2>
+   <p>PS4 bağlantını aç, dosyalarını yönet ve aktarımlarını tek merkezden takip et.</p>
+   <button id="power" class="primary" type="button" aria-pressed="false">BAĞLANTIYI ETKİNLEŞTİR</button>
   </div>
   <div class="section-label">HIZLI ERİŞİM</div>
   <div class="quick-grid">
    <button class="quick" id="openExplorer" type="button"><span class="quick-icon">▣</span><span><b>Dosya Yöneticisi</b><small>PS4 klasörlerine göz at</small></span></button>
    <button class="quick" type="button" data-page="pkg"><span class="quick-icon">⇧</span><span><b>PKG Yöneticisi</b><small>Linkten doğrudan aktar</small></span></button>
-   <button class="quick" id="openChat" type="button"><span class="quick-icon">✦</span><span><b>APEX CHAT</b><small>GitHub üzerinden mesajlaş</small></span></button>
+   <button class="quick" id="openChat" type="button"><span class="quick-icon">✦</span><span><b>LINK CHAT</b><small>GitHub üzerinden mesajlaş</small></span></button>
    <button class="quick" id="settingsButton" type="button"><span class="quick-icon">⚙</span><span><b>Ayarlar</b><small>PS4 IP ve FTP portu</small></span></button>
   </div>
   <div class="info-note">Telefon ile PS4 aynı yerel ağda olmalı. Diğer PS4'e geçmek için Ayarlar bölümünden onun IP adresini ve FTP portunu kaydedebilirsin.</div>
@@ -266,14 +384,14 @@ input:focus,textarea:focus{border-color:#fff}
   <div class="file-list" id="fileList"><div class="empty">PS4 FTP klasörleri yükleniyor...</div></div>
  </section>
 
- <section class="page chat" id="chat" aria-label="APEX Chat">
+ <section class="page chat" id="chat" aria-label="Link Chat">
   <div class="chat-header">
    <button class="nav-btn" id="closeChat" type="button" aria-label="Ana sayfaya dön">‹</button>
-   <div class="chat-title">APEX CHAT<small>GITHUB RELAY · ISSUE #1</small></div>
+   <div class="chat-title">LINK CHAT<small>GITHUB RELAY · ISSUE #1</small></div>
    <span class="chat-sync" id="chatSync">Hazır</span>
    <button class="nav-btn" id="chatRefresh" type="button" aria-label="Sohbeti yenile">↻</button>
   </div>
-  <div class="chat-notice"><span class="chat-privacy">GİZLİLİK UYARISI:</span> APEX-STORW herkese açık. Mesajların GitHub Issue #1 yorumlarında saklanır ve herkes tarafından görülebilir. Şifre veya özel bilgi gönderme.<br><strong>ChatGPT:</strong> Mesaj gönderince bu ChatGPT sohbetine dönüp <strong>“APEX CHAT’i kontrol et”</strong> yaz. ChatGPT otomatik uyanmaz.</div>
+  <div class="chat-notice"><span class="chat-privacy">GİZLİLİK UYARISI:</span> GitHub deposu herkese açık. Mesajların GitHub Issue #1 yorumlarında saklanır ve herkes tarafından görülebilir. Şifre veya özel bilgi gönderme.<br><strong>ChatGPT:</strong> Mesaj gönderince bu ChatGPT sohbetine dönüp <strong>“LINK CHAT’i kontrol et”</strong> yaz. ChatGPT otomatik uyanmaz.</div>
   <div class="chat-history-tools"><button id="chatOlder" type="button" hidden>↑ DAHA ESKİ MESAJLAR</button></div>
   <div class="chat-messages" id="chatMessages"><div class="chat-empty">Sohbet geçmişi yükleniyor...</div></div>
   <div class="chat-commandbar"><button id="chatPing" type="button">PS4 PING</button><button id="chatHelp" type="button">KOMUTLAR</button></div>
@@ -308,14 +426,14 @@ input:focus,textarea:focus{border-color:#fff}
  <button class="tab-button" type="button" data-page="settingsOverlay"><span>⚙</span>Ayarlar</button>
 </nav>
 
-<div id="setupWizard" aria-label="APEX Bridge ilk kurulum">
+<div id="setupWizard" aria-label="APEX LINK ilk kurulum">
  <div class="setup-card">
-  <div class="setup-brand"><span>APEX</span> BRIDGE</div>
+  <div class="setup-brand"><span class="setup-mark">A</span><span>APEX <b>LINK</b></span></div>
   <div class="setup-progress"><span id="setupProgressBar"></span></div>
   <section id="setupWelcome">
    <div class="setup-kicker">İLK KURULUM · 01 / 03</div>
    <h1 class="setup-title" id="setupWelcomeTitle">Kendi alanını oluştur.</h1>
-   <p class="setup-copy" id="setupWelcomeCopy">APEX Bridge'i kişiselleştirelim. Takma adını belirle ve kullanacağın dili seç.</p>
+   <p class="setup-copy" id="setupWelcomeCopy">APEX LINK'i kişiselleştirelim. Takma adını belirle ve kullanacağın dili seç.</p>
    <label class="setup-label" for="setupNickname" id="setupNicknameLabel">TAKMA AD</label>
    <input class="setup-input" id="setupNickname" maxlength="24" autocomplete="nickname" placeholder="Örn. Alex">
    <label class="setup-label" for="setupLanguageButton" id="setupLanguageTitle">UYGULAMA DİLİ</label>
@@ -351,9 +469,9 @@ input:focus,textarea:focus{border-color:#fff}
   <section id="setupFinish" hidden>
    <div class="setup-kicker">HAZIR</div>
    <div class="setup-success">✓</div>
-   <h1 class="setup-title" id="setupFinishTitle">APEX Bridge hazır.</h1>
-   <p class="setup-copy" id="setupFinishCopy">Kurulum tamamlandı. Artık PS4 bağlantını, PKG aktarımlarını, dosyalarını ve APEX CHAT'i tek yerden yönetebilirsin.</p>
-   <button class="setup-action" id="setupLaunch" type="button">ANA MENÜYE GİT</button>
+   <h1 class="setup-title" id="setupFinishTitle">APEX LINK hazır.</h1>
+   <p class="setup-copy" id="setupFinishCopy">Kurulum tamamlandı. Artık PS4 bağlantını, PKG aktarımlarını, dosyalarını ve LINK CHAT'i tek yerden yönetebilirsin.</p>
+   <button class="setup-action" id="setupLaunch" type="button">APEX LINK'E GİR</button>
   </section>
  </div>
  <div class="language-sheet" id="languagePicker" hidden>
@@ -418,12 +536,12 @@ function renderLanguageList(query=''){
 }
 
 const SETUP_TRANSLATIONS={
-tr:{welcomeTitle:'Kendi alanını oluştur.',welcomeCopy:'APEX Bridge’i kişiselleştirelim. Takma adını belirle ve kullanacağın dili seç.',nickname:'TAKMA AD',language:'UYGULAMA DİLİ',continue:'DEVAM ET',ftpTitle:'PS4 bağlantını ayarla.',ftpCopy:'GoldHEN FTP sunucusunun yerel IP adresini ve portunu gir. Bu bilgiler yalnızca telefonunda saklanır.',ip:'PS4 IP ADRESİ',port:'FTP PORTU',ftpHint:'PS4’te GoldHEN FTP sunucusu açık olmalı. Çoğu kurulumda port 2121 kullanılır.',saveContinue:'KAYDET VE DEVAM ET',back:'GERİ',storageTitle:'Telefon klasörünü bağla.',storageCopy:'Android’in klasör seçicisiyle erişmek istediğin klasörü seç. Bu klasör için verilen izin saklanır.',folderEmpty:'Henüz telefon klasörü seçilmedi.',chooseFolder:'KLASÖR SEÇ',continueNext:'DEVAM ET',skip:'ŞİMDİLİK GEÇ',storageHint:'Bu izin zorunlu değildir. Dosya yüklerken Android dosya seçicisini kullanmaya devam edebilirsin.',finishTitle:'APEX Bridge hazır.',finishCopy:'Kurulum tamamlandı. PS4 bağlantını, PKG aktarımlarını, dosyalarını ve APEX CHAT’i tek yerden yönetebilirsin.',launch:'ANA MENÜYE GİT',search:'Dil ara...',close:'KAPAT',picker:'Dil seç'},
-en:{welcomeTitle:'Make it yours.',welcomeCopy:'Personalize APEX Bridge. Choose a nickname and the language you want to use.',nickname:'NICKNAME',language:'APP LANGUAGE',continue:'CONTINUE',ftpTitle:'Set up your PS4 connection.',ftpCopy:'Enter the local IP address and port of your GoldHEN FTP server. This information is stored only on your phone.',ip:'PS4 IP ADDRESS',port:'FTP PORT',ftpHint:'GoldHEN FTP must be enabled on your PS4. Port 2121 is common.',saveContinue:'SAVE AND CONTINUE',back:'BACK',storageTitle:'Connect a phone folder.',storageCopy:'Choose a folder with Android’s system picker. The permission for that folder will be saved.',folderEmpty:'No phone folder selected yet.',chooseFolder:'CHOOSE FOLDER',continueNext:'CONTINUE',skip:'SKIP FOR NOW',storageHint:'This permission is optional. You can still pick individual files when uploading.',finishTitle:'APEX Bridge is ready.',finishCopy:'Setup is complete. Manage your PS4 connection, PKG transfers, files and APEX CHAT from one place.',launch:'OPEN MAIN MENU',search:'Search languages...',close:'CLOSE',picker:'Choose a language'},
-de:{welcomeTitle:'Richte deinen Bereich ein.',welcomeCopy:'Personalisiere APEX Bridge. Lege einen Nickname fest und wähle deine Sprache.',nickname:'NICKNAME',language:'APP-SPRACHE',continue:'WEITER',ftpTitle:'Richte deine PS4-Verbindung ein.',ftpCopy:'Gib die lokale IP-Adresse und den Port deines GoldHEN-FTP-Servers ein. Diese Daten werden nur auf deinem Telefon gespeichert.',ip:'PS4-IP-ADRESSE',port:'FTP-PORT',ftpHint:'Der GoldHEN-FTP-Server muss auf der PS4 aktiv sein. Häufig wird Port 2121 verwendet.',saveContinue:'SPEICHERN UND WEITER',back:'ZURÜCK',storageTitle:'Telefonordner verbinden.',storageCopy:'Wähle mit dem Android-Systemdialog einen Ordner aus. Die Berechtigung für diesen Ordner wird gespeichert.',folderEmpty:'Noch kein Telefonordner ausgewählt.',chooseFolder:'ORDNER AUSWÄHLEN',continueNext:'WEITER',skip:'VORERST ÜBERSPRINGEN',storageHint:'Diese Berechtigung ist optional. Beim Hochladen kannst du weiterhin einzelne Dateien auswählen.',finishTitle:'APEX Bridge ist bereit.',finishCopy:'Die Einrichtung ist abgeschlossen. Verwalte PS4-Verbindung, PKG-Übertragungen, Dateien und APEX CHAT an einem Ort.',launch:'HAUPTMENÜ ÖFFNEN',search:'Sprachen suchen...',close:'SCHLIESSEN',picker:'Sprache auswählen'},
-fr:{welcomeTitle:'Personnalisez votre espace.',welcomeCopy:'Personnalisez APEX Bridge. Choisissez un pseudo et votre langue.',nickname:'PSEUDO',language:'LANGUE DE L’APPLICATION',continue:'CONTINUER',ftpTitle:'Configurez la connexion PS4.',ftpCopy:'Saisissez l’adresse IP locale et le port du serveur FTP GoldHEN. Ces informations restent sur votre téléphone.',ip:'ADRESSE IP PS4',port:'PORT FTP',ftpHint:'Le serveur FTP GoldHEN doit être activé sur la PS4. Le port 2121 est courant.',saveContinue:'ENREGISTRER ET CONTINUER',back:'RETOUR',storageTitle:'Connectez un dossier du téléphone.',storageCopy:'Choisissez un dossier avec le sélecteur Android. Son autorisation sera mémorisée.',folderEmpty:'Aucun dossier sélectionné.',chooseFolder:'CHOISIR UN DOSSIER',continueNext:'CONTINUER',skip:'IGNORER POUR LE MOMENT',storageHint:'Cette autorisation est facultative. Vous pourrez toujours choisir des fichiers individuellement.',finishTitle:'APEX Bridge est prêt.',finishCopy:'La configuration est terminée. Gérez la connexion PS4, les transferts PKG, les fichiers et APEX CHAT au même endroit.',launch:'OUVRIR LE MENU',search:'Rechercher une langue...',close:'FERMER',picker:'Choisir une langue'},
-es:{welcomeTitle:'Personaliza tu espacio.',welcomeCopy:'Personaliza APEX Bridge. Elige un apodo y tu idioma.',nickname:'APODO',language:'IDIOMA DE LA APLICACIÓN',continue:'CONTINUAR',ftpTitle:'Configura la conexión de PS4.',ftpCopy:'Introduce la IP local y el puerto del servidor FTP de GoldHEN. Estos datos se guardan solo en tu teléfono.',ip:'DIRECCIÓN IP DE PS4',port:'PUERTO FTP',ftpHint:'El servidor FTP de GoldHEN debe estar activo en PS4. El puerto habitual es 2121.',saveContinue:'GUARDAR Y CONTINUAR',back:'ATRÁS',storageTitle:'Conecta una carpeta del teléfono.',storageCopy:'Elige una carpeta con el selector de Android. Se guardará el permiso de esa carpeta.',folderEmpty:'Todavía no se ha seleccionado una carpeta.',chooseFolder:'ELEGIR CARPETA',continueNext:'CONTINUAR',skip:'OMITIR POR AHORA',storageHint:'Este permiso es opcional. También puedes elegir archivos individualmente al subirlos.',finishTitle:'APEX Bridge está listo.',finishCopy:'La configuración ha terminado. Gestiona tu PS4, transferencias PKG, archivos y APEX CHAT desde un solo lugar.',launch:'ABRIR MENÚ PRINCIPAL',search:'Buscar idioma...',close:'CERRAR',picker:'Elige un idioma'},
-nl:{welcomeTitle:'Maak het persoonlijk.',welcomeCopy:'Personaliseer APEX Bridge. Kies een bijnaam en je voorkeurstaal.',nickname:'BIJNAAM',language:'APP-TAAL',continue:'DOORGAAN',ftpTitle:'Stel je PS4-verbinding in.',ftpCopy:'Voer het lokale IP-adres en de poort van je GoldHEN-FTP-server in. Deze gegevens worden alleen op je telefoon opgeslagen.',ip:'PS4-IP-ADRES',port:'FTP-POORT',ftpHint:'GoldHEN FTP moet actief zijn op je PS4. Poort 2121 wordt vaak gebruikt.',saveContinue:'OPSLAAN EN DOORGAAN',back:'TERUG',storageTitle:'Koppel een telefoonmap.',storageCopy:'Kies een map met de Android-bestandskiezer. De toestemming voor die map wordt opgeslagen.',folderEmpty:'Nog geen telefoonmap gekozen.',chooseFolder:'MAP KIEZEN',continueNext:'DOORGAAN',skip:'VOOR NU OVERSLAAN',storageHint:'Deze toestemming is optioneel. Je kunt bij uploads ook afzonderlijke bestanden kiezen.',finishTitle:'APEX Bridge is klaar.',finishCopy:'De installatie is voltooid. Beheer je PS4-verbinding, PKG-overdrachten, bestanden en APEX CHAT op één plek.',launch:'OPEN HOOFDMENU',search:'Taal zoeken...',close:'SLUITEN',picker:'Kies een taal'}
+tr:{welcomeTitle:'Kendi alanını oluştur.',welcomeCopy:'APEX LINK’i kişiselleştirelim. Takma adını belirle ve kullanacağın dili seç.',nickname:'TAKMA AD',language:'UYGULAMA DİLİ',continue:'DEVAM ET',ftpTitle:'PS4 bağlantını ayarla.',ftpCopy:'GoldHEN FTP sunucusunun yerel IP adresini ve portunu gir. Bu bilgiler yalnızca telefonunda saklanır.',ip:'PS4 IP ADRESİ',port:'FTP PORTU',ftpHint:'PS4’te GoldHEN FTP sunucusu açık olmalı. Çoğu kurulumda port 2121 kullanılır.',saveContinue:'KAYDET VE DEVAM ET',back:'GERİ',storageTitle:'Telefon klasörünü bağla.',storageCopy:'Android’in klasör seçicisiyle erişmek istediğin klasörü seç. Bu klasör için verilen izin saklanır.',folderEmpty:'Henüz telefon klasörü seçilmedi.',chooseFolder:'KLASÖR SEÇ',continueNext:'DEVAM ET',skip:'ŞİMDİLİK GEÇ',storageHint:'Bu izin zorunlu değildir. Dosya yüklerken Android dosya seçicisini kullanmaya devam edebilirsin.',finishTitle:'APEX LINK hazır.',finishCopy:'Kurulum tamamlandı. PS4 bağlantını, PKG aktarımlarını, dosyalarını ve LINK CHAT’i tek yerden yönetebilirsin.',launch:'ANA MENÜYE GİT',search:'Dil ara...',close:'KAPAT',picker:'Dil seç'},
+en:{welcomeTitle:'Make it yours.',welcomeCopy:'Personalize APEX LINK. Choose a nickname and the language you want to use.',nickname:'NICKNAME',language:'APP LANGUAGE',continue:'CONTINUE',ftpTitle:'Set up your PS4 connection.',ftpCopy:'Enter the local IP address and port of your GoldHEN FTP server. This information is stored only on your phone.',ip:'PS4 IP ADDRESS',port:'FTP PORT',ftpHint:'GoldHEN FTP must be enabled on your PS4. Port 2121 is common.',saveContinue:'SAVE AND CONTINUE',back:'BACK',storageTitle:'Connect a phone folder.',storageCopy:'Choose a folder with Android’s system picker. The permission for that folder will be saved.',folderEmpty:'No phone folder selected yet.',chooseFolder:'CHOOSE FOLDER',continueNext:'CONTINUE',skip:'SKIP FOR NOW',storageHint:'This permission is optional. You can still pick individual files when uploading.',finishTitle:'APEX LINK is ready.',finishCopy:'Setup is complete. Manage your PS4 connection, PKG transfers, files and LINK CHAT from one place.',launch:'OPEN MAIN MENU',search:'Search languages...',close:'CLOSE',picker:'Choose a language'},
+de:{welcomeTitle:'Richte deinen Bereich ein.',welcomeCopy:'Personalisiere APEX LINK. Lege einen Nickname fest und wähle deine Sprache.',nickname:'NICKNAME',language:'APP-SPRACHE',continue:'WEITER',ftpTitle:'Richte deine PS4-Verbindung ein.',ftpCopy:'Gib die lokale IP-Adresse und den Port deines GoldHEN-FTP-Servers ein. Diese Daten werden nur auf deinem Telefon gespeichert.',ip:'PS4-IP-ADRESSE',port:'FTP-PORT',ftpHint:'Der GoldHEN-FTP-Server muss auf der PS4 aktiv sein. Häufig wird Port 2121 verwendet.',saveContinue:'SPEICHERN UND WEITER',back:'ZURÜCK',storageTitle:'Telefonordner verbinden.',storageCopy:'Wähle mit dem Android-Systemdialog einen Ordner aus. Die Berechtigung für diesen Ordner wird gespeichert.',folderEmpty:'Noch kein Telefonordner ausgewählt.',chooseFolder:'ORDNER AUSWÄHLEN',continueNext:'WEITER',skip:'VORERST ÜBERSPRINGEN',storageHint:'Diese Berechtigung ist optional. Beim Hochladen kannst du weiterhin einzelne Dateien auswählen.',finishTitle:'APEX LINK ist bereit.',finishCopy:'Die Einrichtung ist abgeschlossen. Verwalte PS4-Verbindung, PKG-Übertragungen, Dateien und LINK CHAT an einem Ort.',launch:'HAUPTMENÜ ÖFFNEN',search:'Sprachen suchen...',close:'SCHLIESSEN',picker:'Sprache auswählen'},
+fr:{welcomeTitle:'Personnalisez votre espace.',welcomeCopy:'Personnalisez APEX LINK. Choisissez un pseudo et votre langue.',nickname:'PSEUDO',language:'LANGUE DE L’APPLICATION',continue:'CONTINUER',ftpTitle:'Configurez la connexion PS4.',ftpCopy:'Saisissez l’adresse IP locale et le port du serveur FTP GoldHEN. Ces informations restent sur votre téléphone.',ip:'ADRESSE IP PS4',port:'PORT FTP',ftpHint:'Le serveur FTP GoldHEN doit être activé sur la PS4. Le port 2121 est courant.',saveContinue:'ENREGISTRER ET CONTINUER',back:'RETOUR',storageTitle:'Connectez un dossier du téléphone.',storageCopy:'Choisissez un dossier avec le sélecteur Android. Son autorisation sera mémorisée.',folderEmpty:'Aucun dossier sélectionné.',chooseFolder:'CHOISIR UN DOSSIER',continueNext:'CONTINUER',skip:'IGNORER POUR LE MOMENT',storageHint:'Cette autorisation est facultative. Vous pourrez toujours choisir des fichiers individuellement.',finishTitle:'APEX LINK est prêt.',finishCopy:'La configuration est terminée. Gérez la connexion PS4, les transferts PKG, les fichiers et LINK CHAT au même endroit.',launch:'OUVRIR LE MENU',search:'Rechercher une langue...',close:'FERMER',picker:'Choisir une langue'},
+es:{welcomeTitle:'Personaliza tu espacio.',welcomeCopy:'Personaliza APEX LINK. Elige un apodo y tu idioma.',nickname:'APODO',language:'IDIOMA DE LA APLICACIÓN',continue:'CONTINUAR',ftpTitle:'Configura la conexión de PS4.',ftpCopy:'Introduce la IP local y el puerto del servidor FTP de GoldHEN. Estos datos se guardan solo en tu teléfono.',ip:'DIRECCIÓN IP DE PS4',port:'PUERTO FTP',ftpHint:'El servidor FTP de GoldHEN debe estar activo en PS4. El puerto habitual es 2121.',saveContinue:'GUARDAR Y CONTINUAR',back:'ATRÁS',storageTitle:'Conecta una carpeta del teléfono.',storageCopy:'Elige una carpeta con el selector de Android. Se guardará el permiso de esa carpeta.',folderEmpty:'Todavía no se ha seleccionado una carpeta.',chooseFolder:'ELEGIR CARPETA',continueNext:'CONTINUAR',skip:'OMITIR POR AHORA',storageHint:'Este permiso es opcional. También puedes elegir archivos individualmente al subirlos.',finishTitle:'APEX LINK está listo.',finishCopy:'La configuración ha terminado. Gestiona tu PS4, transferencias PKG, archivos y LINK CHAT desde un solo lugar.',launch:'ABRIR MENÚ PRINCIPAL',search:'Buscar idioma...',close:'CERRAR',picker:'Elige un idioma'},
+nl:{welcomeTitle:'Maak het persoonlijk.',welcomeCopy:'Personaliseer APEX LINK. Kies een bijnaam en je voorkeurstaal.',nickname:'BIJNAAM',language:'APP-TAAL',continue:'DOORGAAN',ftpTitle:'Stel je PS4-verbinding in.',ftpCopy:'Voer het lokale IP-adres en de poort van je GoldHEN-FTP-server in. Deze gegevens worden alleen op je telefoon opgeslagen.',ip:'PS4-IP-ADRES',port:'FTP-POORT',ftpHint:'GoldHEN FTP moet actief zijn op je PS4. Poort 2121 wordt vaak gebruikt.',saveContinue:'OPSLAAN EN DOORGAAN',back:'TERUG',storageTitle:'Koppel een telefoonmap.',storageCopy:'Kies een map met de Android-bestandskiezer. De toestemming voor die map wordt opgeslagen.',folderEmpty:'Nog geen telefoonmap gekozen.',chooseFolder:'MAP KIEZEN',continueNext:'DOORGAAN',skip:'VOOR NU OVERSLAAN',storageHint:'Deze toestemming is optioneel. Je kunt bij uploads ook afzonderlijke bestanden kiezen.',finishTitle:'APEX LINK is klaar.',finishCopy:'De installatie is voltooid. Beheer je PS4-verbinding, PKG-overdrachten, bestanden en LINK CHAT op één plek.',launch:'OPEN HOOFDMENU',search:'Taal zoeken...',close:'SLUITEN',picker:'Kies een taal'}
 };
 function applyWizardLanguage(){
  const t=SETUP_TRANSLATIONS[selectedLanguage]||SETUP_TRANSLATIONS.en;
@@ -592,7 +710,7 @@ function renderChat(scrollBottom){
   chatItems.forEach(item=>{
    const row=document.createElement('article');row.className='chat-row '+item.role;
    const meta=document.createElement('div');meta.className='chat-meta';
-   const label=item.role==='user'?'SEN':item.role==='assistant'?'CHATGPT':item.role==='command'?'PS4 KOMUTU':'APEX BRIDGE';
+   const label=item.role==='user'?'SEN':item.role==='assistant'?'CHATGPT':item.role==='command'?'PS4 KOMUTU':'APEX LINK';
    const date=new Date(item.createdAt||'');
    const time=Number.isNaN(date.getTime())?'':date.toLocaleString('tr-TR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
    meta.textContent=label+(time?' · '+time:'');
@@ -656,7 +774,7 @@ function sendChatMessage(){
 function sendChatCommand(command){
  if(chatSending)return;
  if(!window.ApexBridge||!window.ApexBridge.isConnected()){chatStatusText('Önce GitHub hesabını bağla.','error');return;}
- if(!window.ApexBridge.isActive()){chatStatusText('PS4 komutları için ana ekranda APEX BRIDGE’i AKTİF ET.','error');return;}
+ if(!window.ApexBridge.isActive()){chatStatusText('PS4 komutları için ana ekranda APEX LINK’i AKTİF ET.','error');return;}
  chatSending=true;chatSendButton.disabled=true;pendingChatText='';
  chatStatusText('PS4 komutu gönderiliyor...');
  window.ApexBridge.chatSendCommand(command);
@@ -675,7 +793,7 @@ function closeChat(){
 function render(value){
  const active=!!value;
  power.classList.toggle('active',active);
- power.textContent=active?'DEVRE DIŞI BIRAK':'AKTİF ET';
+ power.textContent=active?'BAĞLANTIYI KAPAT':'BAĞLANTIYI ETKİNLEŞTİR';
  power.setAttribute('aria-pressed',String(active));
 }
 window.setBridgeActive=render;
