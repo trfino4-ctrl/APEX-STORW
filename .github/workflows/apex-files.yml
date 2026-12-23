@@ -1,0 +1,28 @@
+name: APEX FILES CI
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apex-files/**"
+      - ".github/workflows/apex-files.yml"
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apex-files
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: apex-files/package.json
+      - name: Install dependencies
+        run: npm install --omit=dev
+      - name: Check server syntax
+        run: npm run check
+      - name: Build container image
+        run: docker build -t apex-files:ci .
