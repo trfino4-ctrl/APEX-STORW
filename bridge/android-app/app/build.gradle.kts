@@ -14,6 +14,14 @@ android {
         ndk { abiFilters += listOf("arm64-v8a") }
     }
 
+    sourceSets {
+        getByName("main").jniLibs.srcDir("src/main/jniLibs")
+    }
+
+    packaging {
+        jniLibs { useLegacyPackaging = true }
+    }
+
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")
