@@ -31,12 +31,15 @@ jobs:
           ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/27.2.12479018
         run: |
           git clone --depth 1 https://github.com/ai-tech-db/cloudflare-quick-tunnel-android.git "$RUNNER_TEMP/qtt"
-          mkdir -p apex-files-android/app/src/main/jniLibs/arm64-v8a
-          cargo ndk -t arm64-v8a -o apex-files-android/app/src/main/jniLibs build --manifest-path "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/Cargo.toml" --release
-          cp "$RUNNER_TEMP/qtt/LICENSE" apex-files-android/LICENSE
-          cp "$RUNNER_TEMP/qtt/NOTICE" apex-files-android/NOTICE
-          cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" apex-files-android/THIRD_PARTY_NOTICES.md
-          cp apex-files-android/app/src/main/jniLibs/arm64-v8a/libdl_cloudflare_quick_tunnel_v2.so apex-files-android/app/src/main/jniLibs/arm64-v8a/libqttunnel.so
+          mkdir -p "$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs/arm64-v8a"
+          cd "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2"
+          test -f Cargo.toml
+          cargo ndk -t arm64-v8a -o "$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs" build --release
+          test -f "$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs/arm64-v8a/libdl_cloudflare_quick_tunnel_v2.so"
+          cp "$RUNNER_TEMP/qtt/LICENSE" "$GITHUB_WORKSPACE/apex-files-android/LICENSE"
+          cp "$RUNNER_TEMP/qtt/NOTICE" "$GITHUB_WORKSPACE/apex-files-android/NOTICE"
+          cp "$RUNNER_TEMP/qtt/rust/cloudflare-quick-tunnel-rs-v2/THIRD_PARTY_NOTICES.md" "$GITHUB_WORKSPACE/apex-files-android/THIRD_PARTY_NOTICES.md"
+          cp "$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs/arm64-v8a/libdl_cloudflare_quick_tunnel_v2.so" "$GITHUB_WORKSPACE/apex-files-android/app/src/main/jniLibs/arm64-v8a/libqttunnel.so"
       - uses: gradle/actions/setup-gradle@v4
       - name: Build APK
         working-directory: apex-files-android
