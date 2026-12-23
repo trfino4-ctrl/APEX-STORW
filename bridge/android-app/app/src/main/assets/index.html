@@ -234,13 +234,13 @@ input:focus,textarea:focus{border-color:#fff}
   <div class="page-head"><div class="page-head-main"><div class="eyebrow">AKTARIM MERKEZİ</div><h1>PKG Yöneticisi</h1><p>HTTPS bağlantısından doğrudan PS4'e aktar. Uygulamadan çıksan da aktarım sürer.</p></div><span class="tag">PKG</span></div>
   <div class="card">
    <div class="hero-top"><b class="card-title">Bağlantıdan PKG yükle</b><span class="tag">HTTPS</span></div>
-   <label for="pkgUrlInput">PKG İNDİRME BAĞLANTISI</label>
-   <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sunucu/dosya.pkg">
+   <label for="pkgUrlInput">PKG / GITHUB ACTIONS ARTIFACT BAĞLANTISI</label>
+   <input id="pkgUrlInput" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://github.com/kullanici/depo/actions/runs/123/artifacts/456 veya https://sunucu/dosya.pkg">
    <div class="pkg-actions">
     <button class="pkg-send-button" id="pkgUrlSend" type="button">PKG'Yİ PS4'E AKTAR</button>
     <button id="pkgCancel" type="button" hidden>İPTAL</button>
    </div>
-   <div class="url-note">Dosya telefona kaydedilmez; doğrudan seçili PS4'ün /data/pkg/ klasörüne aktarılır. İnternet kesilirse destekleyen sunucularda kaldığı yerden devam etmeyi dener.</div>
+   <div class="url-note">Doğrudan HTTPS PKG bağlantısı veya GitHub Actions artifact bağlantısı yapıştır. Artifact ZIP içindeki .pkg dosyası bulunup seçili PS4'ün /data/pkg/ klasörüne aktarılır. GitHub deposuna bağlı hesabının artifact okuma izni olmalıdır.</div>
    <div class="pkg-progress" id="pkgProgress" hidden>
     <div class="pkg-progress-track"><div id="pkgProgressBar"></div></div>
     <div class="pkg-progress-meta"><span id="pkgProgressLabel">Hazır</span><span id="pkgProgressPercent">0%</span></div>
