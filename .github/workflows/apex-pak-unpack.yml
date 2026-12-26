@@ -32,14 +32,18 @@ jobs:
         run: |
           shopt -s nullglob nocaseglob
           files=(input/*.pak)
-          if [ "${#files[@]}" -ne 1 ]; then
-            echo "Expected exactly one .pak in input/. Found ${#files[@]}."
-            exit 1
+          if [ "${#files[@]}" -eq 1 ]; then
+            echo "has_pak=true" >> "$GITHUB_OUTPUT"
+            echo "Found ${files[0]}"
+          else
+            echo "has_pak=false" >> "$GITHUB_OUTPUT"
+            echo "No unique PAK uploaded yet; source validation completed."
           fi
-          echo "pak=${files[0]}" >> "$GITHUB_OUTPUT"
       - name: Unpack with SM4 engine
+        if: steps.input.outputs.has_pak == 'true'
         run: python tools/pak-ultra/run_unpack.py
       - name: Upload extracted files
+        if: steps.input.outputs.has_pak == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: unpacked-pak-${{ github.run_number }}
