@@ -1,0 +1,7 @@
+gmalg>=1.4.0
+pycryptodome>=3.20.0
+zstandard>=0.22.0
+requests>=2.31.0
+rich>=13.7.0
+pytz>=2024.1
+colorama>=0.4.6
