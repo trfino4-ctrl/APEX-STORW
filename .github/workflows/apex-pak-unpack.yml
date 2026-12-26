@@ -14,7 +14,7 @@ permissions:
 jobs:
   unpack:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,27 +26,28 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install -r tools/pak-ultra/requirements.txt
       - name: Validate Python source
         run: python -m py_compile tools/pak-ultra/pak_engine.py tools/pak-ultra/run_unpack.py
-      - name: Check input PAK
+      - name: Check input PAK files
         id: input
         shell: bash
         run: |
           shopt -s nullglob nocaseglob
           files=(input/*.pak)
-          if [ "${#files[@]}" -eq 1 ]; then
+          if [ "${#files[@]}" -ge 1 ]; then
             echo "has_pak=true" >> "$GITHUB_OUTPUT"
-            echo "Found ${files[0]}"
+            echo "Found ${#files[@]} PAK file(s)"
+            printf '%s\n' "${files[@]}"
           else
             echo "has_pak=false" >> "$GITHUB_OUTPUT"
-            echo "No unique PAK uploaded yet; source validation completed."
+            echo "No PAK files found; source validation completed."
           fi
-      - name: Unpack with SM4 engine
+      - name: Unpack all PAK files with SM4 engine
         if: steps.input.outputs.has_pak == 'true'
         run: python tools/pak-ultra/run_unpack.py
       - name: Upload extracted files
         if: steps.input.outputs.has_pak == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: unpacked-pak-${{ github.run_number }}
+          name: unpacked-paks-${{ github.run_number }}
           path: output/
           if-no-files-found: error
           retention-days: 7
