@@ -1,0 +1,48 @@
+name: APEX PAK Unpack (SM4)
+
+on:
+  push:
+    paths:
+      - "input/*.pak"
+      - "input/*.PAK"
+      - "tools/pak-ultra/**"
+      - ".github/workflows/apex-pak-unpack.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install SM4 unpacker dependencies
+        run: python -m pip install --upgrade pip && python -m pip install -r tools/pak-ultra/requirements.txt
+      - name: Validate Python source
+        run: python -m py_compile tools/pak-ultra/pak_engine.py tools/pak-ultra/run_unpack.py
+      - name: Check input PAK
+        id: input
+        shell: bash
+        run: |
+          shopt -s nullglob nocaseglob
+          files=(input/*.pak)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "Expected exactly one .pak in input/. Found ${#files[@]}."
+            exit 1
+          fi
+          echo "pak=${files[0]}" >> "$GITHUB_OUTPUT"
+      - name: Unpack with SM4 engine
+        run: python tools/pak-ultra/run_unpack.py
+      - name: Upload extracted files
+        uses: actions/upload-artifact@v4
+        with:
+          name: unpacked-pak-${{ github.run_number }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
